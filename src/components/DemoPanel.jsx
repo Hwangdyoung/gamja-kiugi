@@ -1,12 +1,13 @@
 import { MOODS } from '../lib/data.js';
 import { notifyDecision, SEND_TIME } from '../lib/notify.js';
 import SkyControls from './SkyControls.jsx';
+import DemoShortcuts from './DemoShortcuts.jsx';
 
 const MAX = 14;
 const TICKS = [0, 2, 4, 7, 14];
 
 /* 폰 화면 밖의 발표용 시연 도구. 실제 앱에서는 마지막 접속일로 자동 계산된다. */
-export default function DemoPanel({ ready, days, onDays, mood, message, appName, notifyOn, onReopen, onReset, clock = 'auto', onClock, sky = 'auto', onSky }) {
+export default function DemoPanel({ ready, days, onDays, mood, message, appName, notifyOn, onReopen, onReset, clock = 'auto', onClock, sky = 'auto', onSky, demo = null }) {
   const decision = notifyDecision(days, notifyOn);
   return (
     <aside className="demo" aria-label="시연 도구">
@@ -39,6 +40,8 @@ export default function DemoPanel({ ready, days, onDays, mood, message, appName,
               <SkyControls clock={clock} onClock={onClock} sky={sky} onSky={onSky} />
             </div>
           )}
+
+          {demo && <DemoShortcuts {...demo} className="demo-block" />}
 
           <dl className="demo-facts">
             <div>

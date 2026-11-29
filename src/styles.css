@@ -522,6 +522,10 @@ button { cursor: pointer; }
 .push p { font-size: 13px; font-weight: 500; margin-top: 2px; }
 .push-none { font-size: 13px; color: var(--ink-3); padding: 12px; border-radius: var(--r-lg); background: var(--muted); text-align: center; }
 .demo-actions { display: flex; gap: 8px; }
+.demo-shortcuts { display: grid; gap: 8px; }
+.demo-shortcuts .demo-label { margin: 0; }
+.demo-shortcut-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.demo-shortcuts > .btn.ghost { justify-self: start; }
 
 /* ---------- 화면 머리: 번호 소제목 + 큰 제목 + 설명 ---------- */
 .page-head { gap: 8px; padding: 4px 0 6px; }

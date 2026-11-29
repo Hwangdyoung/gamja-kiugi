@@ -4,6 +4,7 @@ import { SEND_HOURS } from '../lib/notify.js';
 import { BellIcon, BookIcon, ChevronIcon, ClockIcon, InfoIcon, MoonIcon, ResetIcon, WrenchIcon } from './Icons.jsx';
 import Mascot from './Mascot.jsx';
 import SkyControls from './SkyControls.jsx';
+import DemoShortcuts from './DemoShortcuts.jsx';
 
 const THEMES = [
   { id: 'system', label: '시스템' },
@@ -73,6 +74,7 @@ export default function SettingsPanel({
   oppCount,
   oppTotal,
   onReset,
+  demo = null,
 }) {
   const [confirmReset, setConfirmReset] = useState(false);
   const set = (k, v) => onPrefs({ ...prefs, [k]: v });
@@ -208,6 +210,7 @@ export default function SettingsPanel({
           </div>
           <input type="range" min="0" max="14" step="1" value={days} aria-label="시연용 미접속 일수" onChange={(e) => onDays(+e.target.value)} />
           {onClock && <SkyControls clock={clock} onClock={onClock} sky={sky} onSky={onSky} labelClass="sheet-demo-label" />}
+          {demo && <DemoShortcuts {...demo} />}
           <small>지금 표정: {MOODS[mood]}. iPhone 앱에서는 홈 화면 위젯도 이 일수만큼 지난 모습으로 바뀌어요.</small>
           {onTestNotification && (
             <button type="button" className="btn outline sm" onClick={onTestNotification}>

@@ -24,6 +24,7 @@ import TabBar from './components/TabBar.jsx';
 import Me from './screens/Me.jsx';
 import Tour from './components/Tour.jsx';
 import DemoPanel from './components/DemoPanel.jsx';
+import DemoShortcuts from './components/DemoShortcuts.jsx';
 import { BackIcon } from './components/Icons.jsx';
 
 const APP_NAME = '감자 키우기';
@@ -39,6 +40,9 @@ export default function App() {
   // 할 일별 한 줄 기록 { [할 일 id]: { note, at } } (학년별 로드맵)
   const [log, setLog] = useState(() => (validStored ? validStored.log ?? toLog(validStored.profile, validStored.done) : {}));
   const [saved, setSaved] = useState(validStored?.saved ?? {});
+  // 발표 바로가기: 누르기 전 기록·스크랩을 잠깐 들고 있다가 '되돌리기'로 돌려놓는다. 조르기 시연은 그 기회를 마감 3일 남음으로 본다
+  const [demoBak, setDemoBak] = useState(null);
+  const [demoNagId, setDemoNagId] = useState(null);
   // 지원 기록 { [기회 id]: { s: 지원함·합격·불합격, at } } (이 기기에만 저장)
   const [applied, setApplied] = useState(validStored?.applied ?? {});
   const [notifyOn, setNotifyOn] = useState(validStored?.notifyOn ?? true);
@@ -283,7 +287,8 @@ export default function App() {
     } else if (s === 'pass') setToast('합격 축하해! 로드맵에 한 줄 남기면 감자가 자라요.');
     else setToast('괜찮아. 지원해 본 것만으로 한 뼘 컸어.');
   };
-  const nag = profile ? nagTarget(items, saved, applied, today) : null;
+  const demoNagItem = demoNagId ? items.find((it) => it.id === demoNagId) : null;
+  const nag = !profile ? null : demoNagItem && !applied[demoNagId] ? { item: demoNagItem, left: 3 } : nagTarget(items, saved, applied, today);
 
   const toggleSave = (id) => {
     logEvent('save', { id, on: !saved[id] });
@@ -331,6 +336,8 @@ export default function App() {
   };
 
   const reset = () => {
+    setDemoBak(null);
+    setDemoNagId(null);
     storage.clear();
     setProfile(null);
     setLog({});
@@ -356,6 +363,46 @@ export default function App() {
   };
 
   // 설정 (나 탭 안)
+  const keepDemoBak = () => setDemoBak((b) => b ?? { log, saved });
+  const demo = {
+    onGrad: () => {
+      keepDemoBak();
+      setLog((l) => {
+        const next = { ...l };
+        progress.stages.forEach((s) =>
+          s.tasks.forEach((t) => {
+            if (!next[t.id]) next[t.id] = { note: `${t.t} 마침`, at: new Date().toISOString() };
+          })
+        );
+        return next;
+      });
+      setDetailId(null);
+      setTab('home');
+      setToast('시연: 할 일을 모두 마친 상태예요. 감자가 학사모를 썼어요.');
+    },
+    onNag: () => {
+      const pick = items.find((it) => saved[it.id] && !applied[it.id]) ?? items.find((it) => it.type === '공모전' && !applied[it.id]) ?? items[0];
+      if (!pick) return;
+      keepDemoBak();
+      setSaved((s) => ({ ...s, [pick.id]: true }));
+      setDemoNagId(pick.id);
+      setDays(0);
+      if (clock === 'night' || (clock === 'auto' && isSleepTime(new Date()))) setClock('day'); // 자는 감자는 조르지 않으니 낮으로
+      setDetailId(null);
+      setTab('home');
+    },
+    onUndo: () => {
+      if (demoBak) {
+        setLog(demoBak.log);
+        setSaved(demoBak.saved);
+      }
+      setDemoBak(null);
+      setDemoNagId(null);
+      setToast('시연 전으로 되돌렸어요.');
+    },
+    canUndo: !!demoBak || !!demoNagId,
+  };
+
   const settingsProps = {
     notifyOn,
     onNotify: setNotifyOn,
@@ -377,6 +424,7 @@ export default function App() {
     days,
     onDays: setDays,
     mood,
+    demo,
     metrics: metricsSummary(),
     account: authEnabled() ? { email: user?.email ?? null } : null,
     onLogin: () => setShowLogin(true),
@@ -595,6 +643,7 @@ export default function App() {
         onClock={setClock}
         sky={sky}
         onSky={setSky}
+        demo={demo}
       />
     </div>
   );
