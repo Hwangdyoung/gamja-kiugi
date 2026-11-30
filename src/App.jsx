@@ -72,6 +72,7 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(!authEnabled());
   const [showLogin, setShowLogin] = useState(false);
+  const [pulled, setPulled] = useState(false); // 계정 기록을 불러오기 전에는 계정에 올리지 않는다
   const [guest, setGuest] = useState(() => {
     try {
       return localStorage.getItem('gamja:guest') === '1';
@@ -81,8 +82,20 @@ export default function App() {
   });
   useEffect(() => {
     if (!authEnabled()) return undefined;
-    currentUser().then((u) => {
+    // 이미 로그인돼 있으면 계정에 저장된 진행 상황을 먼저 불러온다.
+    // 안 그러면 이 기기의 옛 기록이 다른 기기(웹·폰)에서 바꾼 계정 기록을 덮어쓴다
+    currentUser().then(async (u) => {
+      if (u) {
+        const remote = await pullProgress(u.id).catch(() => null);
+        if (remote && getTrack(remote.profile)) {
+          setProfile(remote.profile);
+          setLog(toLog(remote.profile, remote.done));
+          setSaved(remote.saved ?? {});
+          setNotifyOn(remote.notifyOn ?? true);
+        }
+      }
       setUser(u);
+      setPulled(true);
       setAuthReady(true);
     });
     return onAuthChange(setUser);
@@ -92,11 +105,11 @@ export default function App() {
   }, [user]);
   // 로그인 상태에서 진행 상황이 바뀌면 1초 뒤 계정에 저장
   useEffect(() => {
-    if (!user || !profile) return undefined;
+    if (!user || !profile || !pulled) return undefined;
     // 계정 표의 done 칸(jsonb)에 기록을 그대로 넣는다 (표 구조를 바꾸지 않으려고)
     const t = setTimeout(() => pushProgress(user.id, { profile, done: log, saved, notifyOn }), 1000);
     return () => clearTimeout(t);
-  }, [user, profile, log, saved, notifyOn]);
+  }, [user, profile, log, saved, notifyOn, pulled]);
 
   const onLoggedIn = async (u) => {
     setUser(u);
@@ -109,6 +122,7 @@ export default function App() {
     }
     // 계정에 저장된 게 있으면 그걸로 이어서, 없으면 이 기기 진행 상황을 계정에 올린다
     const remote = await pullProgress(u.id);
+    setPulled(true);
     if (remote && getTrack(remote.profile)) {
       setProfile(remote.profile);
       setLog(toLog(remote.profile, remote.done));
