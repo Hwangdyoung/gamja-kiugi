@@ -267,9 +267,9 @@ describe('화면 흐름', () => {
 
   const start = (name = '하늘') => {
     render(<App />);
-    // 감자 얼굴 시작 화면(처음이라 자기소개) → 1쪽 소개 → 시작하기 → 2쪽 나를 알려줘
+    // 감자 얼굴 시작 화면(처음이라 자기소개) → 감자 키우러 가기 → 1쪽 소개 → 시작하기 → 2쪽 나를 알려줘
     expect(screen.getByText('안녕, 나는 감자!')).toBeTruthy();
-    fireEvent.click(screen.getByText('시작하기'));
+    fireEvent.click(screen.getByText('감자 키우러 가기'));
     fireEvent.click(screen.getByText('시작하기'));
     fireEvent.click(screen.getByText('감자 키우기 시작'));
     expect(screen.getByRole('alert').textContent).toBe('이름을 입력해 주세요.');
@@ -419,11 +419,11 @@ describe('화면 흐름', () => {
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByLabelText('홈'));
     expect(screen.getByText('기록 2 / 12')).toBeTruthy();
 
-    // 다시 열면 감자가 이름을 불러 반기고, 시작하기를 누르면 저장된 프로필로 시작
+    // 다시 열면 감자가 이름을 불러 반기고, '감자 보러 가기'를 누르면 저장된 프로필로 시작
     cleanup();
     render(<App />);
     expect(screen.getByText('반가워, 하늘!')).toBeTruthy();
-    fireEvent.click(screen.getByText('시작하기'));
+    fireEvent.click(screen.getByText('감자 보러 가기'));
     expect(document.querySelector('.brand').textContent).toBe('감자 키우기');
   });
 });

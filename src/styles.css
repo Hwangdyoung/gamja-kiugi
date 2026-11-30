@@ -763,17 +763,78 @@ h4 { margin: 0; }
 /* ---------- 시작 화면 · 홈 (11/20 다듬기) ---------- */
 .content.has-tabbar .screen { padding-bottom: 104px; }
 .content.is-welcome { overflow: hidden; position: relative; }
-.welcome { position: relative; height: 100%; overflow: hidden; background: linear-gradient(180deg, var(--hero-happy), var(--app) 55%); }
-.welcome-top { position: relative; z-index: 1; padding: 22% 24px 0; text-align: center; display: grid; gap: 10px; }
-.welcome-top h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink); }
-.welcome-top p { font-size: 16px; color: var(--ink-2); line-height: 1.5; }
-/* 큰 감자 얼굴: 화면 폭보다 조금 넓게 그려 양옆·아래가 잘리게 한다 */
-.welcome-potato { position: absolute; left: 50%; bottom: 0; width: 132%; translate: -50% 0; animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.big-potato { display: block; width: 100%; height: auto; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
+/* 첫 화면: 크라프트지 위에 오려 붙인 감자. 감자가 말풍선으로 먼저 말을 건다 */
+.welcome {
+  --w-paper: oklch(0.955 0.022 80);
+  --w-ink: #2e1d14;
+  --w-ink-2: oklch(0.42 0.04 55);
+  --w-cut: oklch(0.995 0.006 85);
+  --w-grain: 0.5;
+  --pw: max(132cqw, 72cqh); /* 감자 폭: 긴 화면에선 키를 따라 더 크게 */
+  position: relative; height: 100%; overflow: hidden; container-type: size;
+  background-color: var(--w-paper);
+}
+:root[data-theme='dark'] .welcome { --w-paper: oklch(0.25 0.02 60); --w-grain: 0.35; }
+/* 종이 결: 잔 섬유 + 결 방향 얼룩 */
+.welcome::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: var(--w-grain); mix-blend-mode: multiply;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.35  0 0 0 0 0.24  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='500'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.08' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.38  0 0 0 0 0.26  0 0 0 0.14 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+  background-size: 300px 300px, 500px 500px;
+}
+:root[data-theme='dark'] .welcome::before { mix-blend-mode: soft-light; }
+
+/* 맨 위 마스킹테이프 이름표 (브랜드 파랑) */
+.welcome-tape {
+  position: absolute; z-index: 1; top: calc(28px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; rotate: -2.5deg;
+  padding: 7px 22px 8px; background: color-mix(in oklch, var(--primary) 78%, transparent); color: var(--primary-ink);
+  font-family: var(--font-voice); font-size: 16px; white-space: nowrap;
+  clip-path: polygon(2% 0, 98% 6%, 100% 50%, 97% 100%, 1% 94%, 0 50%);
+}
+
+/* 감자 말풍선: 감자 머리 바로 위에 붙는다. 감자 높이 = 폭 × (330/400), 머리 꼭대기는 위에서 62/330 */
+.welcome-say {
+  position: absolute; z-index: 2; left: 24px; right: 24px; bottom: calc(var(--pw) * 0.825 * 0.812 + 30px);
+  display: grid; justify-items: center; pointer-events: none;
+}
+.welcome-bubble {
+  position: relative; max-width: 330px; padding: 16px 24px 18px; text-align: center;
+  background: var(--w-cut); color: var(--w-ink); border: 3px solid var(--w-ink); border-radius: 26px;
+  box-shadow: 0 10px 22px -12px oklch(0.3 0.05 50 / 45%);
+  transform-origin: 38% 100%; animation: say-pop 0.5s 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.welcome-bubble::after {
+  content: ''; position: absolute; left: 34%; bottom: -12px; width: 20px; height: 20px; background: var(--w-cut);
+  border-right: 3px solid var(--w-ink); border-bottom: 3px solid var(--w-ink); transform: rotate(45deg);
+}
+.welcome-bubble h1 { margin: 0; font-family: var(--font-voice); font-weight: 400; font-size: 34px; line-height: 1.15; letter-spacing: 0; text-wrap: balance; }
+.welcome-bubble p { margin: 6px 0 0; word-break: keep-all; font-family: var(--font-voice); font-size: 18px; line-height: 1.35; color: var(--w-ink-2); text-wrap: balance; }
+.welcome-bubble.poked { animation: bubble-poke 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* 큰 감자 얼굴: 화면 폭보다 넓게 그려 양옆·아래가 잘리게. 누르면 말랑하게 눌린다 */
+.welcome-potato {
+  position: absolute; left: 50%; bottom: 0; width: var(--pw); translate: -50% 0; padding: 0; border: 0; background: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; animation: pop-up 0.75s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.welcome-potato:focus-visible { outline: none; }
+.welcome-potato:focus-visible .big-potato { filter: drop-shadow(0 0 0 var(--primary)) drop-shadow(0 -4px 0 var(--primary)); }
+.big-potato { display: block; width: 100%; height: auto; transform-origin: 50% 100%; filter: drop-shadow(0 -6px 0 var(--w-cut)); }
+.welcome-potato.squish .big-potato { animation: squish 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .big-eye { transform-box: fill-box; transform-origin: center; animation: eye-blink 4.2s infinite; }
 @keyframes eye-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
-@keyframes rise { from { transform: translateY(18%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-.btn.welcome-start { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); width: auto; height: 52px; font-size: 16px; border-radius: 14px; box-shadow: 0 8px 24px -10px oklch(0.2 0.05 240 / 50%); }
+@keyframes pop-up { from { transform: translateY(42%); } to { transform: translateY(0); } }
+@keyframes say-pop { from { transform: scale(0.4) rotate(-6deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes bubble-poke { 0% { transform: scale(0.92) rotate(-2deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes squish { 0% { transform: scale(1.06, 0.9); } 55% { transform: scale(0.98, 1.03); } 100% { transform: scale(1, 1); } }
+
+/* 시작 버튼: 감자 위에 붙인 파란 스티커 */
+.btn.welcome-start {
+  position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  width: auto; min-width: 220px; height: 54px; padding: 0 30px; font-family: var(--font-voice); font-size: 19px; font-weight: 400;
+  border-radius: 27px; box-shadow: 0 0 0 4px var(--w-cut), 0 12px 22px -10px oklch(0.25 0.06 50 / 55%);
+}
+.btn.welcome-start:active { transform: scale(0.97); }
 
 .potato-stage { position: relative; display: grid; place-items: center; width: 100%; }
 .care-side { position: absolute; right: 2px; top: 50%; translate: 0 -50%; display: grid; gap: 10px; }
@@ -806,7 +867,7 @@ h4 { margin: 0; }
   background: var(--ink); color: var(--surface); font-size: 14px; font-weight: 800;
 }
 .pill:active { transform: scale(0.97); }
-@media (prefers-reduced-motion: reduce) { .welcome-potato, .big-potato, .big-eye { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .welcome-potato, .welcome-potato.squish .big-potato, .welcome-bubble, .welcome-bubble.poked, .big-eye { animation: none; } }
 .vital-word { min-width: 40px; text-align: left; color: var(--ok) !important; }
 
 /* ---------- 홈 배경 그림 (춘천 호숫가 언덕): 시각 × 날씨 ---------- */
@@ -1063,10 +1124,9 @@ h4 { margin: 0; }
 .post-view { padding-bottom: 110px !important; }
 
 /* ---------- 다듬기 (11/22): 감자 목소리 글꼴 · 인사 왼쪽 정렬 · 설정 묶음 · 스위치 ---------- */
-.welcome-top h1, .home-hi, .home-bubble p, .hero-bubble, .tour-card b, .login-title, .write-title, .float-title, .post-full h1 {
+.home-hi, .home-bubble p, .hero-bubble, .tour-card b, .login-title, .write-title, .float-title, .post-full h1 {
   font-family: var(--font-voice); font-weight: 400; letter-spacing: 0;
 }
-.welcome-top h1 { font-size: 36px; }
 .hero-bubble { font-size: 15.5px; line-height: 1.45; }
 .home-bubble p { font-size: 16px; line-height: 1.4; }
 .login-title, .write-title { font-size: 24px; }

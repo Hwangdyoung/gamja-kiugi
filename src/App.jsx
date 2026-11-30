@@ -60,7 +60,7 @@ export default function App() {
   const [mode, setMode] = useState(null);
   const [nameDraft, setNameDraft] = useState(''); // 시작 화면에서 입력 중인 이름
   const [toast, setToast] = useState('');
-  // 앱을 열 때마다 감자 얼굴 시작 화면부터 (시작하기를 누르면 닫힘)
+  // 앱을 열 때마다 감자 얼굴 시작 화면부터 (감자 키우러 가기·감자 보러 가기를 누르면 닫힘)
   const [welcomed, setWelcomed] = useState(false);
   const [days, setDays] = useState(0); // 시연용 미접속 일수
   const [clock, setClock] = useState('auto'); // 시연용 감자 시간: 지금 · 새벽 · 낮 · 노을 · 밤
