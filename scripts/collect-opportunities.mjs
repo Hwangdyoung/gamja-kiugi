@@ -132,7 +132,8 @@ async function main() {
   const fresh = found.filter((f) => !seen.has(f.url) && seen.add(f.url)).slice(0, MAX_NEW);
 
   // 2) Claude로 정리 (키가 없으면 제목·링크만)
-  const client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
+  let client = process.env.ANTHROPIC_API_KEY ? new Anthropic() : null;
+  let aiOff = null; // 크레딧이 없거나 키가 틀려 Claude를 못 쓰게 된 이유
   const candidates = [];
   const dropped = [];
   for (const f of fresh) {
@@ -168,6 +169,14 @@ async function main() {
         checked: true,
       });
     } catch (e) {
+      // 크레딧 부족(400 credit balance)·키 오류(401)·권한(403)이면 이번 주는 제목·링크만 모은다
+      const billing = e instanceof Anthropic.BadRequestError && /credit|balance|billing/i.test(e.message);
+      if (billing || e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
+        aiOff = billing ? 'Anthropic 크레딧이 부족해서' : 'ANTHROPIC_API_KEY가 맞지 않아서';
+        client = null;
+        candidates.push({ id: slug(f.url), title: f.title, src: f.url, source: f.source, checked: false });
+        continue;
+      }
       dropped.push(`${f.title} (오류: ${e.message})`);
     }
   }
@@ -191,7 +200,7 @@ async function main() {
   const body = `## 이번 주 기회 후보 (${today})
 
 게시판 ${sources.length}곳에서 새 글을 읽고 **후보 ${candidates.length}건**을 \`${OUT}\`에 모았어요.
-${client ? '글 본문은 Claude가 기회 목록 모양으로 정리했어요. 마감일과 대상은 원문과 한 번 맞춰 봐 주세요.' : 'ANTHROPIC_API_KEY가 없어서 제목과 링크만 모았어요.'}
+${aiOff ? `${aiOff} Claude로 정리하지 못한 후보는 제목과 링크만 모았어요(\`checked: false\`).` : client ? '글 본문은 Claude가 기회 목록 모양으로 정리했어요. 마감일과 대상은 원문과 한 번 맞춰 봐 주세요.' : 'ANTHROPIC_API_KEY가 없어서 제목과 링크만 모았어요.'}
 
 **합치기 전에 할 일:** 쓸 후보를 \`src/data/opportunities.json\`의 \`opportunities\`로 옮기고(\`source\`·\`reason\`·\`checked\`는 빼기), 맞는 학과·학년 \`paths\`에 id를 넣어야 앱에 보여요. 안 쓸 후보는 지우면 돼요.
 
