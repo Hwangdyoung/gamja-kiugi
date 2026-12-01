@@ -661,8 +661,9 @@ h4 { margin: 0; }
 .rec-rings i { display: block; width: 30px; height: 13px; border-radius: 999px; border: 3.5px solid oklch(0.72 0.01 250); border-left-color: oklch(0.58 0.01 250); background: transparent; box-shadow: inset 0 1px 0 #fff8; }
 .rec-tabs { position: absolute; z-index: 0; right: -22px; top: 26px; display: grid; gap: 6px; }
 .rec-tab { width: 34px; height: 46px; padding: 0 0 0 12px; border: 0; border-radius: 0 9px 9px 0; font-family: var(--font-voice); font-size: 15px; color: var(--nb-ink); text-align: center; transform: translateX(-8px); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; }
-.rec-tab.has { transform: none; }
-.rec-tab:active { transform: translateX(3px); }
+.rec-tab:not(.has) { opacity: 0.72; }
+.rec-tab[aria-selected='true'] { opacity: 1; transform: translateX(3px); box-shadow: 2px 3px 0 -1px oklch(0.3 0.05 60 / 25%); }
+.rec-tab:active { transform: translateX(5px); }
 .rec-tab.g1, .rec-grade.g1 { --tab: #f6d36b; }
 .rec-tab.g2, .rec-grade.g2 { --tab: #8fd0e8; }
 .rec-tab.g3, .rec-grade.g3 { --tab: #f2a48f; }
@@ -689,7 +690,20 @@ h4 { margin: 0; }
 .rec-empty p:first-child { font-family: var(--font-voice); font-size: 18px; }
 .rec-empty .muted { color: var(--nb-ink-2); line-height: var(--line); }
 .rec-empty .btn { margin-top: 6px; }
-@media (prefers-reduced-motion: reduce) { .rec-tab { transition: none; } }
+/* 장 넘기기: 스프링(왼쪽 끝)을 축으로 한 장이 들려 넘어간다. 다음 학년은 지금 장이 넘어가고, 앞 학년은 넘겼던 장이 되돌아와 덮는다 */
+.rec-book { perspective: 1600px; }
+.rec-sheets { position: relative; z-index: 1; }
+.rec-leaf { position: absolute; z-index: 3; inset: 0 0 auto 0; transform-origin: 2px 50%; backface-visibility: hidden; will-change: transform; pointer-events: none; }
+.rec-leaf .rec-page { box-shadow: none; }
+.rec-leaf::after { content: ''; position: absolute; inset: 0; border-radius: 6px 12px 12px 6px; background: linear-gradient(90deg, oklch(0.3 0.05 60 / 0%), oklch(0.3 0.05 60 / 28%)); opacity: 0; pointer-events: none; }
+.rec-leaf.next { animation: leaf-away 0.56s cubic-bezier(0.45, 0, 0.7, 0.4) both; }
+.rec-leaf.next::after { animation: leaf-shade 0.56s ease-in both; }
+.rec-leaf.prev { animation: leaf-back 0.56s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.rec-leaf.prev::after { animation: leaf-shade 0.56s ease-out reverse both; }
+@keyframes leaf-away { from { transform: rotateY(0deg); } 85% { opacity: 1; } to { transform: rotateY(-112deg); opacity: 0; } }
+@keyframes leaf-back { from { transform: rotateY(-112deg); opacity: 0; } 15% { opacity: 1; } to { transform: rotateY(0deg); } }
+@keyframes leaf-shade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rec-tab { transition: none; } .rec-leaf { display: none; } }
 
 .chips-sep { flex: none; width: 1px; margin: 4px 2px; background: var(--line-2); }
 .opp-group { display: grid; gap: 8px; }

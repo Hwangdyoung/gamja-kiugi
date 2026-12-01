@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckIcon, ChevronIcon, FlagIcon } from '../components/Icons.jsx';
 import Mascot, { GROW_LABELS } from '../components/Mascot.jsx';
 import PageHead from '../components/PageHead.jsx';
@@ -108,20 +108,111 @@ function Task({ task, entry, opps, today, open, onToggle, onRecord, onClear, onO
   );
 }
 
-/* 내 기록 (11/26): 스프링 공책 한 권. 왼쪽 스프링, 오른쪽 학년 색인 탭, 줄 노트 위에 한 줄씩.
+/* 내 기록 (11/26 → 12/1): 스프링 공책 한 권. 왼쪽 스프링, 오른쪽 학년 색인 탭.
+   한 장에 한 학년만 적혀 있고, 색인 탭을 누르면 그 학년 장으로 넘어간다.
+   - 아래 학년 → 윗 학년: 지금 장이 스프링(왼쪽)을 축으로 넘어가며 다음 장이 드러난다
+   - 윗 학년 → 아래 학년: 넘겼던 장이 스프링 뒤에서 다시 넘어와 덮는다
    맨 위에는 지금 내 감자 스티커와, 기록을 더 남기면 될 다음 모습이 연필 밑그림으로 붙어 있다.
    아래 버튼으로 이력서 초안 복사 */
 const RINGS = 7;
+const FLIP_MS = 560;
+const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
   const recs = recordsOf(progress, log);
-  const { grow, count, total } = progress;
+  const { grow, count, total, stages } = progress;
   const grad = count >= total; // 할 일을 다 마치면 학사모
   const left = grow < 4 ? (grow + 1) * 3 - count : 0; // 기록 3개마다 싹 한 칸
-  const jump = (i) => {
-    const el = document.getElementById(`rec-g${i + 1}`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    else onGo(i);
+  const hasAt = (i) => recs.some((r) => r.grade === stages[i].grade);
+  // 처음 펼치는 장: 지금 학년에 기록이 있으면 그 장, 없으면 기록이 있는 마지막 학년, 그것도 없으면 지금 학년
+  const [page, setPage] = useState(() => {
+    if (hasAt(progress.current)) return progress.current;
+    const last = stages.map((_, i) => i).filter(hasAt).pop();
+    return last ?? progress.current;
+  });
+  const [flip, setFlip] = useState(null); // { from, to, dir: 'next' | 'prev' }
+  const turnTo = (i) => {
+    if (i === page || flip) return;
+    if (reduceMotion()) return setPage(i);
+    setFlip({ from: page, to: i, dir: i > page ? 'next' : 'prev' });
+    setPage(i);
   };
+  useEffect(() => {
+    if (!flip) return undefined;
+    const t = setTimeout(() => setFlip(null), FLIP_MS);
+    return () => clearTimeout(t);
+  }, [flip]);
+
+  const sheet = (i) => {
+    const s = stages[i];
+    const mine = recs.filter((r) => r.grade === s.grade);
+    return (
+      <div className="rec-page">
+        <header className="rec-head">
+          <h3>
+            감자 기록장 <em>{count}줄</em>
+          </h3>
+          <div className="rec-stickers">
+            <span className="rec-sticker">
+              <Mascot mood={mood} size={88} grow={grow} outfit={outfit} grad={grad} />
+            </span>
+            {grow < 4 && (
+              <span className="rec-ghost" aria-hidden="true">
+                <Mascot mood="happy" size={58} grow={grow + 1} />
+              </span>
+            )}
+          </div>
+          <p className="rec-hint">
+            {grad ? (
+              <>
+                할 일을 다 마쳐서 <b>학사모</b>를 받았어요. 이제 이력서 초안을 복사해 보세요.
+              </>
+            ) : grow < 4 ? (
+              <>
+                {left}줄 더 쓰면 <b>{GROW_LABELS[grow + 1]}</b>
+              </>
+            ) : (
+              <>
+                <b>{GROW_LABELS[4]}</b>까지 다 컸어요
+              </>
+            )}
+          </p>
+        </header>
+
+        <div className="rec-lines">
+          <section className={`rec-grade g${s.grade}`}>
+            <h4>
+              {s.grade}학년 <span>{s.label}</span>
+            </h4>
+            {mine.length ? (
+              <ul>
+                {mine.map((r) => (
+                  <li key={r.t}>
+                    <small>
+                      {r.tag} · {r.t}
+                      {r.at && <time>{fmt(r.at)}</time>}
+                    </small>
+                    <p>{r.note || '기록 없이 완료'}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="rec-empty">
+                <p>{count ? '이 학년 장은 아직 비어 있어요.' : '아직 첫 줄을 기다리는 중이에요.'}</p>
+                <p className="muted small">할 일을 끝내고 한 줄씩 남기면 여기에 모여요. 4학년 때 이력서 재료가 돼요.</p>
+                <button type="button" className="btn outline sm" onClick={() => onGo(i)}>
+                  {s.grade}학년 할 일 보기
+                </button>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
+    );
+  };
+
+  // 넘기는 동안: 다음 장으로 갈 땐 새 장이 밑에 깔리고 옛 장이 위에서 넘어간다.
+  // 앞 장으로 갈 땐 옛 장이 밑에 남고 앞 장이 위로 넘어와 덮는다
+  const under = flip ? (flip.dir === 'next' ? flip.to : flip.from) : page;
   return (
     <div className="records">
       <div className="rec-book">
@@ -130,82 +221,28 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
             <i key={i} />
           ))}
         </span>
-        <nav className="rec-tabs" aria-label="학년 색인">
-          {progress.stages.map((s, i) => {
-            const has = recs.some((r) => r.grade === s.grade);
-            return (
-              <button key={s.grade} type="button" className={`rec-tab g${s.grade}${has ? ' has' : ''}`} onClick={() => jump(i)} aria-label={has ? `${s.grade}학년 기록으로` : `${s.grade}학년 할 일 보기`}>
-                {s.grade}
-              </button>
-            );
-          })}
+        <nav className="rec-tabs" role="tablist" aria-label="학년 색인">
+          {stages.map((s, i) => (
+            <button
+              key={s.grade}
+              type="button"
+              role="tab"
+              aria-selected={page === i}
+              className={`rec-tab g${s.grade}${hasAt(i) ? ' has' : ''}`}
+              onClick={() => turnTo(i)}
+              aria-label={`${s.grade}학년 장${hasAt(i) ? '' : ' (기록 없음)'}`}
+            >
+              {s.grade}
+            </button>
+          ))}
         </nav>
-        <div className="rec-page">
-          <header className="rec-head">
-            <h3>
-              감자 기록장 <em>{count}줄</em>
-            </h3>
-            <div className="rec-stickers">
-              <span className="rec-sticker">
-                <Mascot mood={mood} size={88} grow={grow} outfit={outfit} grad={grad} />
-              </span>
-              {grow < 4 && (
-                <span className="rec-ghost" aria-hidden="true">
-                  <Mascot mood="happy" size={58} grow={grow + 1} />
-                </span>
-              )}
-            </div>
-            <p className="rec-hint">
-              {grad ? (
-                <>
-                  할 일을 다 마쳐서 <b>학사모</b>를 받았어요. 이제 이력서 초안을 복사해 보세요.
-                </>
-              ) : grow < 4 ? (
-                <>
-                  {left}줄 더 쓰면 <b>{GROW_LABELS[grow + 1]}</b>
-                </>
-              ) : (
-                <>
-                  <b>{GROW_LABELS[4]}</b>까지 다 컸어요
-                </>
-              )}
-            </p>
-          </header>
-
-          <div className="rec-lines">
-          {recs.length ? (
-            progress.stages.map((s) => {
-              const mine = recs.filter((r) => r.grade === s.grade);
-              if (!mine.length) return null;
-              return (
-                <section key={s.grade} id={`rec-g${s.grade}`} className={`rec-grade g${s.grade}`}>
-                  <h4>
-                    {s.grade}학년 <span>{s.label}</span>
-                  </h4>
-                  <ul>
-                    {mine.map((r) => (
-                      <li key={r.t}>
-                        <small>
-                          {r.tag} · {r.t}
-                          {r.at && <time>{fmt(r.at)}</time>}
-                        </small>
-                        <p>{r.note || '기록 없이 완료'}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })
-          ) : (
-            <div className="rec-empty">
-              <p>아직 첫 줄을 기다리는 중이에요.</p>
-              <p className="muted small">할 일을 끝내고 한 줄씩 남기면 여기에 모여요. 4학년 때 이력서 재료가 돼요.</p>
-              <button type="button" className="btn outline sm" onClick={() => onGo(progress.current)}>
-                {progress.current + 1}학년 할 일 보기
-              </button>
+        <div className="rec-sheets">
+          {sheet(under)}
+          {flip && (
+            <div key={`${flip.from}-${flip.to}`} className={`rec-leaf ${flip.dir}`} aria-hidden="true">
+              {sheet(flip.dir === 'next' ? flip.from : flip.to)}
             </div>
           )}
-          </div>
         </div>
       </div>
       {recs.length > 0 && (
