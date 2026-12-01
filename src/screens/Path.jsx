@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { CheckIcon, ChevronIcon, FlagIcon } from '../components/Icons.jsx';
 import Mascot, { GROW_LABELS } from '../components/Mascot.jsx';
 import PageHead from '../components/PageHead.jsx';
+import PageTurn from '../components/PageTurn.jsx';
 import { ddayLabel } from '../lib/opportunities.js';
 import { MAJORS } from '../lib/data.js';
 import { recordsOf } from '../lib/resume.js';
@@ -115,7 +116,6 @@ function Task({ task, entry, opps, today, open, onToggle, onRecord, onClear, onO
    맨 위에는 지금 내 감자 스티커와, 기록을 더 남기면 될 다음 모습이 연필 밑그림으로 붙어 있다.
    아래 버튼으로 이력서 초안 복사 */
 const RINGS = 7;
-const FLIP_MS = 560;
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
   const recs = recordsOf(progress, log);
@@ -136,11 +136,7 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
     setFlip({ from: page, to: i, dir: i > page ? 'next' : 'prev' });
     setPage(i);
   };
-  useEffect(() => {
-    if (!flip) return undefined;
-    const t = setTimeout(() => setFlip(null), FLIP_MS);
-    return () => clearTimeout(t);
-  }, [flip]);
+  const flipDone = useCallback(() => setFlip(null), []);
 
   const sheet = (i) => {
     const s = stages[i];
@@ -210,9 +206,6 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
     );
   };
 
-  // 넘기는 동안: 다음 장으로 갈 땐 새 장이 밑에 깔리고 옛 장이 위에서 넘어간다.
-  // 앞 장으로 갈 땐 옛 장이 밑에 남고 앞 장이 위로 넘어와 덮는다
-  const under = flip ? (flip.dir === 'next' ? flip.to : flip.from) : page;
   return (
     <div className="records">
       <div className="rec-book">
@@ -237,11 +230,14 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
           ))}
         </nav>
         <div className="rec-sheets">
-          {sheet(under)}
-          {flip && (
-            <div key={`${flip.from}-${flip.to}`} className={`rec-leaf ${flip.dir}`} aria-hidden="true">
+          {/* 넘기는 동안: 다음 장으로 갈 땐 새 장이 밑에 깔리고 옛 장이 위에서 넘어간다.
+              앞 장으로 갈 땐 옛 장이 밑에 남고 앞 장이 스프링 너머에서 넘어와 덮는다 */}
+          {flip ? (
+            <PageTurn key={`${flip.from}-${flip.to}`} dir={flip.dir} under={sheet(flip.dir === 'next' ? flip.to : flip.from)} onDone={flipDone}>
               {sheet(flip.dir === 'next' ? flip.from : flip.to)}
-            </div>
+            </PageTurn>
+          ) : (
+            sheet(page)
           )}
         </div>
       </div>

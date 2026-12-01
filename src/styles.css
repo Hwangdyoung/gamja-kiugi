@@ -690,20 +690,24 @@ h4 { margin: 0; }
 .rec-empty p:first-child { font-family: var(--font-voice); font-size: 18px; }
 .rec-empty .muted { color: var(--nb-ink-2); line-height: var(--line); }
 .rec-empty .btn { margin-top: 6px; }
-/* 장 넘기기: 스프링(왼쪽 끝)을 축으로 한 장이 들려 넘어간다. 다음 학년은 지금 장이 넘어가고, 앞 학년은 넘겼던 장이 되돌아와 덮는다 */
-.rec-book { perspective: 1600px; }
+/* 장 넘기기 (src/components/PageTurn.jsx): 세로 띠 여러 개가 이어져 바깥 끝부터 휘며 스프링 너머로 넘어간다 */
+
 .rec-sheets { position: relative; z-index: 1; }
-.rec-leaf { position: absolute; z-index: 3; inset: 0 0 auto 0; transform-origin: 2px 50%; backface-visibility: hidden; will-change: transform; pointer-events: none; }
-.rec-leaf .rec-page { box-shadow: none; }
-.rec-leaf::after { content: ''; position: absolute; inset: 0; border-radius: 6px 12px 12px 6px; background: linear-gradient(90deg, oklch(0.3 0.05 60 / 0%), oklch(0.3 0.05 60 / 28%)); opacity: 0; pointer-events: none; }
-.rec-leaf.next { animation: leaf-away 0.56s cubic-bezier(0.45, 0, 0.7, 0.4) both; }
-.rec-leaf.next::after { animation: leaf-shade 0.56s ease-in both; }
-.rec-leaf.prev { animation: leaf-back 0.56s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
-.rec-leaf.prev::after { animation: leaf-shade 0.56s ease-out reverse both; }
-@keyframes leaf-away { from { transform: rotateY(0deg); } 85% { opacity: 1; } to { transform: rotateY(-112deg); opacity: 0; } }
-@keyframes leaf-back { from { transform: rotateY(-112deg); opacity: 0; } 15% { opacity: 1; } to { transform: rotateY(0deg); } }
-@keyframes leaf-shade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .rec-tab { transition: none; } .rec-leaf { display: none; } }
+.pt { position: relative; perspective: 1300px; }
+.pt-cast { position: absolute; inset: 0; z-index: 1; border-radius: 6px 12px 12px 6px; background: linear-gradient(90deg, oklch(0.3 0.05 60 / 30%), oklch(0.3 0.05 60 / 6%) 45%, transparent 80%); opacity: 0; pointer-events: none; }
+.pt-leaf { position: absolute; z-index: 2; top: 0; left: 0; width: 100%; transform-style: preserve-3d; pointer-events: none; }
+.pt-strip { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.pt-leaf > .pt-strip { position: relative; }
+.pt-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pt-front { position: relative; overflow: hidden; height: 100%; }
+.pt-front > .pt-content > .rec-page { box-shadow: none; }
+.pt-back { position: absolute; inset: 0; transform: rotateY(180deg); background:
+  repeating-linear-gradient(180deg, transparent 0 29px, oklch(0.86 0.04 230 / 35%) 29px 30px),
+  oklch(0.95 0.025 85); }
+.pt-front::after, .pt-back::after { content: ''; position: absolute; inset: 0; background: oklch(0.25 0.04 60); pointer-events: none; }
+.pt-front::after { opacity: var(--shade, 0); }
+.pt-back::after { opacity: calc(var(--shade, 0) * 0.7); }
+@media (prefers-reduced-motion: reduce) { .rec-tab { transition: none; } }
 
 .chips-sep { flex: none; width: 1px; margin: 4px 2px; background: var(--line-2); }
 .opp-group { display: grid; gap: 8px; }
