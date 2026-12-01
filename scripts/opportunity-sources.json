@@ -1,0 +1,10 @@
+{
+  "_설명": "기회 후보를 모으는 게시판 목록. 목록 화면 주소를 넣으면 제목에 모집·서포터즈·공모전·인턴 같은 말이 든 글을 골라 읽는다. 글 링크가 '#'이나 자바스크립트로만 열리는 게시판은 읽지 못한다.",
+  "sources": [
+    { "name": "강원대 경영대학 공지", "url": "https://biz.kangwon.ac.kr/biz/community/notice.do" },
+    { "name": "강원대 물리학과 공지", "url": "https://scphys.kangwon.ac.kr/physics/community/notice.do" },
+    { "name": "강원대 바이오헬스 공지", "url": "https://bio-health.kangwon.ac.kr/bio-health/community/notice-department.do" },
+    { "name": "강원대 응용생물 학부 공지", "url": "https://plantmedicine.kangwon.ac.kr/applybio/community/under-notice.do" },
+    { "name": "고용노동부 강원지청 공지", "url": "https://www.moel.go.kr/local/gangwon/news/notice/noticeList.do" }
+  ]
+}
