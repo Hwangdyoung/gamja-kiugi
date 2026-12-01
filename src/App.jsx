@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTrack, messageFor, moodOf } from './lib/growth.js';
 import { migrateDone, progressOf } from './lib/roadmap.js';
-import { buildItems, isOpen, startOfToday } from './lib/opportunities.js';
+import { buildItems, isOpen, isRecentPast, startOfToday } from './lib/opportunities.js';
 import { DEFAULT_PREFS, urgentSaved } from './lib/notify.js';
 import { nagLine, nagTarget, savedToApply } from './lib/apply.js';
 import { resumeText } from './lib/resume.js';
@@ -272,7 +272,9 @@ export default function App() {
         .sort((a, b) => (a.deadline ?? Infinity) - (b.deadline ?? Infinity)),
     [all, today]
   );
-  const hiddenCount = all.length - items.length;
+  // 마감 한 달 안의 지난 공고는 목록 맨 아래 '지난 공고'에 따로 남긴다 (최근에 마감한 순)
+  const pastItems = useMemo(() => all.filter((it) => isRecentPast(it, today)).sort((a, b) => b.deadline - a.deadline), [all, today]);
+  const hiddenCount = all.length - items.length - pastItems.length;
 
   // iPhone 앱이면 홈 화면 위젯에 이름·진행·시연 일수를 보내고 알림(미접속·마감 임박)을 다시 예약한다.
   // 앱으로 돌아올 때마다 "지금 접속"으로 기록
@@ -533,6 +535,7 @@ export default function App() {
     screen = (
       <Opportunities
         items={items}
+        pastItems={pastItems}
         hiddenCount={hiddenCount}
         today={today}
         q={q}

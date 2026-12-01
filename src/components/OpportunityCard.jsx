@@ -13,10 +13,17 @@ export const TypeIcon = ({ type, ...p }) => {
 /* 기관 이름을 표지용으로 짧게: 괄호·(재)·법인 꼬리 떼기 */
 const shortOrg = (org) => org.replace(/^\(재\)|\(.*?\)/g, '').replace(/\s*·.*$/, '').trim();
 
-/* 상태 배지: 마감 7일 안이면 빨강, 마감일 있으면 진한 파랑, 곧 열리면 초록, 그 밖은 흰 바탕 */
+/* 지난 공고의 다음 기회 안내: 모집 달을 알면 그 달, 모르면 다음 모집을 기다리자고 */
+export function nextHint(item) {
+  if (item.months?.length) return `보통 ${item.months.join('·')}월 모집`;
+  return '다음 모집 기다리기';
+}
+
+/* 상태 배지: 지난 공고는 빨간 잉크 도장, 마감 7일 안이면 빨강, 마감일 있으면 진한 파랑, 곧 열리면 초록, 그 밖은 흰 바탕 */
 export function statusOf(item, today) {
   const left = daysLeft(item, today);
   const label = ddayLabel(item, today);
+  if (left !== null && left < 0) return { label, tone: 'past', sub: `${formatDate(item.deadline).slice(5)} 마감 · ${nextHint(item)}` };
   if (left !== null) return { label, tone: left <= 7 ? 'hot' : 'open', sub: `${formatDate(item.deadline).slice(5)} 마감` };
   if (opensIn(item, today) !== null) return { label, tone: 'soon', sub: item.when };
   return { label, tone: 'idle', sub: item.when };
@@ -47,7 +54,7 @@ export function Poster({ item, today, size = 'md', children }) {
 export default function OpportunityCard({ item, today, saved, onOpen, onSave, rail = false }) {
   const st = statusOf(item, today);
   return (
-    <article className={`opp${rail ? ' rail' : ''}`}>
+    <article className={`opp${rail ? ' rail' : ''}${st.tone === 'past' ? ' past' : ''}`}>
       <button type="button" className="opp-main" onClick={() => onOpen(item.id)}>
         <Poster item={item} today={today} />
         <span className="opp-title">{item.title}</span>

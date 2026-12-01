@@ -1,7 +1,7 @@
 import { BookmarkIcon, CheckIcon, ExternalIcon } from '../components/Icons.jsx';
 import Mascot from '../components/Mascot.jsx';
-import { Poster } from '../components/OpportunityCard.jsx';
-import { formatDate } from '../lib/opportunities.js';
+import { Poster, nextHint } from '../components/OpportunityCard.jsx';
+import { daysLeft, formatDate } from '../lib/opportunities.js';
 
 const host = (url) => {
   try {
@@ -30,6 +30,8 @@ const RESULTS = [
 ];
 
 export default function OpportunityDetail({ item, today, saved, onSave, applied, onApply, onRoadmap, researchedAt, onSource }) {
+  const left = daysLeft(item, today);
+  const past = left !== null && left < 0;
   return (
     <div className="screen detail">
       <div className="detail-head">
@@ -41,6 +43,12 @@ export default function OpportunityDetail({ item, today, saved, onSave, applied,
         </span>
         <h1>{item.title}</h1>
       </div>
+
+      {past && (
+        <p className="past-note">
+          <b>이번 모집은 {-left}일 전에 끝났어요.</b> {nextHint(item)}. 스크랩해 두면 다음에 열렸을 때 바로 찾을 수 있어요.
+        </p>
+      )}
 
       <dl className="card facts">
         <div>

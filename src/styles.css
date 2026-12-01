@@ -1665,3 +1665,11 @@ div.set-row { cursor: default; }
 .me-hero.mood-neutral { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-neutral) 55%, var(--app)), transparent); }
 .me-hero.mood-annoyed { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-annoyed) 55%, var(--app)), transparent); }
 .me-hero.mood-angry { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-angry) 55%, var(--app)), transparent); }
+
+/* 지난 공고 (마감 후 한 달): 빨간 잉크 '지난 공고' 도장, 표지는 바랜 종이처럼 */
+.status.past { background: color-mix(in oklch, var(--surface) 80%, transparent); color: var(--stamp-red); border: 1.5px solid var(--stamp-red); rotate: -4deg; font-weight: 800; }
+.opp.past .poster { filter: saturate(0.35); opacity: 0.8; }
+.opp.past .opp-title { color: var(--ink-2); }
+.opp-past { margin-top: 10px; padding-top: 14px; border-top: 1.5px dashed var(--pen-soft); }
+.past-note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--note); border: 1.5px solid var(--pen); font-size: 14px; line-height: 1.55; color: var(--ink); }
+.past-note b { color: var(--stamp-red); }

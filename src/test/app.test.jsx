@@ -14,7 +14,7 @@ vi.mock('../lib/auth.js', () => ({
   signOut: async () => {},
 }));
 import { messageFor, moodOf } from '../lib/growth.js';
-import { buildItems, ddayLabel, isOpen } from '../lib/opportunities.js';
+import { buildItems, ddayLabel, isOpen, isRecentPast } from '../lib/opportunities.js';
 import { deadlineSchedule, notificationPlan, notificationSchedule, notifyDecision, openingSchedule, urgentSaved } from '../lib/notify.js';
 import { resumeText } from '../lib/resume.js';
 import { dailyWater, earn, emptyCare, give, isSleepTime, vitalOf } from '../lib/care.js';
@@ -181,10 +181,19 @@ describe('기회 데이터', () => {
   it('마감 지난 기회는 열린 기회에서 빠진다', () => {
     const today = new Date(2026, 10, 16);
     const contest = { id: 'x', title: '지난 공모전', deadline: new Date(2026, 7, 31) };
-    expect(ddayLabel(contest, today)).toBe('마감');
+    expect(ddayLabel(contest, today)).toBe('지난 공고');
     expect(isOpen(contest, today)).toBe(false);
     expect(isOpen({ ...contest, deadline: new Date(2026, 10, 16) }, today)).toBe(true);
     expect(isOpen({ ...contest, deadline: null }, today)).toBe(true);
+  });
+  it('마감 후 1년 안이면 지난 공고로 남고, 그보다 오래되면 숨는다', () => {
+    const today = new Date(2026, 10, 16);
+    const at = (d) => ({ id: 'x', title: '공모전', deadline: d });
+    expect(isRecentPast(at(new Date(2026, 10, 10)), today)).toBe(true);
+    expect(isRecentPast(at(new Date(2025, 10, 16)), today)).toBe(true);
+    expect(isRecentPast(at(new Date(2025, 10, 15)), today)).toBe(false);
+    expect(isRecentPast(at(new Date(2026, 10, 16)), today)).toBe(false);
+    expect(isRecentPast(at(null), today)).toBe(false);
   });
 });
 

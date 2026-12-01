@@ -34,7 +34,7 @@ function sections(list, today) {
 }
 
 /* 기회: 검색 · 분류(경험/일) · 유형 칩 · 온라인/우리 학교 · 상황별 묶음 */
-export default function Opportunities({ items, hiddenCount, today, q, onQuery, type, onType, mode, onMode, saved, onOpen, onSave }) {
+export default function Opportunities({ items, pastItems = [], hiddenCount, today, q, onQuery, type, onType, mode, onMode, saved, onOpen, onSave }) {
   const [online, setOnline] = useState(false);
   const [ours, setOurs] = useState(false);
   const query = q.trim().toLowerCase();
@@ -42,7 +42,7 @@ export default function Opportunities({ items, hiddenCount, today, q, onQuery, t
   const hasOurs = items.some((it) => it.ours);
   const savedCount = items.filter((it) => saved[it.id]).length;
 
-  const list = items.filter((it) => {
+  const keep = (it) => {
     if (mode === 'saved' && !saved[it.id]) return false;
     if ((mode === 'exp' || mode === 'job') && !GROUPS[mode].includes(it.type)) return false;
     if (type.length && !type.includes(it.type)) return false;
@@ -50,13 +50,15 @@ export default function Opportunities({ items, hiddenCount, today, q, onQuery, t
     if (ours && !it.ours) return false;
     if (query && !`${it.title} ${it.org} ${it.type} ${it.target}${it.online ? ' 온라인' : ''}`.toLowerCase().includes(query)) return false;
     return true;
-  });
+  };
+  const list = items.filter(keep);
+  const past = pastItems.filter(keep);
   const groups = sections(list, today);
   const filtered = query || type.length || mode || online || ours;
 
   return (
     <div className="screen">
-      <PageHead title="할 게 없다며? 여기 있는데." lead="내 로드맵에 맞는 춘천·온라인 기회예요. 마감 지난 기회는 자동으로 내려요." />
+      <PageHead title="할 게 없다며? 여기 있는데." lead="내 로드맵에 맞는 춘천·온라인 기회예요. 마감한 기회는 1년 동안 '지난 공고'로 남겨 둬요." />
 
       <div className="searchbar">
         <SearchIcon size={18} />
@@ -108,7 +110,7 @@ export default function Opportunities({ items, hiddenCount, today, q, onQuery, t
       <p className="count">
         <b>{list.length}건</b>
         {query && ` · "${q.trim()}" 검색`}
-        {hiddenCount > 0 && ` · 마감 지난 ${hiddenCount}건은 숨겼어요`}
+        {hiddenCount > 0 && ` · 마감 1년 지난 ${hiddenCount}건은 숨겼어요`}
       </p>
 
       {groups.length ? (
@@ -136,7 +138,7 @@ export default function Opportunities({ items, hiddenCount, today, q, onQuery, t
             </div>
           </section>
         ))
-      ) : (
+      ) : past.length ? null : (
         <div className="empty">
           <p>{mode === 'saved' ? '스크랩한 기회가 없어요. 카드 오른쪽 책갈피를 눌러 모아 보세요.' : '조건에 맞는 기회가 없어요.'}</p>
           {filtered && (
@@ -155,6 +157,21 @@ export default function Opportunities({ items, hiddenCount, today, q, onQuery, t
             </button>
           )}
         </div>
+      )}
+      {past.length > 0 && (
+        <section className="opp-group opp-past" aria-label="지난 공고">
+          <div className="section-head">
+            <h2>
+              지난 공고 <span className="muted">{past.length}</span>
+            </h2>
+          </div>
+          <p className="muted small group-sub">지난 1년 동안 있었던 공고예요. 이런 게 있었다는 걸 알아 두고, 스크랩해 두면 다음 모집 때 놓치지 않아요.</p>
+          <div className="opp-grid">
+            {past.map((it) => (
+              <OpportunityCard key={it.id} item={it} today={today} saved={!!saved[it.id]} onOpen={onOpen} onSave={onSave} />
+            ))}
+          </div>
+        </section>
       )}
       <p className="disclaimer">조사한 시점 기준이에요. 지원 전에 원문 공고를 꼭 확인해 주세요.</p>
     </div>

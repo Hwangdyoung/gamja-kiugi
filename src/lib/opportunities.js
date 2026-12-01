@@ -66,6 +66,13 @@ export const isOpen = (item, today) => {
   return left === null || left >= 0;
 };
 
+/* 마감 후 1년 안이면 '지난 공고'로 따로 보여 준다: 이런 게 있었다 → 다음 모집 땐 잡자 */
+export const PAST_DAYS = 365;
+export const isRecentPast = (item, today) => {
+  const left = daysLeft(item, today);
+  return left !== null && left < 0 && left >= -PAST_DAYS;
+};
+
 export function ddayLabel(item, today) {
   const left = daysLeft(item, today);
   if (left === null) {
@@ -73,7 +80,7 @@ export function ddayLabel(item, today) {
     if (soon !== null) return soon === 0 ? '이번 달 열림' : '다음 달 열림';
     return item.when ? '정기·수시' : '상시';
   }
-  if (left < 0) return '마감';
+  if (left < 0) return '지난 공고';
   return left === 0 ? 'D-DAY' : `D-${left}`;
 }
 
