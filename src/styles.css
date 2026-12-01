@@ -1537,8 +1537,9 @@ div.set-row { cursor: default; }
 
 /* 쪽지: 크림색 종이 + 잉크선 + 살짝 뜬 그림자 */
 .card { border: 1.5px solid var(--pen); border-radius: 14px; box-shadow: var(--shadow); }
-.btn.primary { border-color: oklch(0.26 0.035 48 / 70%); box-shadow: 0 2.5px 0 oklch(0.26 0.035 48 / 35%); }
-.btn.primary:active { translate: 0 2px; box-shadow: none; }
+/* 첫 화면 버튼(.welcome-start)은 가운데 정렬에 translate를 쓰고 흰 테두리 그림자가 따로 있어서 여기서 뺀다 */
+.btn.primary:not(.welcome-start) { border-color: oklch(0.26 0.035 48 / 70%); box-shadow: 0 2.5px 0 oklch(0.26 0.035 48 / 35%); }
+.btn.primary:not(.welcome-start):active { translate: 0 2px; box-shadow: none; }
 .btn.outline, .btn.ghost { border: 1.5px solid var(--pen); }
 .searchbar { border: 1.5px solid var(--pen); border-radius: 12px; }
 .set-list, .set-account { border: 1.5px solid var(--pen); }
