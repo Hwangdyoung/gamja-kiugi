@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GROW_LABELS } from '../components/Mascot.jsx';
 import LivePotato from '../components/LivePotato.jsx';
 import HomeScene from '../components/HomeScene.jsx';
@@ -25,6 +25,11 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
   const [fx, setFx] = useState(null);
   const sayTimer = useRef(null);
   const fxTimer = useRef(null);
+  const cheerTimer = useRef(null);
+  const [cheer, setCheer] = useState(0); // 기운을 꽉 채운 횟수. 바뀔 때마다 감자가 신나서 뛴다
+  useEffect(() => () => clearTimeout(cheerTimer.current), []);
+  // 기운이 40 아래면 지친 감자. 따로 할 말(조르기·잠)이 없을 때 힘없는 말을 한다
+  const tired = vital < 40 && !sleeping;
   const count = useRef(0);
   // 화면 높이에 맞춰 감자 크기를 줄인다(사파리 주소창처럼 화면이 짧아도 아래 카드가 가리지 않게).
   // 날씨·인사·말풍선·숫자 칸이 약 330px를 쓰고, 남는 높이에 감자를 넣는다
@@ -62,6 +67,14 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
     clearTimeout(fxTimer.current);
     fxTimer.current = setTimeout(() => setFx(null), 1500);
     speak(sleeping ? '음냐… 고마워…' : CARE[kind].thanks[count.current++ % CARE[kind].thanks.length]);
+    // 이번에 준 걸로 기운이 꽉 차면, 고맙다는 말 뒤에 신나서 폴짝 뛴다
+    if (!sleeping && vital < 100 && vital + CARE[kind].vital >= 100) {
+      clearTimeout(cheerTimer.current);
+      cheerTimer.current = setTimeout(() => {
+        setCheer((c) => c + 1);
+        speak('기운 꽉 찼다! 폴짝폴짝!');
+      }, 900);
+    }
   };
 
   return (
@@ -91,7 +104,7 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
             말풍선 자리는 두 줄 높이로 고정하고 아래(감자 쪽)에 붙인다: 말이 한 줄이든 두 줄이든 감자·숫자 칸이 밀리지 않는다 */}
         <div className="bubble-slot">
         <div className="home-bubble" key={say ?? 'base'} aria-live="polite">
-          <p>{say ?? (sleeping ? '쿨… 쿨… (밤에는 감자가 자요)' : nagOn ? nag.line : message)}</p>
+          <p>{say ?? (sleeping ? '쿨… 쿨… (밤에는 감자가 자요)' : nagOn ? nag.line : tired && (mood === 'happy' || mood === 'neutral') ? '기운이 없어… 나 좀 돌봐 줄래?' : message)}</p>
           <i className="bump b1" />
           <i className="bump b2" />
           <i className="bump b3" />
@@ -102,7 +115,7 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
         </div>
 
         <div className="potato-stage">
-          <LivePotato mood={mood} size={pot} grow={grow} vital={vital} fx={fx} sleeping={sleeping} umbrella={weather === 'rain'} outfit={outfit} grad={progress.count >= progress.total} onPoke={onPoke} />
+          <LivePotato mood={mood} size={pot} grow={grow} vital={vital} fx={fx} sleeping={sleeping} umbrella={weather === 'rain'} outfit={outfit} grad={progress.count >= progress.total} cheer={cheer} onPoke={onPoke} />
           {care && (
             <div className="care-side" data-tour="care" role="group" aria-label="감자 돌보기">
               {CARE_KINDS.map((k) => {

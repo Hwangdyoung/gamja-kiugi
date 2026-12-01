@@ -4,7 +4,8 @@ import Mascot from './Mascot.jsx';
 /* 살아 있는 감자 (홈 가운데)
    - 가만히 있어도 숨 쉬듯 들썩이고, 가끔 눈을 깜빡인다
    - 누르면 폴짝 뛰고 한마디, 빠르게 세 번 넘게 누르면 간지러워 몸을 비튼다
-   - 기운이 낮으면 축 처져서 느리게 숨 쉰다, 밤(11시~7시)에는 잔다
+   - 기운이 40 아래면 지친 감자: 축 처져 느리게 숨 쉬고, 눈이 반쯤 감기고, 땀을 흘린다. 밤(11시~7시)에는 잔다
+   - 기운을 꽉 채운 순간(cheer가 바뀌면) 신나서 두 번 폴짝 뛰고 반짝이가 튄다
    - 물·햇빛·거름을 주면 그 효과(fx)가 감자 위에 잠깐 보인다
    onPoke('poke' | 'tickle')로 홈이 말풍선을 바꾼다 */
 /* 비 오는 날 감자 머리 위 우산. 손잡이는 감자 몸 뒤로 들어가 보이지 않는다 */
@@ -23,11 +24,18 @@ function Umbrella({ size }) {
   );
 }
 
-export default function LivePotato({ mood, size = 168, grow = 0, vital = 60, fx = null, sleeping = false, umbrella = false, outfit = null, grad = false, onPoke }) {
+export default function LivePotato({ mood, size = 168, grow = 0, vital = 60, fx = null, sleeping = false, umbrella = false, outfit = null, grad = false, cheer = 0, onPoke }) {
   const [anim, setAnim] = useState(null);
   const taps = useRef([]);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!cheer) return;
+    setAnim(null);
+    requestAnimationFrame(() => setAnim('cheer'));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setAnim(null), 1500);
+  }, [cheer]);
 
   const poke = () => {
     const now = Date.now();
@@ -42,18 +50,26 @@ export default function LivePotato({ mood, size = 168, grow = 0, vital = 60, fx 
     onPoke?.(kind);
   };
 
-  const cls = ['live-potato', anim, vital < 40 ? 'droop' : '', sleeping ? 'sleep' : ''].filter(Boolean).join(' ');
+  const tired = vital < 40 && !sleeping;
+  const cls = ['live-potato', anim, tired ? 'droop' : '', sleeping ? 'sleep' : ''].filter(Boolean).join(' ');
   return (
     <button type="button" className={cls} data-mood={mood} aria-label="감자 쓰다듬기" onClick={poke}>
       {umbrella && <Umbrella size={size} />}
       <span className="live-body">
-        <Mascot mood={mood} size={size} grow={grow} blink={!sleeping} sleeping={sleeping} outfit={outfit} grad={grad} />
+        <Mascot mood={tired && anim !== 'cheer' && mood === 'happy' ? 'neutral' : mood} size={size} grow={grow} blink={!sleeping} sleeping={sleeping} tired={tired && anim !== 'cheer'} outfit={outfit} grad={grad} />
       </span>
       {sleeping && (
         <span className="zzz" aria-hidden="true">
           <i>z</i>
           <i>z</i>
           <i>Z</i>
+        </span>
+      )}
+      {anim === 'cheer' && (
+        <span className="cheer-fx" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <i key={i} style={{ '--i': i }} />
+          ))}
         </span>
       )}
       {fx && (

@@ -22,12 +22,14 @@ const STEM_TOP = [134, 110, 98, 84, 76];
 const leafR = 'M150 118 C 164 100, 188 99, 198 109 C 188 124, 166 127, 150 118 Z';
 const leafL = 'M150 110 C 136 92, 112 92, 102 102 C 112 117, 134 119, 150 110 Z';
 
-function Sprout({ grow, lift = 0 }) {
+function Sprout({ grow, lift = 0, wilt = false }) {
   if (!grow) return null;
   const top = STEM_TOP[grow];
+  // 지친 감자는 싹도 옆으로 축 처진다(줄기 밑동을 축으로 기울임)
+  const tf = [lift && `translate(0 ${-lift})`, wilt && 'rotate(28 150 136)'].filter(Boolean).join(' ');
   return (
     <svg className="sprout" viewBox="0 0 300 348" aria-hidden="true" data-grow={grow}>
-      <g stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" transform={lift ? `translate(0 ${-lift})` : undefined}>
+      <g stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" transform={tf || undefined}>
         <path d={`M150 136 L150 ${top}`} fill="none" />
         <path d={leafR} fill={LEAF} />
         {grow >= 2 && <path d={leafL} fill={LEAF} />}
@@ -67,6 +69,29 @@ function Eyelids({ sleeping }) {
           <path d={`M${x - 8} ${y + 1} Q${x} ${y + 7} ${x + 8} ${y + 1}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
         </g>
       ))}
+    </svg>
+  );
+}
+
+/* 지친 감자 (기운이 낮을 때): 눈꺼풀이 반쯤 내려오고, 머리 옆에 땀방울.
+   반쯤 감은 눈은 웃음·무표정 그림에만 덮는다(짜증·분노 그림은 눈 모양이 달라 땀방울만) */
+function Tired({ lids }) {
+  return (
+    <svg className="tired" viewBox="0 0 300 348" aria-hidden="true">
+      {lids &&
+        EYES.map(([x, y]) => {
+          // 눈꼬리(바깥쪽)가 처진 눈꺼풀: 안쪽은 조금 높고 바깥쪽은 낮다
+          const o = x < 150 ? -1 : 1;
+          const ox = x + 13 * o;
+          const ix = x - 13 * o;
+          return (
+            <g key={x}>
+              <path d={`M${ix} ${y - 17} L${ox} ${y - 17} L${ox} ${y + 4} L${ix} ${y - 3} Z`} fill={SKIN} />
+              <path d={`M${ix + o} ${y - 3} L${ox - o} ${y + 4}`} fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" />
+            </g>
+          );
+        })}
+      <path className="sweat" d="M252 196 C 244 210, 242 218, 252 222 C 262 218, 260 210, 252 196 Z" fill="#9fd4f5" stroke={INK} strokeWidth="3.5" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -151,8 +176,10 @@ function Outfit({ type, grad = false }) {
   );
 }
 
-export default function Mascot({ mood = 'happy', size = 120, grow = 0, blink = false, sleeping = false, outfit = null, grad = false }) {
-  const lids = (blink || sleeping) && (mood === 'happy' || mood === 'neutral');
+export default function Mascot({ mood = 'happy', size = 120, grow = 0, blink = false, sleeping = false, tired = false, outfit = null, grad = false }) {
+  const softEyes = mood === 'happy' || mood === 'neutral';
+  const worn = tired && !sleeping;
+  const lids = (blink || sleeping) && softEyes && !worn;
   return (
     <span className="mascot-wrap" data-mood={mood} style={{ width: size, height: Math.round(size * 1.16) }}>
       <img
@@ -161,13 +188,14 @@ export default function Mascot({ mood = 'happy', size = 120, grow = 0, blink = f
         src={MASCOT_SRC[mood]}
         width={size}
         height={Math.round(size * 1.16)}
-        alt={`감자 캐릭터, 표정 ${MOODS[mood]}${grow ? `, ${GROW_LABELS[grow]}` : ''}${outfit && OUTFIT_LABELS[outfit] ? `, ${OUTFIT_LABELS[outfit]}` : ''}${grad ? ', 학사모' : ''}`}
+        alt={`감자 캐릭터, 표정 ${MOODS[mood]}${grow ? `, ${GROW_LABELS[grow]}` : ''}${outfit && OUTFIT_LABELS[outfit] ? `, ${OUTFIT_LABELS[outfit]}` : ''}${grad ? ', 학사모' : ''}${worn ? ', 지쳐 있음' : ''}`}
         draggable="false"
       />
       {lids && <Eyelids sleeping={sleeping} />}
+      {worn && <Tired lids={softEyes} />}
       <Outfit type={outfit} grad={grad} />
       {/* 모자를 쓰면 싹은 모자 꼭대기에서 난다 */}
-      <Sprout grow={grow} lift={grad ? CAP_LIFT : HAT_LIFT[outfit] ?? 0} />
+      <Sprout grow={grow} lift={grad ? CAP_LIFT : HAT_LIFT[outfit] ?? 0} wilt={worn} />
     </span>
   );
 }
