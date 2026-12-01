@@ -60,6 +60,14 @@ export default function App() {
   const [mode, setMode] = useState(null);
   const [nameDraft, setNameDraft] = useState(''); // 시작 화면에서 입력 중인 이름
   const [toast, setToast] = useState('');
+  // 시그니처 '도장 쾅': 기록·지원·스크랩처럼 뭔가 해낸 순간 공책에 잉크 도장이 찍힌다 { word, k }
+  const [stamp, setStamp] = useState(null);
+  const thunk = (word) => setStamp({ word, k: Date.now() });
+  useEffect(() => {
+    if (!stamp) return undefined;
+    const t = setTimeout(() => setStamp(null), 1300);
+    return () => clearTimeout(t);
+  }, [stamp]);
   // 앱을 열 때마다 감자 얼굴 시작 화면부터 (감자 키우러 가기·감자 보러 가기를 누르면 닫힘)
   const [welcomed, setWelcomed] = useState(false);
   const [days, setDays] = useState(0); // 시연용 미접속 일수
@@ -297,6 +305,7 @@ export default function App() {
       if (!saved[id]) setSaved((v) => ({ ...v, [id]: true }));
       const r = earn(care, 'compost', `apply:${id}`);
       if (r.care !== care) setCare(r.care);
+      thunk('지원');
       setToast(r.got ? '지원 완료! 감자가 신났어. 거름 1개를 받았어요.' : '지원 완료! 감자가 신났어.');
     } else if (s === 'pass') setToast('합격 축하해! 로드맵에 한 줄 남기면 감자가 자라요.');
     else setToast('괜찮아. 지원해 본 것만으로 한 뼘 컸어.');
@@ -306,7 +315,10 @@ export default function App() {
 
   const toggleSave = (id) => {
     logEvent('save', { id, on: !saved[id] });
-    if (!saved[id]) reward('sun', `save:${id}`);
+    if (!saved[id]) {
+      reward('sun', `save:${id}`);
+      thunk('찜');
+    }
     setSaved((s) => ({ ...s, [id]: !s[id] }));
   };
   // 할 일을 끝내면 한 줄 기록을 남긴다. 기록을 지우면 다시 안 한 일이 된다
@@ -314,6 +326,7 @@ export default function App() {
     if (!log[id]) {
       logEvent('step_done', { task: id });
       reward('compost', `rec:${id}`);
+      thunk('기록');
       // 마지막 할 일까지 마치면 감자가 학사모를 쓴다 (이력서 재료가 다 모인 때)
       if (progress.count + 1 >= progress.total) setTimeout(() => setToast('할 일을 다 마쳤어요! 감자가 학사모를 받았어요. 내 기록에서 이력서 초안을 복사해 보세요.'), 900);
     }
@@ -628,6 +641,12 @@ export default function App() {
         </div>
 
         {profile && !needLogin && !showWelcome && <TabBar tab={detail ? null : tab} onTab={goTab} />}
+
+        {stamp && (
+          <div className="stamp-thunk" key={stamp.k} aria-hidden="true">
+            <span>{stamp.word}</span>
+          </div>
+        )}
 
         {toast && (
           <div className="toast" role="status">

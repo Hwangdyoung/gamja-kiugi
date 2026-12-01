@@ -22,14 +22,20 @@ export function statusOf(item, today) {
   return { label, tone: 'idle', sub: item.when };
 }
 
-/* 포스터 표지: 유형 색 바탕 + 큰 유형 그림 + 기관 이름. 상태 배지는 왼쪽 위 */
+/* 표지: 종이 꼬리표. 기관 이름을 손글씨로 적고, 유형은 그 유형 색 잉크의 고무도장으로 찍는다.
+   도장은 기회마다 기울기가 조금씩 달라서(id로 정함) 목록이 찍어 낸 것처럼 똑같아 보이지 않는다. 상태 배지는 왼쪽 위 */
+const tilt = (id = '') => ((id.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 13) - 6) * 1.5;
 export function Poster({ item, today, size = 'md', children }) {
   const Icon = TYPE_ICON[item.type] ?? BulbIcon;
   const st = statusOf(item, today);
   return (
     <span className={`poster t-${typeKey(item.type)} ${size}`}>
       <span className={`status ${st.tone}`}>{st.label}</span>
-      <Icon className="poster-art" size={size === 'lg' ? 120 : 84} strokeWidth={1.4} />
+      <span className="poster-hole" aria-hidden="true" />
+      <span className="poster-stamp" style={{ '--tilt': `${tilt(item.id) - 8}deg` }} aria-hidden="true">
+        <Icon size={size === 'lg' ? 26 : 18} strokeWidth={2} />
+        <b>{item.type}</b>
+      </span>
       <span className="poster-org">{shortOrg(item.org)}</span>
       {children}
     </span>

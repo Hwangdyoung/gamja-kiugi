@@ -1483,3 +1483,184 @@ div.set-row { cursor: default; }
 .pt-gift b { color: var(--ink); }
 .outfit { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .pt-gift small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-3); }
+
+/* ======================================================================
+   종이 공책 세계 (12/1): 첫 화면의 크라프트지·잉크선·마스킹테이프를 모든 탭으로 넓힌다.
+   - 바탕은 크라프트지, 카드는 그 위에 오려 붙인 크림색 쪽지, 테두리는 연한 회색 대신 잉크선.
+   - 로고(감자 키우기)와 브랜드 파랑은 그대로. 회색·남색 기운이던 글자색만 갈색 잉크로 따뜻하게.
+   - 시그니처는 '도장 쾅': 기록·지원·찜한 순간 공책에 잉크 도장이 찍힌다(.stamp-thunk).
+   ====================================================================== */
+:root, :root[data-theme='light'] {
+  --page: oklch(0.92 0.026 76);
+  --app: oklch(0.955 0.022 80);
+  --surface: oklch(0.988 0.012 88);
+  --muted: oklch(0.93 0.024 80);
+  --line: oklch(0.85 0.03 72);
+  --line-2: oklch(0.74 0.035 66);
+  --ink: oklch(0.26 0.035 48);
+  --ink-2: oklch(0.45 0.035 55);
+  --ink-3: oklch(0.58 0.03 62);
+  --pen: oklch(0.26 0.035 48 / 62%); /* 쪽지 테두리 잉크선 */
+  --pen-soft: oklch(0.26 0.035 48 / 30%);
+  --tape: oklch(0.9 0.1 92 / 78%); /* 노란 마스킹테이프 */
+  --tape-blue: oklch(0.86 0.06 230 / 78%);
+  --note: oklch(0.96 0.08 98); /* 포스트잇 */
+  --stamp-red: oklch(0.56 0.19 27);
+  --shadow: 0 1.5px 0 oklch(0.3 0.04 50 / 12%), 0 10px 18px -14px oklch(0.3 0.05 50 / 45%);
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0.16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+:root[data-theme='dark'] {
+  --page: oklch(0.19 0.015 60);
+  --app: oklch(0.25 0.02 60);
+  --surface: oklch(0.3 0.022 62);
+  --muted: oklch(0.28 0.02 60);
+  --line: oklch(0.38 0.022 60);
+  --line-2: oklch(0.48 0.025 62);
+  --ink: oklch(0.95 0.015 85);
+  --ink-2: oklch(0.8 0.02 80);
+  --ink-3: oklch(0.67 0.02 75);
+  --pen: oklch(0.95 0.015 85 / 42%);
+  --pen-soft: oklch(0.95 0.015 85 / 22%);
+  --tape: oklch(0.62 0.09 92 / 70%);
+  --tape-blue: oklch(0.55 0.06 230 / 70%);
+  --note: oklch(0.42 0.06 95);
+  --stamp-red: oklch(0.7 0.17 27);
+  --shadow: 0 1.5px 0 oklch(0 0 0 / 30%), 0 10px 18px -14px oklch(0 0 0 / 70%);
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 0.95  0 0 0 0 0.85  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* 바탕: 크라프트지 + 결 */
+.phone { background: var(--grain), var(--app); background-size: 300px 300px, auto; border-color: var(--pen-soft); }
+
+/* 위 띠: 흰 앱바 대신 종이 위에 그대로. 아래는 연필로 그은 점선 */
+.appbar { background: transparent; border-bottom: 1.5px dashed var(--pen-soft); }
+
+/* 쪽지: 크림색 종이 + 잉크선 + 살짝 뜬 그림자 */
+.card { border: 1.5px solid var(--pen); border-radius: 14px; box-shadow: var(--shadow); }
+.btn.primary { border-color: oklch(0.26 0.035 48 / 70%); box-shadow: 0 2.5px 0 oklch(0.26 0.035 48 / 35%); }
+.btn.primary:active { translate: 0 2px; box-shadow: none; }
+.btn.outline, .btn.ghost { border: 1.5px solid var(--pen); }
+.searchbar { border: 1.5px solid var(--pen); border-radius: 12px; }
+.set-list, .set-account { border: 1.5px solid var(--pen); }
+.set-list > * + * { border-top: 1.5px dashed var(--pen-soft) !important; }
+
+/* 화면 머리: 제목에 형광펜 한 줄 */
+.page-head .headline { justify-self: start; padding: 0 4px; margin-left: -4px; background: linear-gradient(transparent 58%, var(--tape) 58%, var(--tape) 92%, transparent 92%); }
+
+/* 탭: 회색 통 대신 공책 인덱스. 고른 탭이 종이처럼 앞으로 나와 아래 선과 이어진다 */
+.seg { gap: 4px; padding: 0 4px; background: none; border-radius: 0; border-bottom: 1.5px solid var(--pen); overflow: visible; }
+.seg button { border: 1.5px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: none; font-family: var(--font-voice); font-weight: 400; font-size: 15px; color: var(--ink-2); }
+.seg button[aria-selected='true'] { position: relative; margin-bottom: -1.5px; background: var(--surface); border-color: var(--pen); box-shadow: none; color: var(--ink); }
+
+/* 칩: 종이 꼬리표. 고르면 잉크를 찍은 것처럼 진하게 */
+.chip { border: 1.5px solid var(--pen-soft); border-radius: 8px; background: var(--surface); }
+.chip[aria-pressed='true'] { border-color: var(--ink); }
+
+/* 기회 표지: 종이 꼬리표 + 유형 고무도장 */
+.poster { background: var(--surface); color: var(--ink); border: 1.5px solid var(--pen); border-radius: 12px; box-shadow: var(--shadow); }
+.poster.lg { border-radius: 16px; }
+.opp-main:hover .poster { box-shadow: 0 10px 18px -12px oklch(0.3 0.05 50 / 55%); }
+.poster-hole { position: absolute; left: 9px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--app); box-shadow: inset 0 0 0 1.5px var(--pen); }
+.poster.lg .poster-hole { width: 16px; height: 16px; margin-top: -8px; left: 14px; }
+.poster-stamp { --stamp: oklch(0.52 0.15 var(--po-h)); position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; align-content: center; gap: 1px; width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid var(--stamp); box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4.5px var(--stamp); color: var(--stamp); rotate: var(--tilt, -8deg); opacity: 0.9; }
+.poster-stamp b { font-family: var(--font-voice); font-size: 12px; font-weight: 400; line-height: 1; }
+.poster.lg .poster-stamp { right: 18px; bottom: 16px; width: 92px; height: 92px; }
+.poster.lg .poster-stamp b { font-size: 18px; }
+:root[data-theme='dark'] .poster-stamp { --stamp: oklch(0.78 0.12 var(--po-h)); }
+.poster-org { color: var(--ink); right: 64px; font-size: 14px; }
+.poster.lg .poster-org { right: 124px; }
+.poster .status.idle { background: var(--muted); color: var(--ink-2); }
+.opp > .save { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--pen-soft); }
+
+/* 스크랩·유형 결과 목록의 작은 표지: 동그란 도장 */
+.me-thumb { background: transparent; border: 2px solid oklch(0.52 0.15 var(--po-h)); border-radius: 50%; color: oklch(0.52 0.15 var(--po-h)); rotate: -8deg; box-shadow: inset 0 0 0 2.5px var(--surface), inset 0 0 0 3.5px oklch(0.52 0.15 var(--po-h)); }
+:root[data-theme='dark'] .me-thumb { border-color: oklch(0.78 0.12 var(--po-h)); color: oklch(0.78 0.12 var(--po-h)); box-shadow: inset 0 0 0 2.5px var(--surface), inset 0 0 0 3.5px oklch(0.78 0.12 var(--po-h)); }
+.me-row { border: 1.5px solid var(--pen); border-radius: 14px; }
+
+/* 하단 탭: 떠 있는 쪽지 */
+.tabbar { background: color-mix(in oklch, var(--surface) 92%, transparent); border: 1.5px solid var(--pen); }
+
+/* 나: 공책 맨 위에 붙인 인덱스 테이프(스크랩·일정·설정), 이름표 */
+.me-tools { gap: 4px; top: 8px; right: 8px; }
+.me-tool { display: inline-flex; gap: 4px; width: auto; height: 30px; padding: 0 10px 0 8px; border-radius: 3px; background: var(--tape); box-shadow: 0 1px 2px oklch(0.3 0.04 50 / 15%); font-family: var(--font-voice); font-size: 14px; color: var(--ink); clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%); }
+.me-tool:nth-child(2) { background: var(--tape-blue); rotate: 1.5deg; }
+.me-tool:nth-child(1) { rotate: -1.5deg; }
+.me-tool-badge { position: static; margin-left: 2px; }
+.me-hero { padding-top: 46px; }
+.me-meta { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); text-align: center; }
+.me-type { margin-top: 4px; padding: 4px 10px 4px 12px; border: 2px solid oklch(0.5 0.14 var(--pt-h)); border-radius: 8px; background: transparent; color: oklch(0.46 0.14 var(--pt-h)); font-family: var(--font-voice); font-size: 15px; font-weight: 400; rotate: -2deg; }
+:root[data-theme='dark'] .me-type { border-color: oklch(0.78 0.12 var(--pt-h)); color: oklch(0.82 0.1 var(--pt-h)); }
+
+/* 다음 할 일: 홈 카드와 겹치지 않게 공책에 붙인 포스트잇 */
+.me-next { position: relative; margin: 6px 6px 0; padding: 20px 16px 16px; border-radius: 2px 2px 14px 2px; background: var(--note); color: var(--ink); rotate: -0.8deg; box-shadow: 0 12px 18px -14px oklch(0.3 0.05 60 / 60%); }
+.me-next::before { content: ''; position: absolute; left: 50%; top: -9px; width: 78px; height: 20px; margin-left: -39px; background: var(--tape-blue); clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%); rotate: 2deg; }
+.me-next-tag { font-family: var(--font-voice); font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.me-next b { font-family: var(--font-voice); font-size: 20px; font-weight: 400; }
+
+/* 성장 카드: 대시보드 지표 대신 감자 일지. 항목 ···· 숫자 */
+.me-meter-top { gap: 8px; }
+.me-meter-top b { order: 0; font-family: var(--font-voice); font-size: 16px; font-weight: 400; }
+.me-meter-top::after { content: ''; order: 1; flex: 1; align-self: center; border-bottom: 2px dotted var(--line-2); translate: 0 3px; }
+.me-num { order: 2; font-family: var(--font-voice); font-size: 22px; font-weight: 400; }
+.me-meter .bar { height: 10px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--pen-soft); }
+.me-meter > small { color: var(--ink-3); }
+
+/* 설정: 파스텔 네모 아이콘 대신 잉크 선 아이콘만 */
+.set-ico { width: 24px; height: 24px; background: none !important; color: var(--ink-2) !important; }
+.set-account-potato { background: var(--note); }
+.theme-card { border: 1.5px solid var(--pen-soft); }
+.theme-card.on { border-color: var(--ink); box-shadow: 0 2.5px 0 var(--pen-soft); }
+.theme-mini { background: oklch(0.955 0.022 80); border-color: var(--pen-soft); }
+.theme-mini i { background: oklch(0.85 0.03 72); }
+.theme-mini.dark { background: oklch(0.25 0.02 60); }
+.theme-mini.dark i { background: oklch(0.38 0.022 60); }
+.theme-mini.system { background: linear-gradient(135deg, oklch(0.955 0.022 80) 50%, oklch(0.25 0.02 60) 50%); }
+
+/* 온보딩 소개: 아이콘 동그라미 목록 대신 색 다른 포스트잇 세 장 */
+.how { gap: 10px; padding: 0; border-top: 0; }
+.how li { grid-template-columns: 26px 1fr; gap: 8px; padding: 12px 14px; border-bottom: 0; border-radius: 2px 2px 12px 2px; background: var(--note); color: var(--ink); box-shadow: 0 10px 16px -14px oklch(0.3 0.05 60 / 60%); }
+.how li:nth-child(1) { rotate: -1deg; }
+.how li:nth-child(2) { rotate: 0.8deg; margin-left: 10px; background: oklch(0.93 0.05 220); }
+.how li:nth-child(3) { rotate: -0.6deg; background: oklch(0.93 0.05 15); }
+:root[data-theme='dark'] .how li:nth-child(2) { background: oklch(0.38 0.05 220); }
+:root[data-theme='dark'] .how li:nth-child(3) { background: oklch(0.38 0.05 15); }
+.how-icon { width: 26px; height: 26px; background: none; color: var(--ink); }
+.how b { font-family: var(--font-voice); font-size: 17px; font-weight: 400; }
+.how small { color: var(--ink-2); }
+
+/* 유형 결과 특징: 점 목록 대신 테이프에 적은 메모 */
+.pt-traits { display: flex; flex-wrap: wrap; gap: 8px; }
+.pt-traits li { padding: 6px 12px; border-top: 0; background: color-mix(in oklch, oklch(0.9 0.08 var(--pt-h)) 80%, transparent); clip-path: polygon(1% 0, 99% 5%, 100% 50%, 98% 100%, 0 95%, 1% 50%); font-size: 13.5px; }
+.pt-traits li:nth-child(odd) { rotate: -1deg; }
+.pt-traits li:nth-child(even) { rotate: 1deg; }
+.pt-traits li::before { display: none; }
+:root[data-theme='dark'] .pt-traits li { background: oklch(0.38 0.06 var(--pt-h)); }
+
+/* 커뮤니티 예시 안내: 회색 공지 상자 대신 테이프 메모, 예시 글은 점선 대신 '예시' 테이프 */
+.disclaimer, .notice-soft { background: var(--tape); border-radius: 2px; clip-path: polygon(0.5% 0, 99.5% 6%, 100% 50%, 99% 100%, 0 94%, 0.5% 50%); color: var(--ink); }
+.post-row.is-example { border-style: solid; box-shadow: var(--shadow); }
+.tag.tag-example { background: var(--tape-blue); color: var(--ink); border: 0; border-radius: 2px; }
+
+/* 빈자리에도 감자 */
+.empty, .cal-empty { display: grid; justify-items: center; gap: 8px; }
+.cal-empty-potato { display: grid; justify-items: center; margin-bottom: 4px; }
+
+/* 시그니처: 도장 쾅 */
+.stamp-thunk { position: absolute; z-index: 30; left: 50%; top: 40%; pointer-events: none; }
+.stamp-thunk span { display: block; translate: -50% -50%; padding: 4px 18px 6px; border: 4px solid var(--stamp-red); border-radius: 12px; box-shadow: inset 0 0 0 2px color-mix(in oklch, var(--surface) 60%, transparent); background: color-mix(in oklch, var(--surface) 78%, transparent); color: var(--stamp-red); font-family: var(--font-voice); font-size: 34px; line-height: 1.1; white-space: nowrap; rotate: -12deg; animation: thunk 1.3s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+@keyframes thunk {
+  0% { scale: 1.9; opacity: 0; }
+  22% { scale: 0.9; opacity: 1; }
+  32% { scale: 1.02; }
+  40%, 80% { scale: 1; opacity: 1; }
+  100% { scale: 1; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp-thunk span { animation: thunk-fade 1.3s linear both; }
+  @keyframes thunk-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+}
+/* 나 머리: 표정 색은 남기되 종이 위에 옅게 번진 정도로 */
+.me-hero { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-happy) 55%, var(--app)), transparent); }
+.me-hero.mood-neutral { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-neutral) 55%, var(--app)), transparent); }
+.me-hero.mood-annoyed { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-annoyed) 55%, var(--app)), transparent); }
+.me-hero.mood-angry { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-angry) 55%, var(--app)), transparent); }

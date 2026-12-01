@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { KIND_LABEL, dayKey, monthEvents, monthGrid } from '../lib/calendar.js';
+import Mascot from './Mascot.jsx';
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const KINDS = ['due', 'open', 'rec'];
@@ -126,6 +127,9 @@ export default function Calendar({ today, all, saved, log, stages, onOpen, onRec
           ))
         ) : (
           <p className="cal-empty">
+            <span className="cal-empty-potato">
+              <Mascot mood="neutral" size={56} />
+            </span>
             {picked ? '이날은 일정이 없어요.' : '이 달엔 아직 일정이 없어요.'}
             <br />
             기회를 스크랩하면 마감일이, 할 일에 기록을 남기면 그날이 여기 찍혀요.

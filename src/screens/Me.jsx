@@ -99,6 +99,7 @@ export default function Me({ profile, mood, progress, vital, items, all, saved, 
           </div>
         ) : (
           <div className="empty">
+            <Mascot mood="neutral" size={64} />
             <p>
               아직 스크랩한 기회가 없어요.
               <br />
@@ -133,14 +134,17 @@ export default function Me({ profile, mood, progress, vital, items, all, saved, 
       <section className={`me-hero mood-${mood}`} aria-label="내 정보">
         <div className="me-tools">
           <button type="button" className="me-tool" aria-label={`스크랩 ${open.length}개`} onClick={() => setSub('saved')}>
-            <BookmarkIcon size={20} />
+            <BookmarkIcon size={16} />
+            스크랩
             {open.length > 0 && <span className="me-tool-badge">{open.length}</span>}
           </button>
           <button type="button" className="me-tool" aria-label="일정" onClick={() => setSub('cal')}>
-            <CalendarIcon size={20} />
+            <CalendarIcon size={16} />
+            일정
           </button>
           <button type="button" className="me-tool" aria-label="설정" onClick={() => setSub('settings')}>
-            <GearIcon size={20} />
+            <GearIcon size={16} />
+            설정
           </button>
         </div>
         {editing ? (
@@ -170,13 +174,11 @@ export default function Me({ profile, mood, progress, vital, items, all, saved, 
                 <PencilIcon size={16} />
               </button>
             </div>
-            <div className="me-chips">
-              <span>{profile.school ?? '학교 미입력'}</span>
-              <span>{grade}</span>
-              <span>
-                {major.label} · {major.tracks[profile.track].label}
-              </span>
-            </div>
+            <p className="me-meta">
+              {profile.school ?? '학교 미입력'} · {grade}
+              <br />
+              {major.label} · {major.tracks[profile.track].label}
+            </p>
             {potatoType && POTATO_TYPES[potatoType] && (
               <button type="button" className="me-type" style={{ '--pt-h': POTATO_TYPES[potatoType].hue }} onClick={() => setSub('quiz')}>
                 {POTATO_TYPES[potatoType].name}
