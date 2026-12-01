@@ -662,6 +662,9 @@ h4 { margin: 0; }
 .rec-tabs { position: absolute; z-index: 0; right: -22px; top: 26px; display: grid; gap: 6px; }
 .rec-tab { width: 34px; height: 46px; padding: 0 0 0 12px; border: 0; border-radius: 0 9px 9px 0; font-family: var(--font-voice); font-size: 15px; color: var(--nb-ink); text-align: center; transform: translateX(-8px); transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; }
 .rec-tab:not(.has) { opacity: 0.72; }
+/* 보이는 탭은 작게 두고, 손가락이 닿는 영역만 오른쪽·위아래로 넓힌다 (탭 사이 6px 간격을 반씩 나눠 가짐) */
+.rec-tab { position: relative; }
+.rec-tab::after { content: ''; position: absolute; top: -3px; bottom: -3px; left: 0; right: -18px; }
 .rec-tab[aria-selected='true'] { opacity: 1; transform: translateX(3px); box-shadow: 2px 3px 0 -1px oklch(0.3 0.05 60 / 25%); }
 .rec-tab:active { transform: translateX(5px); }
 .rec-tab.g1, .rec-grade.g1 { --tab: #f6d36b; }
