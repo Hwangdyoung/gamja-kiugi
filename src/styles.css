@@ -1112,9 +1112,10 @@ h4 { margin: 0; }
 .tour-next { position: static; }
 @media (prefers-reduced-motion: reduce) { .sc-fall, .sc-cloud, .sc-star, .home-bubble, .tour-ring, .tour-card { animation: none !important; } }
 
-/* 비 오는 날 우산: 감자 몸 뒤, 살짝 기울여서 */
+/* 비 오는 날 우산: 손잡이는 감자 몸 뒤, 우산 천은 감자·모자 앞. 살짝 기울여서 */
 .umbrella { position: absolute; z-index: 0; left: 50%; translate: -50% 0; rotate: -10deg; pointer-events: none; transform-origin: 50% 90%; animation: umbrella-sway 3.2s ease-in-out infinite; }
 .live-potato .live-body { position: relative; z-index: 1; }
+.umbrella.canopy { z-index: 2; }
 @keyframes umbrella-sway { 50% { rotate: -4deg; } }
 @media (prefers-reduced-motion: reduce) { .umbrella { animation: none; } }
 .sheet-demo-label { font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin-top: 4px; }
