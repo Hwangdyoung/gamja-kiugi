@@ -25,34 +25,33 @@ import { EXAMPLE_UNDER, exampleById, examplesFor } from '../lib/communityExample
 
 const HOT_MIN = 3; // 공감이 이만큼은 돼야 인기 글
 
-/* 커뮤니티 (11/20 → 12/2 익명 커뮤니티 모양으로)
-   첫 화면(home): 게시판 목록(게시판마다 최신 글 제목) → 인기 글 → 최신 글.
-   게시판을 누르면 그 게시판 글 목록(최신/인기 · 우리 계열만). 선배 조언 게시판 맨 위에는 선배 이야기(가상 사례).
-   글 줄은 카드 대신 줄 노트 한 장 위에 한 줄씩: 제목 → 본문 한 줄 → 시간·글쓴이 | 공감·댓글 수.
-   읽기는 누구나, 쓰기·공감·댓글·신고는 로그인한 사람. 글쓴이는 "익명 감자 · 학교 · 계열 · 학년"으로만 보인다.
+/* 커뮤니티 (11/20 → 12/2 공책 쪽지 면)
+   맨 위 게시판 탭(전체·선배 조언·질문·후기·자유)을 누르면 바로 아래 글 목록이 바뀐다. 최신/도장 순 · 우리 계열만.
+   전체·최신에선 도장 많이 받은 쪽지 하나를 테이프 메모로 맨 위에 붙인다. 선배 조언 탭 위에는 선배 이야기(가상 사례).
+   글 목록·댓글은 상자 없이 줄로만 나눈다. 미리보기는 본문 첫 줄만.
+   읽기는 누구나, 쓰기·공감(도장)·댓글·신고는 로그인한 사람. 글쓴이는 학년 감자 얼굴 + 학교·학년만.
    글이 적으면 "예시" 표시를 단 앱 안 예시 글을 섞어 보여 준다(lib/communityExamples.js). */
 export default function Community({ profile, signedIn, onLogin, onToast, onTrack }) {
   const [view, setView] = useState({ kind: 'list' }); // list | post | write | senior | example
-  const [board, setBoard] = useState('home'); // home | 게시판 id
+  const [board, setBoard] = useState('all'); // all | 게시판 id
   const [sort, setSort] = useState('new');
   const [ours, setOurs] = useState(false);
   const [posts, setPosts] = useState(null); // null = 불러오는 중
   const [err, setErr] = useState('');
   const [moreSeniors, setMoreSeniors] = useState(false);
   const enabled = communityEnabled();
-  const home = board === 'home';
 
   const load = useCallback(() => {
     if (!enabled) return setPosts([]);
     setPosts(null);
     setErr('');
-    listPosts({ board: home ? 'all' : board, sort: home ? 'new' : sort, major: !home && ours ? profile.major : null })
+    listPosts({ board, sort, major: ours ? profile.major : null })
       .then(setPosts)
       .catch((e) => {
         setErr(e.message);
         setPosts([]);
       });
-  }, [enabled, home, board, sort, ours, profile.major]);
+  }, [enabled, board, sort, ours, profile.major]);
   useEffect(() => {
     if (view.kind === 'list') load();
   }, [load, view.kind]);
@@ -61,11 +60,6 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
     onToast('로그인하면 글쓰기·댓글·공감을 할 수 있어요.');
     onLogin();
   };
-  const openBoard = (id) => {
-    setBoard(id);
-    setSort('new');
-    setOurs(false);
-  };
 
   if (view.kind === 'example') return <ExampleView p={exampleById(view.id)} onBack={() => setView({ kind: 'list' })} />;
   if (view.kind === 'senior') return <SeniorDetail s={view.s} onBack={() => setView({ kind: 'list' })} />;
@@ -73,7 +67,7 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
     return (
       <Write
         profile={profile}
-        board={home ? 'question' : board}
+        board={board === 'all' ? 'question' : board}
         onCancel={() => setView({ kind: 'list' })}
         onDone={(id, b) => {
           onTrack?.('post_create', { board: b });
@@ -89,9 +83,9 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
   // 실제 글이 적을 때만 예시 글을 섞는다 (불러오는 중이거나 오류면 안 섞음)
   const real = posts ?? [];
   const fewPosts = !enabled || (posts !== null && !err && real.length < EXAMPLE_UNDER);
-  const examples = fewPosts ? (home ? examplesFor({ board: 'all' }) : examplesFor({ board, major: ours ? profile.major : null })) : [];
+  const examples = fewPosts ? examplesFor({ board, major: ours ? profile.major : null }) : [];
   const rows = [...real, ...examples.map((e) => ({ ...e, example: true }))];
-  if (!home && sort === 'hot') rows.sort((a, b) => b.like_count - a.like_count);
+  if (sort === 'hot') rows.sort((a, b) => b.like_count - a.like_count);
   const open = (p) => setView(p.example ? { kind: 'example', id: p.id } : { kind: 'post', id: p.id });
 
   const writeBtn = enabled && (
@@ -112,94 +106,49 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
       </div>
     ) : null;
 
-  if (home) {
-    const hot = [...rows].filter((p) => p.like_count >= HOT_MIN).sort((a, b) => b.like_count - a.like_count).slice(0, 2);
-    return (
-      <div className="screen community cm-home">
-        <h1 className="cm-label">커뮤니티</h1>
-        {!enabled && <p className="notice-soft">커뮤니티 글쓰기는 로그인 기능을 켠 앱에서 열려요. 지금은 예시 글만 보여요.</p>}
-
-        <section className="cm-sheet" aria-label="게시판">
-          <h2 className="cm-sheet-h">게시판</h2>
-          <ul>
-            {BOARDS.map((b) => {
-              const latest = rows.find((p) => p.board === b.id);
-              return (
-                <li key={b.id}>
-                  <button type="button" className="cm-board" onClick={() => openBoard(b.id)}>
-                    <b className="cm-board-name">{b.label}</b>
-                    <span className="cm-board-latest">{latest ? latest.title : '아직 붙은 쪽지가 없어요'}</span>
-                    {latest && !latest.example && isNew(latest) && <span className="cm-new" aria-label="새 글">N</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        {status}
-        {hot.length > 0 && (
-          <section className="cm-hot" aria-label="실시간 인기 글">
-            <h2 className="cm-sheet-h">
-              도장 많이 받은 쪽지 <small>공감 {HOT_MIN}개부터</small>
-            </h2>
-            {hot.map((p) => (
-              <HotNote key={p.id} p={p} onOpen={() => open(p)} />
-            ))}
-          </section>
-        )}
-        {rows.length > 0 && (
-          <section className="cm-sheet" aria-label="최신 글">
-            <h2 className="cm-sheet-h">방금 붙은 쪽지</h2>
-            <ul>
-              {rows.slice(0, 8).map((p) => (
-                <li key={p.id}>
-                  <button type="button" className="cm-line" onClick={() => open(p)}>
-                    <span className="cm-line-title">{p.title}</span>
-                    {p.example && <span className="cm-ex">예시</span>}
-                    <span className="cm-line-board">{BOARD_LABEL[p.board]}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {examples.length > 0 && <p className="cm-note">예시 글은 앱이 만든 본보기예요. 진짜 글이 쌓이면 사라져요.</p>}
-          </section>
-        )}
-        {writeBtn}
-      </div>
-    );
-  }
-
-  const meta = BOARDS.find((b) => b.id === board);
   const seniors = board === 'advice' ? collect(profile, 'all') : [];
   const shownSeniors = moreSeniors ? seniors : seniors.slice(0, 2);
+  // 전체 · 최신에서만 도장 많이 받은 쪽지를 맨 위에 하나 붙인다
+  const hot = board === 'all' && sort === 'new' ? rows.filter((p) => p.like_count >= HOT_MIN).sort((a, b) => b.like_count - a.like_count)[0] : null;
+  const list = hot ? rows.filter((p) => p !== hot) : rows;
+  const cats = [{ id: 'all', label: '전체' }, ...BOARDS];
   return (
-    <div className="screen community cm-feed">
-      <header className="cm-nav">
-        <button type="button" className="icon-btn" aria-label="게시판 목록으로" onClick={() => setBoard('home')}>
-          <BackIcon size={20} />
-        </button>
-        <h1>{meta.label}</h1>
-        <span />
+    <div className="screen community">
+      <header className="cm-top">
+        <h1 className="cm-label">커뮤니티</h1>
+        <p>선배도 처음엔 다 물어봤어요. 이름 없이 편하게.</p>
       </header>
+      {!enabled && <p className="notice-soft">커뮤니티 글쓰기는 로그인 기능을 켠 앱에서 열려요. 지금은 예시 글만 보여요.</p>}
 
+      <div className="cm-cats" role="tablist" aria-label="게시판">
+        {cats.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            role="tab"
+            aria-selected={board === c.id}
+            onClick={() => {
+              setBoard(c.id);
+              setMoreSeniors(false);
+            }}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
       <div className="cm-tools">
-        <div className="seg" role="tablist" aria-label="정렬">
-          <button type="button" role="tab" aria-selected={sort === 'new'} onClick={() => setSort('new')}>
-            최신
-          </button>
-          <button type="button" role="tab" aria-selected={sort === 'hot'} onClick={() => setSort('hot')}>
-            도장 순
-          </button>
-        </div>
+        <span className="cm-hint">{board === 'all' ? '모든 게시판의 쪽지' : BOARDS.find((b) => b.id === board).hint}</span>
+        <button type="button" className="cm-sort" aria-pressed={sort === 'hot'} onClick={() => setSort((v) => (v === 'hot' ? 'new' : 'hot'))}>
+          {sort === 'hot' ? '도장 순' : '최신 순'}
+        </button>
         <button type="button" className="chip" aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
           우리 계열만
         </button>
       </div>
 
       {seniors.length > 0 && (
-        <section className="cm-sheet" aria-label="선배 이야기">
-          <h2 className="cm-sheet-h">
+        <section className="cm-seniors" aria-label="선배 이야기">
+          <h2 className="cm-sub">
             선배 이야기 <small>가상 사례</small>
           </h2>
           <div className="list">
@@ -216,24 +165,24 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
       )}
 
       {status}
-      {rows.length > 0 ? (
-        <section className="cm-sheet flush" aria-label="글 목록">
-          <ul>
-            {rows.map((p) => (
-              <PostRow key={p.id} p={p} onOpen={() => open(p)} />
+      {hot && <HotNote p={hot} onOpen={() => open(hot)} />}
+      {list.length > 0 ? (
+        <section aria-label="최신 글">
+          <ul className="cm-list">
+            {list.map((p) => (
+              <PostRow key={p.id} p={p} showBoard={board === 'all'} onOpen={() => open(p)} />
             ))}
           </ul>
-          {examples.length > 0 && <p className="cm-note">예시 글은 앱이 만든 본보기예요.</p>}
+          {examples.length > 0 && <p className="cm-note">예시 글은 앱이 만든 본보기예요. 진짜 글이 쌓이면 사라져요.</p>}
         </section>
       ) : (
-        !status && <p className="cm-empty">{ours ? '우리 계열 쪽지는 아직 없어요.' : '아직 붙은 쪽지가 없어요.'}</p>
+        !status && !hot && <p className="cm-empty">{ours ? '우리 계열 쪽지는 아직 없어요.' : '아직 붙은 쪽지가 없어요.'}</p>
       )}
       {writeBtn}
     </div>
   );
 }
 
-const isNew = (p) => Date.now() - new Date(p.created_at) < 24 * 3600 * 1000;
 
 /* 글쓴이: "한림대 2학년"(짧게) / "한림대 미디어 2학년"(길게). 이름은 늘 익명 감자 */
 function whoOf(a = {}) {
@@ -292,7 +241,7 @@ function HotNote({ p, onOpen }) {
         {p.example && <span className="cm-ex">예시</span>}
       </span>
       <b className="cm-note-title">{p.title}</b>
-      <span className="cm-row-body two">{p.body}</span>
+      <span className="cm-row-body">{p.body}</span>
       <span className="cm-row-meta">
         <span>{BOARD_LABEL[p.board]}</span>
         {(p.example ? p.comments.length : p.comment_count) > 0 && <span className="cm-cmt">댓글 {p.example ? p.comments.length : p.comment_count}</span>}
@@ -306,7 +255,7 @@ function HotNote({ p, onOpen }) {
 }
 
 /* 게시판 안 쪽지 한 줄: 제목 → 본문 → 감자·학교 학년 · 시간 … 도장·댓글 */
-function PostRow({ p, onOpen }) {
+function PostRow({ p, showBoard, onOpen }) {
   const w = whoOf(p.author);
   return (
     <li>
@@ -315,8 +264,9 @@ function PostRow({ p, onOpen }) {
           <b>{p.title}</b>
           {p.example && <span className="cm-ex">예시</span>}
         </span>
-        <span className="cm-row-body two">{p.body}</span>
+        <span className="cm-row-body">{p.body}</span>
         <span className="cm-row-meta">
+          {showBoard && <span className="cm-row-board">{BOARD_LABEL[p.board]}</span>}
           <Ava grade={w.grade} size={18} />
           <span className="cm-row-author">{w.short}</span>
           {!p.example && <span>{timeAgo(p.created_at)}</span>}
@@ -496,7 +446,7 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
       </article>
 
       <section className="cm-comments" aria-label="댓글 목록">
-        <h2 className="cm-sheet-h">댓글 {comments.length}</h2>
+        <h2 className="cm-sub">댓글 {comments.length}</h2>
         {comments.length ? (
           <ul>
             {comments.map((c) => (
@@ -592,7 +542,7 @@ function ExampleView({ p, onBack }) {
         </div>
       </article>
       <section className="cm-comments" aria-label="댓글 목록">
-        <h2 className="cm-sheet-h">댓글 {p.comments.length}</h2>
+        <h2 className="cm-sub">댓글 {p.comments.length}</h2>
         {p.comments.length ? (
           <ul>
             {p.comments.map((c, i) => (
