@@ -21,15 +21,15 @@ function RowIcon({ icon: Icon, tone }) {
   );
 }
 
-function Toggle({ icon, tone, title, sub, checked, onChange }) {
+function Toggle({ icon, tone, title, sub, checked, onChange, disabled = false }) {
   return (
-    <label className="set-row">
+    <label className={`set-row${disabled ? ' is-off' : ''}`}>
       <RowIcon icon={icon} tone={tone} />
       <span className="set-text">
         <b>{title}</b>
         {sub && <small>{sub}</small>}
       </span>
-      <input type="checkbox" role="switch" aria-label={title} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" role="switch" aria-label={title} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
     </label>
   );
 }
@@ -107,31 +107,26 @@ export default function SettingsPanel({
         <h3 className="set-title">알림</h3>
         <div className="set-list">
           <Toggle icon={BellIcon} tone="red" title="푸시 알림" sub="하루에 한 번까지만 보내요" checked={notifyOn} onChange={onNotify} />
-          {notifyOn ? (
-            <>
-              <Toggle icon={MoonIcon} tone="violet" title="미접속 알림" sub="감자 표정이 바뀌는 날 (2·4·7일째)" checked={prefs.away} onChange={(v) => set('away', v)} />
-              <Toggle icon={BookIcon} tone="blue" title="마감·모집 알림" sub="스크랩한 기회 마감 3일 전·하루 전" checked={prefs.due} onChange={(v) => set('due', v)} />
-              <label className="set-row">
-                <RowIcon icon={ClockIcon} tone="orange" />
-                <span className="set-text">
-                  <b>알림 시간</b>
-                </span>
-                <span className="set-value">
-                  {hourLabel}
-                  <ChevronIcon size={15} />
-                </span>
-                <select className="set-select" value={prefs.hour} onChange={(e) => set('hour', +e.target.value)} aria-label="알림 시간">
-                  {SEND_HOURS.map((h) => (
-                    <option key={h.value} value={h.value}>
-                      {h.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </>
-          ) : (
-            <p className="set-off">알림이 꺼져 있어요. 켜면 미접속·마감 알림을 고를 수 있어요.</p>
-          )}
+          {/* 푸시를 꺼도 세부 항목은 그대로 두고 흐리게만 (iPhone 설정처럼). 다시 켜면 고른 값 그대로 */}
+          <Toggle icon={MoonIcon} tone="violet" title="미접속 알림" sub="감자 표정이 바뀌는 날 (2·4·7일째)" checked={prefs.away} disabled={!notifyOn} onChange={(v) => set('away', v)} />
+          <Toggle icon={BookIcon} tone="blue" title="마감·모집 알림" sub="스크랩한 기회 마감 3일 전·하루 전" checked={prefs.due} disabled={!notifyOn} onChange={(v) => set('due', v)} />
+          <label className={`set-row${notifyOn ? '' : ' is-off'}`}>
+            <RowIcon icon={ClockIcon} tone="orange" />
+            <span className="set-text">
+              <b>알림 시간</b>
+            </span>
+            <span className="set-value">
+              {hourLabel}
+              <ChevronIcon size={15} />
+            </span>
+            <select className="set-select" value={prefs.hour} disabled={!notifyOn} onChange={(e) => set('hour', +e.target.value)} aria-label="알림 시간">
+              {SEND_HOURS.map((h) => (
+                <option key={h.value} value={h.value}>
+                  {h.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
       </section>
 
