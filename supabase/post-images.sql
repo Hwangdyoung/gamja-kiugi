@@ -14,6 +14,12 @@ create policy "post images: upload to own folder" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
 
+-- 지우기는 Storage가 먼저 그 파일을 찾아봐야 해서, 내 폴더 읽기도 함께 열어 둔다 (보기 자체는 공개 주소라 누구나)
+drop policy if exists "post images: read own" on storage.objects;
+create policy "post images: read own" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'post-images' and (storage.foldername(name))[1] = auth.uid()::text);
+
 drop policy if exists "post images: delete own" on storage.objects;
 create policy "post images: delete own" on storage.objects
   for delete to authenticated
