@@ -1787,3 +1787,28 @@ button.cm-stamp-btn:active { scale: 0.9; }
 
 /* 글쓰기: 공책에 붙인 쪽지 버튼 */
 .community .fab { background: var(--note); color: var(--ink); border: 1.5px solid var(--pen); border-radius: 12px; font-family: var(--font-voice); font-weight: 400; font-size: 16px; box-shadow: 0 6px 14px -8px oklch(0.3 0.04 60 / 55%); rotate: -1.5deg; }
+
+/* 글쓰기: 커뮤니티와 같은 위 막대 · 게시판 탭, 입력은 상자 대신 줄로 */
+.cm-write { gap: 12px; }
+.cm-write .cm-hint { margin-top: -4px; }
+.cm-sheet-write { display: grid; grid-template-columns: minmax(0, 1fr); border-top: 1.5px solid var(--pen); border-bottom: 1.5px solid var(--pen); }
+.cm-title-input, .cm-body-input { width: 100%; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
+.cm-title-input { padding: 14px 2px; border-bottom: 1px solid var(--line-2); font-size: 17px; font-weight: 700; }
+.cm-body-input { min-height: 150px; padding: 12px 2px; font-size: 15px; line-height: 1.6; resize: vertical; }
+.cm-title-input:focus-visible, .cm-body-input:focus-visible { background: color-mix(in oklch, var(--note) 45%, transparent); }
+.cm-title-input::placeholder, .cm-body-input::placeholder { color: var(--ink-3); }
+.cm-write-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line-2); }
+.cm-photo-btn { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--pen-soft); border-radius: 18px; background: var(--surface); font-size: 13.5px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+.cm-photo-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cm-photo-btn:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.cm-photo-preview { position: relative; justify-self: start; margin: 4px 0 10px; }
+.cm-photo-preview img { display: block; max-width: 100%; max-height: 220px; border-radius: 8px; border: 1px solid var(--line-2); }
+.cm-photo-x { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: oklch(0.2 0.02 60 / 70%); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+.cm-as { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
+.cm-as b { color: var(--ink); }
+
+/* 사진: 글 보기는 본문 아래 크게, 목록은 오른쪽 작은 네모 */
+.cm-post-img { display: block; max-width: 100%; border-radius: 8px; border: 1px solid var(--line-2); }
+.cm-row.has-img { grid-template-columns: minmax(0, 1fr) 58px; column-gap: 12px; }
+.cm-row.has-img > :not(.cm-thumb) { grid-column: 1; }
+.cm-thumb { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 58px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-2); }

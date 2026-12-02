@@ -7,6 +7,7 @@ import {
   BOARD_LABEL,
   BODY_MAX,
   COMMENT_MAX,
+  IMAGE_MAX_MB,
   TITLE_MAX,
   addComment,
   authorLine,
@@ -20,6 +21,7 @@ import {
   report,
   timeAgo,
   toggleLike,
+  uploadPostImage,
 } from '../lib/community.js';
 import {
   EXAMPLE_UNDER,
@@ -267,7 +269,8 @@ function PostRow({ p, showBoard, onOpen }) {
   const w = whoOf(p.author);
   return (
     <li>
-      <button type="button" className="cm-row" onClick={onOpen}>
+      <button type="button" className={`cm-row${p.image ? ' has-img' : ''}`} onClick={onOpen}>
+        {p.image && <img className="cm-thumb" src={p.image} alt="" loading="lazy" />}
         <span className="cm-row-title">
           <b>{p.title}</b>
           {p.example && <span className="cm-ex">예시</span>}
@@ -285,13 +288,28 @@ function PostRow({ p, showBoard, onOpen }) {
   );
 }
 
+/* 글쓰기: 커뮤니티 글 보기와 같은 위 막대(뒤로 · 글쓰기) → 게시판 탭 → 제목 · 내용(줄로만 나눈 공책) → 사진 → 올리기 */
 function Write({ profile, board: start, onCancel, onDone }) {
   const [board, setBoard] = useState(start);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [photo, setPhoto] = useState(null); // { file, url }
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const hint = BOARDS.find((b) => b.id === board).hint;
+  const w = whoOf(authorOf(profile));
+
+  useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
+
+  const pick = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return setErr('사진 파일만 올릴 수 있어요.');
+    if (file.size > IMAGE_MAX_MB * 1024 * 1024) return setErr(`사진은 ${IMAGE_MAX_MB}MB까지 올릴 수 있어요.`);
+    setErr('');
+    setPhoto({ file, url: URL.createObjectURL(file) });
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -300,7 +318,8 @@ function Write({ profile, board: start, onCancel, onDone }) {
     setBusy(true);
     setErr('');
     try {
-      const id = await createPost({ board, title: title.trim(), body: body.trim(), author: authorOf(profile) });
+      const image = photo ? await uploadPostImage(photo.file) : null;
+      const id = await createPost({ board, title: title.trim(), body: body.trim(), author: authorOf(profile), image });
       onDone(id, board);
     } catch (x) {
       setErr(x.message);
@@ -309,32 +328,55 @@ function Write({ profile, board: start, onCancel, onDone }) {
   };
 
   return (
-    <form className="screen write" onSubmit={submit} noValidate>
-      <button type="button" className="link back-link" onClick={onCancel}>
-        ← 취소
-      </button>
-      <h1 className="write-title">글쓰기</h1>
-      <div className="seg" role="radiogroup" aria-label="게시판 고르기">
+    <form className="screen community cm-write" onSubmit={submit} noValidate>
+      <header className="cm-nav">
+        <button type="button" className="icon-btn" aria-label="취소" onClick={onCancel}>
+          <BackIcon size={20} />
+        </button>
+        <h1>글쓰기</h1>
+        <span />
+      </header>
+      <div className="cm-cats" role="radiogroup" aria-label="게시판 고르기">
         {BOARDS.map((b) => (
           <button key={b.id} type="button" role="radio" aria-checked={board === b.id} aria-selected={board === b.id} onClick={() => setBoard(b.id)}>
             {b.label}
           </button>
         ))}
       </div>
-      <p className="muted small">{hint}</p>
-      <div className="field">
-        <label htmlFor="post-title">제목</label>
-        <input id="post-title" className="input" maxLength={TITLE_MAX} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="한 줄로" />
+      <p className="cm-hint">{hint}</p>
+
+      <div className="cm-sheet-write">
+        <input className="cm-title-input" aria-label="제목" maxLength={TITLE_MAX} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="제목" />
+        <textarea className="cm-body-input" aria-label="내용" rows={6} maxLength={BODY_MAX} value={body} onChange={(e) => setBody(e.target.value)} placeholder="편하게 적어 주세요. 개인 연락처는 적지 말아 주세요." />
+        {photo && (
+          <div className="cm-photo-preview">
+            <img src={photo.url} alt="첨부한 사진 미리보기" />
+            <button type="button" className="cm-photo-x" aria-label="사진 빼기" onClick={() => setPhoto(null)}>
+              ×
+            </button>
+          </div>
+        )}
+        <div className="cm-write-bar">
+          <label className="cm-photo-btn">
+            <input type="file" accept="image/*" onChange={pick} />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <circle cx="9" cy="10" r="1.6" />
+              <path d="M21 16l-5-5-8 8" />
+            </svg>
+            {photo ? '사진 바꾸기' : '사진'}
+          </label>
+          <small className="count">
+            {body.length} / {BODY_MAX}
+          </small>
+        </div>
       </div>
-      <div className="field">
-        <label htmlFor="post-body">내용</label>
-        <textarea id="post-body" className="input textarea" rows={8} maxLength={BODY_MAX} value={body} onChange={(e) => setBody(e.target.value)} placeholder="편하게 적어 주세요. 개인 연락처는 적지 말아 주세요." />
-        <small className="count">
-          {body.length} / {BODY_MAX}
-        </small>
-      </div>
-      <p className="notice-soft">
-        <b>{authorLine(authorOf(profile))}</b>(으)로 올라가요. 이름·이메일은 보이지 않아요.
+
+      <p className="cm-as">
+        <Ava grade={w.grade} size={22} />
+        <span>
+          <b>익명 감자</b> {w.long}(으)로 올라가요. 이름·이메일은 보이지 않아요.
+        </span>
       </p>
       {err && (
         <p className="error" role="alert">
@@ -342,7 +384,7 @@ function Write({ profile, board: start, onCancel, onDone }) {
         </p>
       )}
       <button type="submit" className="btn primary block" disabled={busy}>
-        {busy ? '올리는 중…' : '올리기'}
+        {busy ? (photo ? '사진 올리는 중…' : '올리는 중…') : '올리기'}
       </button>
     </form>
   );
@@ -416,6 +458,7 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
         </div>
         <h1>{p.title}</h1>
         <p className="post-text">{p.body}</p>
+        {p.image && <img className="cm-post-img" src={p.image} alt="글에 붙인 사진" loading="lazy" />}
         <div className="cm-post-actions">
           <button type="button" className={`cm-stamp-btn${p.liked ? ' on' : ''}`} aria-pressed={p.liked} aria-label={`공감 ${p.like_count}`} onClick={() => act(() => toggleLike(p.id))}>
             <small>{p.liked ? '쾅!' : '도장'}</small>

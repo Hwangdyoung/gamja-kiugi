@@ -41,6 +41,8 @@ const ko = (error) => {
   if (/로그인/.test(m) || /JWT|not authenticated|permission denied for function/i.test(m)) return '로그인이 필요해요.';
   if (/relation .* does not exist|Could not find|schema cache/i.test(m)) return '커뮤니티가 아직 준비되지 않았어요.';
   if (/check constraint/i.test(m)) return '글이 너무 길거나 비어 있어요.';
+  if (/사진/.test(m)) return m;
+  if (/p_image|function public\.create_post/i.test(m)) return '사진 올리기가 아직 준비되지 않았어요.';
   return '잠시 문제가 생겼어요. 다시 해 주세요.';
 };
 const run = async (q) => {
@@ -68,7 +70,32 @@ export async function getPost(id) {
   return post ? { post, comments } : null;
 }
 
-export const createPost = ({ board, title, body, author }) => run(supabase.rpc('create_post', { p_board: board, p_title: title, p_body: body, p_author: author }));
+// 사진이 있을 때만 p_image를 보낸다 (post-images.sql을 아직 안 돌린 서버에서도 글은 써지게)
+export const createPost = ({ board, title, body, author, image = null }) =>
+  run(supabase.rpc('create_post', { p_board: board, p_title: title, p_body: body, p_author: author, ...(image ? { p_image: image } : {}) }));
+
+/* 글 사진: 긴 변 1280px JPEG로 줄여 Storage post-images/<내 id>/ 에 올리고 공개 주소를 돌려준다 (supabase/post-images.sql) */
+export const IMAGE_MAX_MB = 10;
+export async function shrinkImage(file, max = 1280) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('사진을 읽지 못했어요.'))), 'image/jpeg', 0.82));
+}
+export async function uploadPostImage(file) {
+  const { data } = await supabase.auth.getUser();
+  const uid = data?.user?.id;
+  if (!uid) throw new Error('로그인이 필요해요.');
+  const blob = await shrinkImage(file);
+  const path = `${uid}/${Date.now()}.jpg`;
+  const { error } = await supabase.storage.from('post-images').upload(path, blob, { contentType: 'image/jpeg' });
+  if (error) throw new Error(/bucket/i.test(error.message) ? '사진 올리기가 아직 준비되지 않았어요.' : '사진을 올리지 못했어요. 다시 해 주세요.');
+  return supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl;
+}
 export const deletePost = (id) => run(supabase.rpc('delete_post', { p_id: id }));
 export const addComment = (postId, body, author) => run(supabase.rpc('add_comment', { p_post: postId, p_body: body, p_author: author }));
 export const deleteComment = (id) => run(supabase.rpc('delete_comment', { p_id: id }));

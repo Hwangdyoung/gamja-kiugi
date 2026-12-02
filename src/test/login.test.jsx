@@ -148,7 +148,7 @@ describe('로그인 (이메일·비밀번호)', () => {
     fireEvent.change(screen.getByLabelText('제목'), { target: { value: '서포터즈 처음인데요' } });
     fireEvent.change(screen.getByLabelText('내용'), { target: { value: '1학년도 붙나요?' } });
     // 이름 대신 익명 + 학교·계열
-    expect(document.querySelector('.notice-soft b').textContent).toBe('익명 감자 · 한림대 · 바이오');
+    expect(document.querySelector('.cm-as').textContent).toContain('익명 감자 한림대 바이오');
     fireEvent.click(screen.getByText('올리기'));
     await screen.findByText('1학년도 붙나요?');
     fireEvent.click(screen.getByRole('button', { name: /공감 0/ }));
