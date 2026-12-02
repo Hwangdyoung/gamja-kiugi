@@ -1697,3 +1697,44 @@ div.set-row { cursor: default; }
 .opp-past { margin-top: 10px; padding-top: 14px; border-top: 1.5px dashed var(--pen-soft); }
 .past-note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--note); border: 1.5px solid var(--pen); font-size: 14px; line-height: 1.55; color: var(--ink); }
 .past-note b { color: var(--stamp-red); }
+
+/* ---------- 커뮤니티 (12/2): 게시판 목록 · 인기 글 · 한 줄씩 읽는 글 목록 ---------- */
+.cm-h { display: flex; align-items: baseline; gap: 6px; padding: 0 2px; font-family: var(--font-voice); font-size: 18px; font-weight: 400; color: var(--ink); }
+.cm-h small { font-family: var(--font); font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.cm-sheet { list-style: none; margin: 0; padding: 0 14px; background: var(--surface); border: 1.5px solid var(--pen); border-radius: 14px; box-shadow: var(--shadow); }
+.cm-sheet > li + li { border-top: 1.5px dashed var(--line); }
+
+/* 게시판 목록: 게시판 이름 | 최신 글 제목 > */
+.cm-board { display: grid; grid-template-columns: 76px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 50px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-align: left; cursor: pointer; }
+.cm-board-name { font-family: var(--font-voice); font-size: 16px; font-weight: 400; }
+.cm-board-latest { min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-board svg { color: var(--ink-3); }
+.board-advice { color: var(--secondary-ink); }
+.board-question { color: var(--caution-ink); }
+.board-review { color: var(--ok-ink); }
+.board-free { color: var(--primary); }
+
+/* 글 한 줄 */
+.cm-row { display: grid; gap: 4px; width: 100%; padding: 13px 0 12px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cm-row-title { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cm-row-title b { min-width: 0; font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-row-title .tag { flex: none; }
+.cm-row-body { font-size: 13.5px; line-height: 1.45; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-row-meta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--ink-3); }
+.cm-row-board { flex: none; font-weight: 700; }
+.cm-row-author { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-row-counts { display: inline-flex; gap: 9px; flex: none; margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+.cm-like, .cm-cmt { display: inline-flex; align-items: center; gap: 3px; }
+.cm-like { color: var(--stamp-red); }
+.cm-cmt { color: var(--teal, var(--primary)); }
+.cm-row.is-hot .cm-row-title b { font-size: 15.5px; }
+.cm-row:active { opacity: 0.7; }
+
+/* 게시판 안: 머리 · 최신/인기 */
+.cm-board-head { display: flex; align-items: center; gap: 6px; margin: -4px 0 2px -8px; }
+.cm-board-head h1 { font-family: var(--font-voice); font-size: 24px; font-weight: 400; line-height: 1.2; }
+.cm-board-head p { font-size: 13px; color: var(--ink-2); }
+.cm-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cm-sort { display: flex; gap: 2px; }
+.cm-sort button { min-height: 36px; padding: 0 10px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+.cm-sort button[aria-selected='true'] { color: var(--ink); font-weight: 800; text-decoration: underline 2.5px var(--tape); text-underline-offset: 6px; }

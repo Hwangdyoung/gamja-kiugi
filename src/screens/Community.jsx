@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import PageHead from '../components/PageHead.jsx';
-import { ChatIcon, HeartIcon, PencilIcon } from '../components/Icons.jsx';
+import { BackIcon, ChatIcon, ChevronIcon, HeartIcon, PencilIcon } from '../components/Icons.jsx';
 import { SeniorDetail, SeniorRow, collect } from '../components/SeniorStories.jsx';
 import {
   BOARDS,
@@ -23,34 +23,36 @@ import {
 } from '../lib/community.js';
 import { EXAMPLE_UNDER, exampleById, examplesFor } from '../lib/communityExamples.js';
 
-const TABS = [{ id: 'all', label: '전체' }, ...BOARDS];
+const HOT_MIN = 3; // 공감이 이만큼은 돼야 인기 글
 
-/* 커뮤니티 (11/20, 선배 탭을 바꿈)
-   게시판 탭(전체 · 선배 조언 · 질문 · 후기 · 자유) → 최신순/공감순 · 우리 계열만 → 글 목록.
-   선배 조언 탭 맨 위에는 원래 있던 선배 이야기(가상 사례)를 둔다.
+/* 커뮤니티 (11/20 → 12/2 익명 커뮤니티 모양으로)
+   첫 화면(home): 게시판 목록(게시판마다 최신 글 제목) → 인기 글 → 최신 글.
+   게시판을 누르면 그 게시판 글 목록(최신/인기 · 우리 계열만). 선배 조언 게시판 맨 위에는 선배 이야기(가상 사례).
+   글 줄은 카드 대신 줄 노트 한 장 위에 한 줄씩: 제목 → 본문 한 줄 → 시간·글쓴이 | 공감·댓글 수.
    읽기는 누구나, 쓰기·공감·댓글·신고는 로그인한 사람. 글쓴이는 "익명 감자 · 학교 · 계열 · 학년"으로만 보인다.
-   글이 적은 게시판에는 "예시" 표시를 단 앱 안 예시 글을 아래에 보여 준다(lib/communityExamples.js). */
+   글이 적으면 "예시" 표시를 단 앱 안 예시 글을 섞어 보여 준다(lib/communityExamples.js). */
 export default function Community({ profile, signedIn, onLogin, onToast, onTrack }) {
   const [view, setView] = useState({ kind: 'list' }); // list | post | write | senior | example
-  const [board, setBoard] = useState('all');
+  const [board, setBoard] = useState('home'); // home | 게시판 id
   const [sort, setSort] = useState('new');
   const [ours, setOurs] = useState(false);
   const [posts, setPosts] = useState(null); // null = 불러오는 중
   const [err, setErr] = useState('');
   const [moreSeniors, setMoreSeniors] = useState(false);
   const enabled = communityEnabled();
+  const home = board === 'home';
 
   const load = useCallback(() => {
-    if (!enabled) return;
+    if (!enabled) return setPosts([]);
     setPosts(null);
     setErr('');
-    listPosts({ board, sort, major: ours ? profile.major : null })
+    listPosts({ board: home ? 'all' : board, sort: home ? 'new' : sort, major: !home && ours ? profile.major : null })
       .then(setPosts)
       .catch((e) => {
         setErr(e.message);
         setPosts([]);
       });
-  }, [enabled, board, sort, ours, profile.major]);
+  }, [enabled, home, board, sort, ours, profile.major]);
   useEffect(() => {
     if (view.kind === 'list') load();
   }, [load, view.kind]);
@@ -59,6 +61,11 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
     onToast('로그인하면 글쓰기·댓글·공감을 할 수 있어요.');
     onLogin();
   };
+  const openBoard = (id) => {
+    setBoard(id);
+    setSort('new');
+    setOurs(false);
+  };
 
   if (view.kind === 'example') return <ExampleView p={exampleById(view.id)} onBack={() => setView({ kind: 'list' })} />;
   if (view.kind === 'senior') return <SeniorDetail s={view.s} onBack={() => setView({ kind: 'list' })} />;
@@ -66,7 +73,7 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
     return (
       <Write
         profile={profile}
-        board={board === 'all' ? 'question' : board}
+        board={home ? 'question' : board}
         onCancel={() => setView({ kind: 'list' })}
         onDone={(id, b) => {
           onTrack?.('post_create', { board: b });
@@ -79,43 +86,120 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
   if (view.kind === 'post')
     return <PostView id={view.id} profile={profile} signedIn={signedIn} onNeedLogin={needLogin} onToast={onToast} onBack={() => setView({ kind: 'list' })} />;
 
-  const seniors = collect(profile, 'all');
-  // 실제 글이 적을 때만 예시 글 (불러오는 중이거나 오류면 안 보임)
-  const fewPosts = !enabled || (posts !== null && !err && posts.length < EXAMPLE_UNDER);
-  const examples = fewPosts ? examplesFor({ board, major: ours ? profile.major : null }) : [];
-  if (sort === 'hot') examples.sort((a, b) => b.like_count - a.like_count);
-  const shownSeniors = moreSeniors ? seniors : seniors.slice(0, 2);
+  // 실제 글이 적을 때만 예시 글을 섞는다 (불러오는 중이거나 오류면 안 섞음)
+  const real = posts ?? [];
+  const fewPosts = !enabled || (posts !== null && !err && real.length < EXAMPLE_UNDER);
+  const examples = fewPosts ? (home ? examplesFor({ board: 'all' }) : examplesFor({ board, major: ours ? profile.major : null })) : [];
+  const rows = [...real, ...examples.map((e) => ({ ...e, example: true }))];
+  if (!home && sort === 'hot') rows.sort((a, b) => b.like_count - a.like_count);
+  const open = (p) => setView(p.example ? { kind: 'example', id: p.id } : { kind: 'post', id: p.id });
 
+  const writeBtn = enabled && (
+    <button type="button" className="fab" onClick={() => (signedIn ? setView({ kind: 'write' }) : needLogin())}>
+      <PencilIcon size={18} />
+      글쓰기
+    </button>
+  );
+  const status =
+    enabled && posts === null ? (
+      <p className="fine">글을 불러오는 중…</p>
+    ) : err ? (
+      <div className="card empty">
+        <p>{err}</p>
+        <button type="button" className="btn outline sm" onClick={load}>
+          다시 불러오기
+        </button>
+      </div>
+    ) : null;
+
+  if (home) {
+    const hot = [...rows].filter((p) => p.like_count >= HOT_MIN).sort((a, b) => b.like_count - a.like_count).slice(0, 3);
+    return (
+      <div className="screen community">
+        <PageHead title="같이 묻고, 같이 크자." lead="춘천 대학생끼리 이름 없이 묻고 답하는 곳이에요." />
+        {!enabled && <p className="notice-soft">커뮤니티 글쓰기는 로그인 기능을 켠 앱에서 열려요. 지금은 예시 글만 보여요.</p>}
+
+        <section className="cm-group" aria-label="게시판">
+          <h2 className="cm-h">게시판</h2>
+          <ul className="cm-sheet cm-boards">
+            {BOARDS.map((b) => {
+              const latest = rows.find((p) => p.board === b.id);
+              return (
+                <li key={b.id}>
+                  <button type="button" className="cm-board" onClick={() => openBoard(b.id)}>
+                    <b className={`cm-board-name board-${b.id}`}>{b.label}</b>
+                    <span className="cm-board-latest">{latest ? latest.title : b.hint}</span>
+                    <ChevronIcon size={16} />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        {status}
+        {hot.length > 0 && (
+          <section className="cm-group" aria-label="인기 글">
+            <h2 className="cm-h">
+              인기 글 <small>공감 {HOT_MIN}개 이상</small>
+            </h2>
+            <ul className="cm-sheet">
+              {hot.map((p) => (
+                <PostRow key={p.id} p={p} showBoard hot onOpen={() => open(p)} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {rows.length > 0 && (
+          <section className="cm-group" aria-label="최신 글">
+            <h2 className="cm-h">최신 글</h2>
+            <ul className="cm-sheet">
+              {rows.map((p) => (
+                <PostRow key={p.id} p={p} showBoard onOpen={() => open(p)} />
+              ))}
+            </ul>
+            {examples.length > 0 && <p className="disclaimer">'예시' 표시가 붙은 글은 이런 이야기를 나누면 된다는 걸 보여 주려고 만든 글이에요.</p>}
+          </section>
+        )}
+        {writeBtn}
+      </div>
+    );
+  }
+
+  const meta = BOARDS.find((b) => b.id === board);
+  const seniors = board === 'advice' ? collect(profile, 'all') : [];
+  const shownSeniors = moreSeniors ? seniors : seniors.slice(0, 2);
   return (
     <div className="screen community">
-      <PageHead title="같이 묻고, 같이 크자." lead="춘천 대학생끼리 묻고 답하는 곳이에요. 이름 없이 학교·계열·학년만 보여요." />
+      <header className="cm-board-head">
+        <button type="button" className="icon-btn" aria-label="게시판 목록으로" onClick={() => setBoard('home')}>
+          <BackIcon size={20} />
+        </button>
+        <div>
+          <h1 className={`board-${board}`}>{meta.label}</h1>
+          <p>{meta.hint}</p>
+        </div>
+      </header>
 
-      <div className="seg" role="tablist" aria-label="게시판">
-        {TABS.map((t) => (
-          <button key={t.id} type="button" role="tab" aria-selected={board === t.id} onClick={() => setBoard(t.id)}>
-            {t.label}
+      <div className="cm-tools">
+        <div className="cm-sort" role="tablist" aria-label="정렬">
+          <button type="button" role="tab" aria-selected={sort === 'new'} onClick={() => setSort('new')}>
+            최신
           </button>
-        ))}
-      </div>
-      <div className="chips" role="group" aria-label="정렬과 거르기">
-        <button type="button" className="chip" aria-pressed={sort === 'new'} onClick={() => setSort('new')}>
-          최신순
-        </button>
-        <button type="button" className="chip" aria-pressed={sort === 'hot'} onClick={() => setSort('hot')}>
-          공감순
-        </button>
+          <button type="button" role="tab" aria-selected={sort === 'hot'} onClick={() => setSort('hot')}>
+            인기
+          </button>
+        </div>
         <button type="button" className="chip" aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
           우리 계열만
         </button>
       </div>
 
-      {board === 'advice' && (
+      {seniors.length > 0 && (
         <section className="cm-group" aria-label="선배 이야기">
-          <div className="section-head">
-            <h2>
-              선배 이야기 <span className="muted">{seniors.length}</span>
-            </h2>
-          </div>
+          <h2 className="cm-h">
+            선배 이야기 <small>가상 사례</small>
+          </h2>
           <div className="list">
             {shownSeniors.map((s) => (
               <SeniorRow key={s.who} s={s} onOpen={(x) => setView({ kind: 'senior', s: x })} />
@@ -126,85 +210,63 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
               {moreSeniors ? '접기' : `선배 이야기 ${seniors.length - 2}개 더 보기`}
             </button>
           )}
-          <p className="disclaimer">선배 이야기는 실제 춘천 프로그램을 바탕으로 만든 가상 사례예요.</p>
         </section>
       )}
 
-      <section className="cm-group" aria-label="글 목록">
-        {board === 'advice' && (
-          <div className="section-head">
-            <h2>선배가 쓴 조언</h2>
-          </div>
-        )}
-        {!enabled ? (
-          <p className="notice-soft">커뮤니티 글쓰기는 로그인 기능을 켠 앱에서 열려요. 아래는 예시 글이에요.</p>
-        ) : posts === null ? (
-          <p className="fine">글을 불러오는 중…</p>
-        ) : err ? (
-          <div className="card empty">
-            <p>{err}</p>
-            <button type="button" className="btn outline sm" onClick={load}>
-              다시 불러오기
-            </button>
-          </div>
-        ) : posts.length ? (
-          <div className="list">
-            {posts.map((p) => (
-              <PostRow key={p.id} p={p} showBoard={board === 'all'} onOpen={() => setView({ kind: 'post', id: p.id })} />
+      {status}
+      {rows.length > 0 ? (
+        <section className="cm-group" aria-label="글 목록">
+          {board === 'advice' && <h2 className="cm-h">선배가 쓴 조언</h2>}
+          <ul className="cm-sheet">
+            {rows.map((p) => (
+              <PostRow key={p.id} p={p} onOpen={() => open(p)} />
             ))}
-          </div>
-        ) : examples.length ? null : (
+          </ul>
+          {examples.length > 0 && <p className="disclaimer">'예시' 표시가 붙은 글은 실제 사용자가 쓴 글이 아니에요.</p>}
+        </section>
+      ) : (
+        !status && (
           <div className="card empty">
             <p>
               {ours ? '우리 계열 글이 아직 없어요.' : '아직 글이 없어요.'}
               <br />첫 글을 남겨 보세요.
             </p>
           </div>
-        )}
-      </section>
-
-      {examples.length > 0 && (
-        <section className="cm-group" aria-label="예시 글">
-          <div className="section-head">
-            <h2>예시 글</h2>
-          </div>
-          <p className="disclaimer">아직 글이 적어서, 이런 이야기를 나누면 된다는 걸 보여 주려고 만든 예시예요. 실제 사용자가 쓴 글이 아니에요.</p>
-          <div className="list">
-            {examples.map((p) => (
-              <PostRow key={p.id} p={p} example showBoard={board === 'all'} onOpen={() => setView({ kind: 'example', id: p.id })} />
-            ))}
-          </div>
-        </section>
+        )
       )}
-
-      {enabled && (
-        <button type="button" className="fab" onClick={() => (signedIn ? setView({ kind: 'write' }) : needLogin())}>
-          <PencilIcon size={18} />
-          글쓰기
-        </button>
-      )}
+      {writeBtn}
     </div>
   );
 }
 
-function PostRow({ p, showBoard, example, onOpen }) {
+/* 글 한 줄: 제목 → 본문 한 줄 → 시간·글쓴이 | 공감·댓글 수 (익명 커뮤니티에서 흔한 모양) */
+function PostRow({ p, showBoard, hot, onOpen }) {
+  const comments = p.example ? p.comments.length : p.comment_count;
   return (
-    <button type="button" className={`card post-row${example ? ' is-example' : ''}`} onClick={onOpen}>
-      <span className="post-row-top">
-        {example && <span className="tag tag-example">예시</span>}
-        {showBoard && <span className={`tag board-${p.board}`}>{BOARD_LABEL[p.board]}</span>}
-        <b>{p.title}</b>
-      </span>
-      <span className="post-row-body">{p.body}</span>
-      <span className="post-meta">
-        <span>{authorLine(p.author)}</span>
-        {!example && <span>{timeAgo(p.created_at)}</span>}
-        <span className="post-counts">
-          <HeartIcon size={14} on={p.liked} /> {p.like_count}
-          <ChatIcon size={14} /> {example ? p.comments.length : p.comment_count}
+    <li>
+      <button type="button" className={`cm-row${hot ? ' is-hot' : ''}`} onClick={onOpen}>
+        <span className="cm-row-title">
+          {p.example && <span className="tag tag-example">예시</span>}
+          <b>{p.title}</b>
         </span>
-      </span>
-    </button>
+        <span className="cm-row-body">{p.body}</span>
+        <span className="cm-row-meta">
+          {showBoard && <span className={`cm-row-board board-${p.board}`}>{BOARD_LABEL[p.board]}</span>}
+          {!p.example && <span>{timeAgo(p.created_at)}</span>}
+          <span className="cm-row-author">{authorLine(p.author)}</span>
+          <span className="cm-row-counts">
+            <span className={`cm-like${p.liked ? ' on' : ''}`} aria-label={`공감 ${p.like_count}`}>
+              <HeartIcon size={13} on={p.liked} />
+              {p.like_count}
+            </span>
+            <span className="cm-cmt" aria-label={`댓글 ${comments}`}>
+              <ChatIcon size={13} />
+              {comments}
+            </span>
+          </span>
+        </span>
+      </button>
+    </li>
   );
 }
 
