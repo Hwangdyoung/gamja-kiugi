@@ -1709,10 +1709,11 @@ div.set-row { cursor: default; }
 .cm-top p { min-width: 0; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
 
 /* 게시판 탭: 가로로 한 줄, 넘치면 옆으로 민다 */
-.cm-cats { display: flex; gap: 6px; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+.cm-cats { display: flex; gap: 2px; margin: 0 -16px; padding: 4px 10px 0; border-bottom: 1px solid var(--line-2); overflow-x: auto; scrollbar-width: none; }
 .cm-cats::-webkit-scrollbar { display: none; }
-.cm-cats button { flex: none; min-height: 36px; padding: 0 14px; border: 1.5px solid var(--pen-soft); border-radius: 18px; background: var(--surface); font-family: var(--font-voice); font-size: 15px; color: var(--ink-2); cursor: pointer; }
-.cm-cats button[aria-selected='true'] { border-color: var(--pen); background: var(--ink); color: var(--surface); }
+.cm-cats button { flex: none; min-height: 40px; padding: 0 9px; border: 0; background: none; font-family: var(--font-voice); font-size: 16px; color: var(--ink-3); opacity: 0.75; cursor: pointer; transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s, opacity 0.2s; }
+.cm-cats button[aria-selected='true'] { color: var(--ink); opacity: 1; font-size: 17px; transform: translateY(-3px); }
+@media (prefers-reduced-motion: reduce) { .cm-cats button { transition: none; } }
 .cm-tools { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .cm-hint { flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cm-sort { flex: none; min-height: 32px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
