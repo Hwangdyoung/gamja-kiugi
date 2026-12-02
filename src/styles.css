@@ -704,6 +704,9 @@ h4 { margin: 0; }
 .pt-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .pt-front { position: relative; overflow: hidden; height: 100%; }
 .pt-front > .pt-content > .rec-page { box-shadow: none; }
+/* 장을 넘길 때마다 기록장 감자가 새로 그려지는데, 싹 돋는 애니메이션이 그때마다 다시 돌면 꽃이 두 번 피어 보인다.
+   기록장 안에서는 싹을 처음부터 다 자란 모습으로 둔다 (싹이 돋는 순간은 홈 감자가 보여 준다) */
+.rec-page .sprout path, .rec-page .sprout ellipse, .rec-page .sprout circle { animation: none; }
 .pt-back { position: absolute; inset: 0; transform: rotateY(180deg); background:
   repeating-linear-gradient(180deg, transparent 0 29px, oklch(0.86 0.04 230 / 35%) 29px 30px),
   oklch(0.95 0.025 85); }
