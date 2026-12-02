@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import PageHead from '../components/PageHead.jsx';
 import { BackIcon, PencilIcon } from '../components/Icons.jsx';
 import { SeniorDetail, SeniorRow, collect } from '../components/SeniorStories.jsx';
@@ -18,6 +18,7 @@ import {
   deletePost,
   getPost,
   listPosts,
+  removePostImage,
   report,
   timeAgo,
   toggleLike,
@@ -50,14 +51,18 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
   const [err, setErr] = useState('');
   const [moreSeniors, setMoreSeniors] = useState(false);
   const enabled = communityEnabled();
+  // 탭을 빨리 바꾸면 앞 탭 목록이 늦게 도착해 덮어쓸 수 있다 → 마지막으로 부른 것만 받는다
+  const ask = useRef(0);
 
   const load = useCallback(() => {
     if (!enabled) return setPosts([]);
+    const n = ++ask.current;
     setPosts(null);
     setErr('');
     listPosts({ board, sort, major: ours ? profile.major : null })
-      .then(setPosts)
+      .then((list) => n === ask.current && setPosts(list))
       .catch((e) => {
+        if (n !== ask.current) return;
         setErr(e.message);
         setPosts([]);
       });
@@ -317,11 +322,13 @@ function Write({ profile, board: start, onCancel, onDone }) {
     if (!body.trim()) return setErr('내용을 적어 주세요.');
     setBusy(true);
     setErr('');
+    let image = null;
     try {
-      const image = photo ? await uploadPostImage(photo.file) : null;
+      image = photo ? await uploadPostImage(photo.file) : null;
       const id = await createPost({ board, title: title.trim(), body: body.trim(), author: authorOf(profile), image });
       onDone(id, board);
     } catch (x) {
+      removePostImage(image); // 사진만 올라가고 글이 실패하면 사진도 치운다
       setErr(x.message);
       setBusy(false);
     }
@@ -470,7 +477,7 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
             confirmDel ? (
               <span className="record-actions">
                 <button type="button" className="btn danger sm" onClick={() =>
-                    deletePost(p.id)
+                    deletePost(p.id, p.image)
                       .then(() => {
                         onToast('글을 지웠어요.');
                         onBack();

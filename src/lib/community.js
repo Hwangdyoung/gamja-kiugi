@@ -96,7 +96,17 @@ export async function uploadPostImage(file) {
   if (error) throw new Error(/bucket/i.test(error.message) ? '사진 올리기가 아직 준비되지 않았어요.' : '사진을 올리지 못했어요. 다시 해 주세요.');
   return supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl;
 }
-export const deletePost = (id) => run(supabase.rpc('delete_post', { p_id: id }));
+/* 올린 사진 지우기 (내 폴더 사진만 지워진다). 실패해도 조용히 넘어간다 */
+export async function removePostImage(url) {
+  const path = url?.split('/post-images/')[1];
+  if (!path) return;
+  await supabase.storage.from('post-images').remove([decodeURIComponent(path)]).catch(() => {});
+}
+/* 글을 지우면 붙인 사진도 Storage에서 지운다 */
+export async function deletePost(id, image = null) {
+  await run(supabase.rpc('delete_post', { p_id: id }));
+  await removePostImage(image);
+}
 export const addComment = (postId, body, author) => run(supabase.rpc('add_comment', { p_post: postId, p_body: body, p_author: author }));
 export const deleteComment = (id) => run(supabase.rpc('delete_comment', { p_id: id }));
 export const toggleLike = (postId) => run(supabase.rpc('toggle_like', { p_post: postId }));

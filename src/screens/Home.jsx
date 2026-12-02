@@ -27,7 +27,14 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
   const fxTimer = useRef(null);
   const cheerTimer = useRef(null);
   const [cheer, setCheer] = useState(0); // 기운을 꽉 채운 횟수. 바뀔 때마다 감자가 신나서 뛴다
-  useEffect(() => () => clearTimeout(cheerTimer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(cheerTimer.current);
+      clearTimeout(sayTimer.current);
+      clearTimeout(fxTimer.current);
+    },
+    []
+  );
   // 기운이 40 아래면 지친 감자. 따로 할 말(조르기·잠)이 없을 때 힘없는 말을 한다
   const tired = vital < 40 && !sleeping;
   const count = useRef(0);

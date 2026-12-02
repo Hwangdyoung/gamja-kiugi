@@ -120,6 +120,7 @@ export default function App() {
   }, [user, profile, log, saved, notifyOn, pulled]);
 
   const onLoggedIn = async (u) => {
+    setPulled(false); // 새 계정 기록을 불러오기 전에 이 기기 기록이 먼저 올라가지 않게
     setUser(u);
     setShowLogin(false);
     setGuest(false);
@@ -186,7 +187,9 @@ export default function App() {
   );
 
   const scrollRef = useRef(null);
-  const today = useMemo(() => startOfToday(), []);
+  // 오늘 0시. 앱을 켜 둔 채 자정을 넘기면(폰 앱은 며칠씩 켜져 있다) 다음 날로 바꿔 D-day·마감 숨김이 맞게
+  const dateKey = now.toDateString();
+  const today = useMemo(() => startOfToday(), [dateKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (profile) storage.save({ profile, log, saved, applied, notifyOn, prefs, care });
@@ -272,7 +275,7 @@ export default function App() {
         .sort((a, b) => (a.deadline ?? Infinity) - (b.deadline ?? Infinity)),
     [all, today]
   );
-  // 마감 한 달 안의 지난 공고는 목록 맨 아래 '지난 공고'에 따로 남긴다 (최근에 마감한 순)
+  // 마감 1년 안의 지난 공고는 목록 맨 아래 '지난 공고'에 따로 남긴다 (최근에 마감한 순)
   const pastItems = useMemo(() => all.filter((it) => isRecentPast(it, today)).sort((a, b) => b.deadline - a.deadline), [all, today]);
   const hiddenCount = all.length - items.length - pastItems.length;
 

@@ -22,3 +22,8 @@ dist
 skills-lock.json
 
 video/out/
+
+# 발표 자료·시연 영상·디자인 도구 메모 (GitHub엔 앱 코드만 올린다. 팀원에게 직접 넘긴다)
+감자키우기_발표자료*
+docs/homepage/demo/
+.impeccable/
