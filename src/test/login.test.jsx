@@ -130,9 +130,12 @@ describe('로그인 (이메일·비밀번호)', () => {
     const examples = await screen.findByRole('region', { name: '최신 글' });
     expect(within(examples).getAllByText('예시')).toHaveLength(3);
     fireEvent.click(screen.getByText('1학년 때 공고 3개만 읽어 둬도 3학년이 편해요'));
-    expect(screen.getByText('커뮤니티 사용법을 보여 주려고 만든 예시 글이에요.', { exact: false })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /공감/ })).toBeNull();
-    expect(screen.queryByLabelText('댓글')).toBeNull();
+    // 예시 글에도 도장·댓글을 남길 수 있다 (이 기기에만 저장)
+    fireEvent.click(screen.getByRole('button', { name: '공감 24' }));
+    expect(screen.getByRole('button', { name: '공감 25' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.change(screen.getByLabelText('댓글'), { target: { value: '저도 그렇게 해 볼게요' } });
+    fireEvent.click(screen.getByText('등록'));
+    expect(screen.getByText('저도 그렇게 해 볼게요')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
     // 질문 탭에서 우리 계열만(바이오) → 바이오 예시만
     fireEvent.click(await screen.findByRole('tab', { name: '질문' }));

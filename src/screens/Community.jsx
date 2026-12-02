@@ -21,7 +21,15 @@ import {
   timeAgo,
   toggleLike,
 } from '../lib/community.js';
-import { EXAMPLE_UNDER, exampleById, examplesFor } from '../lib/communityExamples.js';
+import {
+  EXAMPLE_UNDER,
+  addExampleComment,
+  deleteExampleComment,
+  exampleById,
+  examplesFor,
+  toggleExampleLike,
+  withActs,
+} from '../lib/communityExamples.js';
 
 const HOT_MIN = 3; // 공감이 이만큼은 돼야 인기 글
 
@@ -61,7 +69,7 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
     onLogin();
   };
 
-  if (view.kind === 'example') return <ExampleView p={exampleById(view.id)} onBack={() => setView({ kind: 'list' })} />;
+  if (view.kind === 'example') return <ExampleView id={view.id} profile={profile} onToast={onToast} onBack={() => setView({ kind: 'list' })} />;
   if (view.kind === 'senior') return <SeniorDetail s={view.s} onBack={() => setView({ kind: 'list' })} />;
   if (view.kind === 'write')
     return (
@@ -84,7 +92,7 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
   const real = posts ?? [];
   const fewPosts = !enabled || (posts !== null && !err && real.length < EXAMPLE_UNDER);
   const examples = fewPosts ? examplesFor({ board, major: ours ? profile.major : null }) : [];
-  const rows = [...real, ...examples.map((e) => ({ ...e, example: true }))];
+  const rows = [...real, ...examples.map((e) => ({ ...withActs(e), example: true }))];
   if (sort === 'hot') rows.sort((a, b) => b.like_count - a.like_count);
   const open = (p) => setView(p.example ? { kind: 'example', id: p.id } : { kind: 'post', id: p.id });
 
@@ -515,9 +523,19 @@ function Comment({ c, children }) {
   );
 }
 
-/* 예시 글 보기: 읽기만 (공감·댓글·신고 없음) */
-function ExampleView({ p, onBack }) {
+/* 예시 글 보기: 도장·댓글을 남길 수 있지만 이 기기에만 저장된다 (로그인 없이도) */
+function ExampleView({ id, profile, onToast, onBack }) {
+  const [, bump] = useState(0);
+  const [text, setText] = useState('');
+  const p = withActs(exampleById(id));
   const w = whoOf(p.author);
+  const send = (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    addExampleComment(p.id, text.trim(), authorOf(profile));
+    setText('');
+    bump((n) => n + 1);
+  };
   return (
     <div className="screen post-view cm-feed">
       <PostNav board={p.board} onBack={onBack} />
@@ -534,11 +552,20 @@ function ExampleView({ p, onBack }) {
         <h1>{p.title}</h1>
         <p className="post-text">{p.body}</p>
         <div className="cm-post-actions">
-          <span className="cm-stamp-btn on" aria-hidden="true">
-            <small>쾅</small>
+          <button
+            type="button"
+            className={`cm-stamp-btn${p.liked ? ' on' : ''}`}
+            aria-pressed={p.liked}
+            aria-label={`공감 ${p.like_count}`}
+            onClick={() => {
+              toggleExampleLike(p.id);
+              bump((n) => n + 1);
+            }}
+          >
+            <small>{p.liked ? '쾅!' : '도장'}</small>
             <b>{p.like_count}</b>
-          </span>
-          <span className="cm-stamp-hint">커뮤니티 사용법을 보여 주려고 만든 예시 글이에요. 도장·댓글은 진짜 글에서 남길 수 있어요.</span>
+          </button>
+          <span className="cm-stamp-hint">예시 글이라 도장·댓글은 이 휴대폰에만 남아요.</span>
         </div>
       </article>
       <section className="cm-comments" aria-label="댓글 목록">
@@ -546,12 +573,32 @@ function ExampleView({ p, onBack }) {
         {p.comments.length ? (
           <ul>
             {p.comments.map((c, i) => (
-              <Comment key={i} c={c} />
+              <Comment key={c.id ?? i} c={c}>
+                {c.mine && (
+                  <button
+                    type="button"
+                    className="link danger-link"
+                    onClick={() => {
+                      deleteExampleComment(p.id, c.id);
+                      onToast('댓글을 지웠어요.');
+                      bump((n) => n + 1);
+                    }}
+                  >
+                    지우기
+                  </button>
+                )}
+              </Comment>
             ))}
           </ul>
         ) : (
           <p className="cm-empty">아직 아무도 답을 안 남겼어요.</p>
         )}
+        <form className="comment-form cm-reply" onSubmit={send}>
+          <input className="input" aria-label="댓글" maxLength={COMMENT_MAX} placeholder="익명 감자로 답 남기기" value={text} onChange={(e) => setText(e.target.value)} />
+          <button type="submit" className="btn primary sm" disabled={!text.trim()}>
+            등록
+          </button>
+        </form>
       </section>
     </div>
   );

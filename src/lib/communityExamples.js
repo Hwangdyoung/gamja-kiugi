@@ -93,3 +93,47 @@ export function examplesFor({ board = 'all', major = null } = {}) {
 }
 
 export const exampleById = (id) => EXAMPLE_POSTS.find((p) => p.id === id) ?? null;
+
+/* 예시 글에 남긴 도장·댓글: 서버에 안 올리고 이 기기에만 둔다 (예시 글은 앱 안에만 있으니까).
+   { [글 id]: { liked: true, comments: [{ id, body, author, created_at }] } } */
+const ACT_KEY = 'oo-kiugi:example-acts';
+const readActs = () => {
+  try {
+    return JSON.parse(localStorage.getItem(ACT_KEY) || '{}') || {};
+  } catch {
+    return {};
+  }
+};
+const writeActs = (acts) => {
+  try {
+    localStorage.setItem(ACT_KEY, JSON.stringify(acts));
+  } catch {
+    /* 저장이 막힌 브라우저면 이번 화면에서만 */
+  }
+};
+
+/* 예시 글 + 이 기기에서 남긴 도장·댓글을 합친 모습 */
+export function withActs(p) {
+  const a = readActs()[p.id] ?? {};
+  const mine = (a.comments ?? []).map((c) => ({ ...c, mine: true }));
+  return { ...p, liked: !!a.liked, like_count: p.like_count + (a.liked ? 1 : 0), comments: [...p.comments, ...mine] };
+}
+
+export function toggleExampleLike(id) {
+  const acts = readActs();
+  acts[id] = { ...acts[id], liked: !acts[id]?.liked };
+  writeActs(acts);
+}
+
+export function addExampleComment(id, body, author) {
+  const acts = readActs();
+  const c = { id: `local-${Date.now()}`, body, author, created_at: new Date().toISOString() };
+  acts[id] = { ...acts[id], comments: [...(acts[id]?.comments ?? []), c] };
+  writeActs(acts);
+}
+
+export function deleteExampleComment(id, cid) {
+  const acts = readActs();
+  acts[id] = { ...acts[id], comments: (acts[id]?.comments ?? []).filter((c) => c.id !== cid) };
+  writeActs(acts);
+}
