@@ -113,23 +113,26 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
     ) : null;
 
   if (home) {
-    const hot = [...rows].filter((p) => p.like_count >= HOT_MIN).sort((a, b) => b.like_count - a.like_count).slice(0, 3);
+    const hot = [...rows].filter((p) => p.like_count >= HOT_MIN).sort((a, b) => b.like_count - a.like_count).slice(0, 2);
     return (
-      <div className="screen community">
-        <PageHead title="같이 묻고, 같이 크자." lead="춘천 대학생끼리 이름 없이 묻고 답하는 곳이에요." />
+      <div className="screen community cm-home">
+        <header className="cm-top">
+          <h1>커뮤니티</h1>
+          <p>춘천 대학생끼리 이름 없이 묻고 답해요</p>
+        </header>
         {!enabled && <p className="notice-soft">커뮤니티 글쓰기는 로그인 기능을 켠 앱에서 열려요. 지금은 예시 글만 보여요.</p>}
 
-        <section className="cm-group" aria-label="게시판">
-          <h2 className="cm-h">게시판</h2>
-          <ul className="cm-sheet cm-boards">
+        <section className="cm-box" aria-label="게시판">
+          <h2 className="cm-box-h">게시판</h2>
+          <ul className="cm-boards">
             {BOARDS.map((b) => {
               const latest = rows.find((p) => p.board === b.id);
               return (
                 <li key={b.id}>
                   <button type="button" className="cm-board" onClick={() => openBoard(b.id)}>
-                    <b className={`cm-board-name board-${b.id}`}>{b.label}</b>
+                    <b className="cm-board-name">{b.label}</b>
                     <span className="cm-board-latest">{latest ? latest.title : b.hint}</span>
-                    <ChevronIcon size={16} />
+                    {latest && !latest.example && isNew(latest) && <span className="cm-new" aria-label="새 글">N</span>}
                   </button>
                 </li>
               );
@@ -139,26 +142,32 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
 
         {status}
         {hot.length > 0 && (
-          <section className="cm-group" aria-label="인기 글">
-            <h2 className="cm-h">
-              인기 글 <small>공감 {HOT_MIN}개 이상</small>
-            </h2>
-            <ul className="cm-sheet">
+          <section className="cm-box" aria-label="실시간 인기 글">
+            <h2 className="cm-box-h">실시간 인기 글</h2>
+            <ul className="cm-hot">
               {hot.map((p) => (
-                <PostRow key={p.id} p={p} showBoard hot onOpen={() => open(p)} />
+                <li key={p.id}>
+                  <HotCard p={p} onOpen={() => open(p)} />
+                </li>
               ))}
             </ul>
           </section>
         )}
         {rows.length > 0 && (
-          <section className="cm-group" aria-label="최신 글">
-            <h2 className="cm-h">최신 글</h2>
-            <ul className="cm-sheet">
-              {rows.map((p) => (
-                <PostRow key={p.id} p={p} showBoard onOpen={() => open(p)} />
+          <section className="cm-box" aria-label="최신 글">
+            <h2 className="cm-box-h">최신 글</h2>
+            <ul className="cm-lines">
+              {rows.slice(0, 8).map((p) => (
+                <li key={p.id}>
+                  <button type="button" className="cm-line" onClick={() => open(p)}>
+                    {p.example && <span className="tag tag-example">예시</span>}
+                    <span className="cm-line-title">{p.title}</span>
+                    <span className="cm-line-board">{BOARD_LABEL[p.board]}</span>
+                  </button>
+                </li>
               ))}
             </ul>
-            {examples.length > 0 && <p className="disclaimer">'예시' 표시가 붙은 글은 이런 이야기를 나누면 된다는 걸 보여 주려고 만든 글이에요.</p>}
+            {examples.length > 0 && <p className="cm-note">'예시' 글은 이런 이야기를 나누면 된다는 걸 보여 주려고 만든 글이에요.</p>}
           </section>
         )}
         {writeBtn}
@@ -170,15 +179,16 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
   const seniors = board === 'advice' ? collect(profile, 'all') : [];
   const shownSeniors = moreSeniors ? seniors : seniors.slice(0, 2);
   return (
-    <div className="screen community">
-      <header className="cm-board-head">
+    <div className="screen community cm-feed">
+      <header className="cm-nav">
         <button type="button" className="icon-btn" aria-label="게시판 목록으로" onClick={() => setBoard('home')}>
           <BackIcon size={20} />
         </button>
-        <div>
-          <h1 className={`board-${board}`}>{meta.label}</h1>
+        <div className="cm-nav-title">
+          <h1>{meta.label}</h1>
           <p>{meta.hint}</p>
         </div>
+        <span className="cm-nav-pad" />
       </header>
 
       <div className="cm-tools">
@@ -190,14 +200,14 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
             인기
           </button>
         </div>
-        <button type="button" className="chip" aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
+        <button type="button" className="cm-toggle" aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
           우리 계열만
         </button>
       </div>
 
       {seniors.length > 0 && (
-        <section className="cm-group" aria-label="선배 이야기">
-          <h2 className="cm-h">
+        <section className="cm-box" aria-label="선배 이야기">
+          <h2 className="cm-box-h">
             선배 이야기 <small>가상 사례</small>
           </h2>
           <div className="list">
@@ -215,14 +225,13 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
 
       {status}
       {rows.length > 0 ? (
-        <section className="cm-group" aria-label="글 목록">
-          {board === 'advice' && <h2 className="cm-h">선배가 쓴 조언</h2>}
-          <ul className="cm-sheet">
+        <section aria-label="글 목록">
+          <ul className="cm-list">
             {rows.map((p) => (
               <PostRow key={p.id} p={p} onOpen={() => open(p)} />
             ))}
           </ul>
-          {examples.length > 0 && <p className="disclaimer">'예시' 표시가 붙은 글은 실제 사용자가 쓴 글이 아니에요.</p>}
+          {examples.length > 0 && <p className="cm-note">'예시' 표시가 붙은 글은 실제 사용자가 쓴 글이 아니에요.</p>}
         </section>
       ) : (
         !status && (
@@ -239,31 +248,83 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
   );
 }
 
-/* 글 한 줄: 제목 → 본문 한 줄 → 시간·글쓴이 | 공감·댓글 수 (익명 커뮤니티에서 흔한 모양) */
-function PostRow({ p, showBoard, hot, onOpen }) {
+const isNew = (p) => Date.now() - new Date(p.created_at) < 24 * 3600 * 1000;
+// "익명 감자 · 한림대 · 미디어 · 2학년" → 이름과 나머지
+const splitAuthor = (a) => {
+  const [name, ...rest] = authorLine(a).split(' · ');
+  return { name, rest: rest.join(' · ') };
+};
+
+/* 글쓴이 자리의 작은 감자 얼굴 */
+function Ava({ size = 30 }) {
+  return (
+    <svg className="cm-ava" width={size} height={size} viewBox="0 0 30 30" aria-hidden="true">
+      <rect width="30" height="30" rx="9" fill="var(--muted)" />
+      <ellipse cx="15" cy="17" rx="9.5" ry="8.5" fill="#d8b884" />
+      <circle cx="12" cy="16" r="1.2" fill="#3a2a1a" />
+      <circle cx="18" cy="16" r="1.2" fill="#3a2a1a" />
+      <path d="M13 20 q2 1.4 4 0" stroke="#3a2a1a" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Counts({ p }) {
   const comments = p.example ? p.comments.length : p.comment_count;
   return (
+    <span className="cm-counts">
+      <span className={`cm-like${p.liked ? ' on' : ''}`} aria-label={`공감 ${p.like_count}`}>
+        <HeartIcon size={13} on={p.liked} />
+        {p.like_count}
+      </span>
+      <span className="cm-cmt" aria-label={`댓글 ${comments}`}>
+        <ChatIcon size={13} />
+        {comments}
+      </span>
+    </span>
+  );
+}
+
+/* 실시간 인기 글 카드: 글쓴이 → 제목 → 본문 두 줄 → 게시판 | 공감·댓글 */
+function HotCard({ p, onOpen }) {
+  const { name, rest } = splitAuthor(p.author);
+  return (
+    <button type="button" className="cm-hotcard" onClick={onOpen}>
+      <span className="cm-who">
+        <Ava size={26} />
+        <b>{name}</b>
+        <span>{p.example ? rest : timeAgo(p.created_at)}</span>
+      </span>
+      <span className="cm-row-title">
+        {p.example && <span className="tag tag-example">예시</span>}
+        <b>{p.title}</b>
+      </span>
+      <span className="cm-row-body two">{p.body}</span>
+      <span className="cm-row-meta">
+        <span>{BOARD_LABEL[p.board]}</span>
+        <Counts p={p} />
+      </span>
+    </button>
+  );
+}
+
+/* 게시판 안 글 한 줄: 제목 → 본문 → 시간 | 익명 감자 · 학교 ... 공감·댓글 */
+function PostRow({ p, onOpen }) {
+  const { name, rest } = splitAuthor(p.author);
+  return (
     <li>
-      <button type="button" className={`cm-row${hot ? ' is-hot' : ''}`} onClick={onOpen}>
+      <button type="button" className="cm-row" onClick={onOpen}>
         <span className="cm-row-title">
           {p.example && <span className="tag tag-example">예시</span>}
           <b>{p.title}</b>
         </span>
-        <span className="cm-row-body">{p.body}</span>
+        <span className="cm-row-body two">{p.body}</span>
         <span className="cm-row-meta">
-          {showBoard && <span className={`cm-row-board board-${p.board}`}>{BOARD_LABEL[p.board]}</span>}
           {!p.example && <span>{timeAgo(p.created_at)}</span>}
-          <span className="cm-row-author">{authorLine(p.author)}</span>
-          <span className="cm-row-counts">
-            <span className={`cm-like${p.liked ? ' on' : ''}`} aria-label={`공감 ${p.like_count}`}>
-              <HeartIcon size={13} on={p.liked} />
-              {p.like_count}
-            </span>
-            <span className="cm-cmt" aria-label={`댓글 ${comments}`}>
-              <ChatIcon size={13} />
-              {comments}
-            </span>
+          <span className="cm-row-author">
+            {name}
+            {rest && ` · ${rest}`}
           </span>
+          <Counts p={p} />
         </span>
       </button>
     </li>
@@ -385,22 +446,30 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
     setBusy(false);
   };
 
+  const { name, rest } = splitAuthor(p.author);
   return (
-    <div className="screen post-view">
-      <button type="button" className="link back-link" onClick={onBack}>
-        ← 커뮤니티
-      </button>
-      <article className="card post-full">
-        <span className={`tag board-${p.board}`}>{BOARD_LABEL[p.board]}</span>
+    <div className="screen post-view cm-feed">
+      <PostNav board={p.board} onBack={onBack} />
+      <article className="cm-post">
+        <div className="cm-who lg">
+          <Ava size={36} />
+          <div>
+            <b>{name}</b>
+            <span>
+              {rest}
+              {rest && ' · '}
+              {timeAgo(p.created_at)}
+            </span>
+          </div>
+        </div>
         <h1>{p.title}</h1>
-        <p className="post-meta">
-          <span>{authorLine(p.author)}</span>
-          <span>{timeAgo(p.created_at)}</span>
-        </p>
         <p className="post-text">{p.body}</p>
-        <div className="post-actions">
-          <button type="button" className={`like-btn${p.liked ? ' on' : ''}`} aria-pressed={p.liked} onClick={() => act(() => toggleLike(p.id))}>
-            <HeartIcon size={18} on={p.liked} /> 공감 {p.like_count}
+        <span className="cm-row-meta">
+          <Counts p={{ ...p, comment_count: comments.length }} />
+        </span>
+        <div className="cm-post-actions">
+          <button type="button" className={`cm-act${p.liked ? ' on' : ''}`} aria-pressed={p.liked} onClick={() => act(() => toggleLike(p.id))}>
+            <HeartIcon size={15} on={p.liked} /> 공감 {p.like_count}
           </button>
           <span className="spacer" />
           {p.mine ? (
@@ -433,95 +502,108 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
         </div>
       </article>
 
-      <section className="cm-group" aria-label="댓글 목록">
-        <div className="section-head">
-          <h2>
-            댓글 <span className="muted">{comments.length}</span>
-          </h2>
-        </div>
+      <section className="cm-comments" aria-label="댓글 목록">
         {comments.length ? (
-          <ul className="comments">
+          <ul>
             {comments.map((c) => (
-              <li key={c.id} className="comment">
-                <p>{c.body}</p>
-                <span className="post-meta">
-                  <span>{authorLine(c.author)}</span>
-                  <span>{timeAgo(c.created_at)}</span>
-                  <span className="spacer" />
-                  {c.mine ? (
-                    <button type="button" className="link danger-link" onClick={() => act(() => deleteComment(c.id), '댓글을 지웠어요.')}>
-                      지우기
-                    </button>
-                  ) : (
-                    <button type="button" className="link muted-link" onClick={() => act(() => report(p.id, c.id), '신고했어요.')}>
-                      신고
-                    </button>
-                  )}
-                </span>
-              </li>
+              <Comment key={c.id} c={c}>
+                {c.mine ? (
+                  <button type="button" className="link danger-link" onClick={() => act(() => deleteComment(c.id), '댓글을 지웠어요.')}>
+                    지우기
+                  </button>
+                ) : (
+                  <button type="button" className="link muted-link" onClick={() => act(() => report(p.id, c.id), '신고했어요.')}>
+                    신고
+                  </button>
+                )}
+              </Comment>
             ))}
           </ul>
         ) : (
-          <p className="fine">아직 댓글이 없어요.</p>
+          <p className="cm-note">아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>
         )}
-        <form className="comment-form" onSubmit={send}>
-          <input
-            className="input"
-            aria-label="댓글"
-            maxLength={COMMENT_MAX}
-            placeholder={signedIn ? '댓글 남기기' : '로그인하면 댓글을 쓸 수 있어요'}
-            value={text}
-            onFocus={() => !signedIn && onNeedLogin()}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <button type="submit" className="btn primary sm" disabled={busy || !text.trim()}>
-            등록
-          </button>
-        </form>
       </section>
+      <form className="comment-form cm-reply" onSubmit={send}>
+        <input
+          className="input"
+          aria-label="댓글"
+          maxLength={COMMENT_MAX}
+          placeholder={signedIn ? '익명으로 댓글 남기기' : '로그인하면 댓글을 쓸 수 있어요'}
+          value={text}
+          onFocus={() => !signedIn && onNeedLogin()}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <button type="submit" className="btn primary sm" disabled={busy || !text.trim()}>
+          등록
+        </button>
+      </form>
     </div>
+  );
+}
+
+function PostNav({ board, onBack }) {
+  return (
+    <header className="cm-nav">
+      <button type="button" className="icon-btn" aria-label="뒤로" onClick={onBack}>
+        <BackIcon size={20} />
+      </button>
+      <div className="cm-nav-title">
+        <h1>{BOARD_LABEL[board]}</h1>
+      </div>
+      <span className="cm-nav-pad" />
+    </header>
+  );
+}
+
+function Comment({ c, children }) {
+  const { name, rest } = splitAuthor(c.author);
+  return (
+    <li className="cm-comment">
+      <div className="cm-who">
+        <Ava size={24} />
+        <b>{name}</b>
+        <span>{rest}</span>
+        <span className="spacer" />
+        {children}
+      </div>
+      <p>{c.body}</p>
+      {c.created_at && <span className="cm-time">{timeAgo(c.created_at)}</span>}
+    </li>
   );
 }
 
 /* 예시 글 보기: 읽기만 (공감·댓글·신고 없음) */
 function ExampleView({ p, onBack }) {
+  const { name, rest } = splitAuthor(p.author);
   return (
-    <div className="screen post-view">
-      <button type="button" className="link back-link" onClick={onBack}>
-        ← 커뮤니티
-      </button>
-      <article className="card post-full">
-        <span className="post-tags">
+    <div className="screen post-view cm-feed">
+      <PostNav board={p.board} onBack={onBack} />
+      <article className="cm-post">
+        <div className="cm-who lg">
+          <Ava size={36} />
+          <div>
+            <b>{name}</b>
+            <span>{rest}</span>
+          </div>
+          <span className="spacer" />
           <span className="tag tag-example">예시</span>
-          <span className={`tag board-${p.board}`}>{BOARD_LABEL[p.board]}</span>
-        </span>
-        <h1>{p.title}</h1>
-        <p className="post-meta">
-          <span>{authorLine(p.author)}</span>
-        </p>
-        <p className="post-text">{p.body}</p>
-        <p className="disclaimer">커뮤니티 사용법을 보여 주려고 만든 예시 글이에요. 공감·댓글·신고는 실제 글에서 할 수 있어요.</p>
-      </article>
-
-      <section className="cm-group" aria-label="댓글 목록">
-        <div className="section-head">
-          <h2>
-            댓글 <span className="muted">{p.comments.length}</span>
-          </h2>
         </div>
+        <h1>{p.title}</h1>
+        <p className="post-text">{p.body}</p>
+        <span className="cm-row-meta">
+          <Counts p={{ ...p, example: true }} />
+        </span>
+        <p className="cm-note">커뮤니티 사용법을 보여 주려고 만든 예시 글이에요. 공감·댓글·신고는 실제 글에서 할 수 있어요.</p>
+      </article>
+      <section className="cm-comments" aria-label="댓글 목록">
         {p.comments.length ? (
-          <ul className="comments">
+          <ul>
             {p.comments.map((c, i) => (
-              <li key={i} className="comment">
-                <p>{c.body}</p>
-                <span className="post-meta">
-                  <span>{authorLine(c.author)}</span>
-                </span>
-              </li>
+              <Comment key={i} c={c} />
             ))}
           </ul>
         ) : (
-          <p className="fine">아직 댓글이 없어요.</p>
+          <p className="cm-note">아직 댓글이 없어요.</p>
         )}
       </section>
     </div>

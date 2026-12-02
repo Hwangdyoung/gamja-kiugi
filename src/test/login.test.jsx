@@ -133,7 +133,7 @@ describe('로그인 (이메일·비밀번호)', () => {
     expect(screen.getByText('커뮤니티 사용법을 보여 주려고 만든 예시 글이에요.', { exact: false })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /공감/ })).toBeNull();
     expect(screen.queryByLabelText('댓글')).toBeNull();
-    fireEvent.click(screen.getByText('← 커뮤니티'));
+    fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
     // 질문 게시판에서 우리 계열만(바이오) → 바이오 예시만
     fireEvent.click(within(await screen.findByRole('region', { name: '게시판' })).getByText('질문'));
     fireEvent.click(screen.getByRole('button', { name: '우리 계열만' }));
@@ -154,7 +154,7 @@ describe('로그인 (이메일·비밀번호)', () => {
     fireEvent.click(screen.getByText('등록'));
     await screen.findByText('저 1학년 때 붙었어요');
 
-    fireEvent.click(screen.getByText('← 커뮤니티'));
+    fireEvent.click(screen.getByRole('button', { name: '뒤로' }));
     await screen.findByText('서포터즈 처음인데요');
     fireEvent.click(screen.getByRole('button', { name: '게시판 목록으로' }));
     fireEvent.click(within(await screen.findByRole('region', { name: '게시판' })).getByText('선배 조언'));
