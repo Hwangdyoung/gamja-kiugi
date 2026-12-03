@@ -1695,6 +1695,38 @@ label.set-row.is-off:active { background: transparent; }
 .me-hero.mood-neutral { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-neutral) 55%, var(--app)), transparent); }
 .me-hero.mood-annoyed { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-annoyed) 55%, var(--app)), transparent); }
 .me-hero.mood-angry { background: linear-gradient(180deg, color-mix(in oklch, var(--hero-angry) 55%, var(--app)), transparent); }
+/* 나 머리 (12/3): 그라데이션만 있던 바탕을 공책 모눈 한 장으로.
+   모눈은 감자 쪽에서 진하고 가장자리로 갈수록 사라진다. 감자는 작은 흙 둔덕 위에 서 있고, 이름 아래엔 형광펜 한 줄 */
+.me-hero { isolation: isolate; }
+.me-hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--line-2) 42%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--line-2) 42%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px; background-position: center -1px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, #000 30%, transparent 100%);
+}
+.me-tools { z-index: 2; }
+.me-potato { position: relative; isolation: isolate; }
+.me-potato::before {
+  content: ''; position: absolute; z-index: -1; left: 50%; bottom: 4px; width: 128px; height: 30px; translate: -50% 0;
+  border: 1.5px solid var(--pen); border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background:
+    radial-gradient(circle at 24% 62%, var(--road-edge) 1.6px, transparent 2.2px),
+    radial-gradient(circle at 70% 48%, var(--road-edge) 1.4px, transparent 2px),
+    radial-gradient(circle at 84% 74%, var(--road-edge) 1.2px, transparent 1.8px),
+    var(--road);
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+/* 둔덕 왼쪽 끝에 돋은 새싹 하나 */
+.me-potato::after {
+  content: ''; position: absolute; z-index: -1; left: calc(50% - 56px); bottom: 22px; width: 10px; height: 13px;
+  border-radius: 0 100% 0 100%; background: var(--m-leaf); border: 1.2px solid var(--m-line); rotate: -14deg;
+}
+.me-name h2 { padding: 0 6px; background: linear-gradient(transparent 58%, color-mix(in oklch, var(--tape) 85%, transparent) 58%, color-mix(in oklch, var(--tape) 85%, transparent) 92%, transparent 92%); }
 
 /* 지난 공고 (마감 후 한 달): 빨간 잉크 '지난 공고' 도장, 표지는 바랜 종이처럼 */
 .status.past { background: color-mix(in oklch, var(--surface) 80%, transparent); color: var(--stamp-red); border: 1.5px solid var(--stamp-red); rotate: -4deg; font-weight: 800; }
