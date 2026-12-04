@@ -22,11 +22,11 @@ const STEM_TOP = [134, 110, 98, 84, 76];
 const leafR = 'M150 118 C 164 100, 188 99, 198 109 C 188 124, 166 127, 150 118 Z';
 const leafL = 'M150 110 C 136 92, 112 92, 102 102 C 112 117, 134 119, 150 110 Z';
 
-function Sprout({ grow, lift = 0, wilt = false }) {
+function Sprout({ grow, lift = 0, wilt = false, tilt = null }) {
   if (!grow) return null;
   const top = STEM_TOP[grow];
   // 지친 감자는 싹도 옆으로 축 처진다(줄기 밑동을 축으로 기울임)
-  const tf = [lift && `translate(0 ${-lift})`, wilt && 'rotate(28 150 136)'].filter(Boolean).join(' ');
+  const tf = [tilt, lift && `translate(0 ${-lift})`, wilt && 'rotate(28 150 136)'].filter(Boolean).join(' ');
   return (
     <svg className="sprout" viewBox="0 0 300 348" aria-hidden="true" data-grow={grow}>
       <g stroke={INK} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" transform={tf || undefined}>
@@ -104,6 +104,9 @@ const HAT = { searching: [hatSearching, 40, 70, 220, 150], creative: [hatCreativ
 const HAT_LIFT = { searching: 44, creative: 40 };
 export const OUTFIT_LABELS = { calm: '동그란 안경', cheerful: '노란 머리띠', searching: '탐험 모자', creative: '빨간 베레모', dependable: '네모 안경' };
 const HEADWEAR = ['cheerful', 'searching', 'creative'];
+/* 화난 감자 그림은 머리가 오른쪽으로 기울어 있다(왼쪽이 높고 오른쪽이 낮다).
+   머리에 쓰는 것(모자·베레모·머리띠·학사모)과 그 위 싹도 같이 기울여야 삐뚤어져 보이지 않는다 */
+const HEAD_TILT = { angry: 'rotate(9 150 160) translate(4 -3)' };
 const CAP_LIFT = 34;
 
 /* 학사모 (로드맵 할 일을 다 마치면 = 이력서 재료가 다 모이면 받는다).
@@ -137,7 +140,7 @@ function SideBolts() {
   );
 }
 
-function Outfit({ type, grad = false, angry = false }) {
+function Outfit({ type, grad = false, angry = false, tilt = null }) {
   if (!type && !grad) return null;
   if (grad && HEADWEAR.includes(type)) type = null;
   const st = { stroke: INK, strokeWidth: 5, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -182,8 +185,9 @@ function Outfit({ type, grad = false, angry = false }) {
   }
   return (
     <svg className="outfit" viewBox="0 0 300 348" aria-hidden="true" data-outfit={type ?? undefined} data-grad={grad || undefined}>
-      {art}
-      {grad && <GradCap />}
+      {/* 안경은 눈에 맞춘 거라 그대로, 머리에 쓰는 것만 머리 기울기를 따른다 */}
+      {HEADWEAR.includes(type) ? <g transform={tilt ?? undefined}>{art}</g> : art}
+      {grad && <g transform={tilt ?? undefined}><GradCap /></g>}
       {angry && <SideBolts />}
     </svg>
   );
@@ -207,9 +211,9 @@ export default function Mascot({ mood = 'happy', size = 120, grow = 0, blink = f
       />
       {lids && <Eyelids sleeping={sleeping} />}
       {worn && <Tired lids={softEyes} />}
-      <Outfit type={outfit} grad={grad} angry={capped} />
+      <Outfit type={outfit} grad={grad} angry={capped} tilt={HEAD_TILT[mood]} />
       {/* 모자를 쓰면 싹은 모자 꼭대기에서 난다 */}
-      <Sprout grow={grow} lift={grad ? CAP_LIFT : HAT_LIFT[outfit] ?? 0} wilt={worn} />
+      <Sprout grow={grow} lift={grad ? CAP_LIFT : HAT_LIFT[outfit] ?? 0} wilt={worn} tilt={capped ? HEAD_TILT[mood] : null} />
     </span>
   );
 }
