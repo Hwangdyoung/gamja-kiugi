@@ -106,7 +106,7 @@ export const OUTFIT_LABELS = { calm: '동그란 안경', cheerful: '노란 머�
 const HEADWEAR = ['cheerful', 'searching', 'creative'];
 /* 화난 감자 그림은 머리가 오른쪽으로 기울어 있다(왼쪽이 높고 오른쪽이 낮다).
    머리에 쓰는 것(모자·베레모·머리띠·학사모)과 그 위 싹도 같이 기울여야 삐뚤어져 보이지 않는다 */
-const HEAD_TILT = { angry: 'rotate(9 150 160) translate(4 -3)' };
+const HEAD_TILT = { angry: 'rotate(9 150 160) translate(13 -2)' };
 const CAP_LIFT = 34;
 
 /* 학사모 (로드맵 할 일을 다 마치면 = 이력서 재료가 다 모이면 받는다).
