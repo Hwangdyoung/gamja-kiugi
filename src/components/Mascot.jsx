@@ -125,7 +125,19 @@ function GradCap() {
   );
 }
 
-function Outfit({ type, grad = false }) {
+/* 화난 감자가 머리에 뭘 쓰면: 그림 속 머리 위 번개가 모자 뒤에서 삐져나와 싹과 엉킨다.
+   그래서 그 번개는 가리고(.mascot.capped), 모자 양옆 위로 작은 번개 두 개를 다시 그린다 */
+const BOLT = 'M0 0 L18 0 L10 16 L22 16 L2 44 L8 24 L-4 24 Z';
+function SideBolts() {
+  return (
+    <g fill="#e2533f" stroke="#c63c2c" strokeWidth="2" strokeLinejoin="round">
+      <path d={BOLT} transform="translate(40 10) rotate(-16) scale(1.3)" />
+      <path d={BOLT} transform="translate(238 4) rotate(14) scale(1.4)" />
+    </g>
+  );
+}
+
+function Outfit({ type, grad = false, angry = false }) {
   if (!type && !grad) return null;
   if (grad && HEADWEAR.includes(type)) type = null;
   const st = { stroke: INK, strokeWidth: 5, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -172,6 +184,7 @@ function Outfit({ type, grad = false }) {
     <svg className="outfit" viewBox="0 0 300 348" aria-hidden="true" data-outfit={type ?? undefined} data-grad={grad || undefined}>
       {art}
       {grad && <GradCap />}
+      {angry && <SideBolts />}
     </svg>
   );
 }
@@ -180,10 +193,11 @@ export default function Mascot({ mood = 'happy', size = 120, grow = 0, blink = f
   const softEyes = mood === 'happy' || mood === 'neutral';
   const worn = tired && !sleeping;
   const lids = (blink || sleeping) && softEyes && !worn;
+  const capped = mood === 'angry' && (grad || HEADWEAR.includes(outfit));
   return (
     <span className="mascot-wrap" data-mood={mood} style={{ width: size, height: Math.round(size * 1.16) }}>
       <img
-        className="mascot"
+        className={`mascot${capped ? ' capped' : ''}`}
         data-mood={mood}
         src={MASCOT_SRC[mood]}
         width={size}
@@ -193,7 +207,7 @@ export default function Mascot({ mood = 'happy', size = 120, grow = 0, blink = f
       />
       {lids && <Eyelids sleeping={sleeping} />}
       {worn && <Tired lids={softEyes} />}
-      <Outfit type={outfit} grad={grad} />
+      <Outfit type={outfit} grad={grad} angry={capped} />
       {/* 모자를 쓰면 싹은 모자 꼭대기에서 난다 */}
       <Sprout grow={grow} lift={grad ? CAP_LIFT : HAT_LIFT[outfit] ?? 0} wilt={worn} />
     </span>
