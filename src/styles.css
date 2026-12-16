@@ -1954,34 +1954,121 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .intro-next:active { scale: 0.94; }
 .intro-start { min-height: 60px; font-size: 18px; animation: intro-later 0.9s 3s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
-/* 1장: 말풍선 + 숨 쉬는 큰 감자 */
-.iv-greet, .iv-care { position: relative; display: grid; justify-items: center; gap: 14px; }
-.iv-bubble { text-align: center; max-width: 90%; font-size: 16px; padding: 12px 18px; }
+/* 온보딩 장면 공통: 작은 앱 화면(종이 카드) */
+.iv-phone { width: min(100%, 320px); display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: var(--surface, oklch(0.24 0.01 60)); border: 1px solid var(--line); box-shadow: 0 24px 40px -28px oklch(0 0 0 / 0.8); text-align: left; }
+.iv-bubble { text-align: center; max-width: 92%; font-size: 15.5px; padding: 11px 16px; }
 .iv-bubble::before { left: 50%; top: auto; bottom: -7px; translate: -50% 0; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--secondary); }
-/* 2장: 학년별 네 단계가 지그재그 길로 */
-.iv-road { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; width: min(100%, 300px); }
-.iv-road li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 3px 3px 14px 3px; background: var(--note); box-shadow: 0 10px 16px -14px oklch(0.3 0.05 60 / 60%); margin-left: calc(var(--n) * 18px); rotate: calc((var(--n) - 1.5) * -0.8deg); animation: screen-rise 0.7s calc(0.2s + var(--n) * 0.12s) cubic-bezier(0.16, 1, 0.3, 1) both; }
-.iv-road-num { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2px solid currentColor; font-weight: 800; font-size: 14px; flex: none; }
-.iv-road li:last-child .iv-road-num { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
-.iv-road-label { display: grid; line-height: 1.2; }
-.iv-road-label small { font-size: 12px; color: var(--ink-3); font-weight: 700; }
-.iv-road-label b { font-family: var(--font-voice); font-size: 20px; font-weight: 400; }
-/* 3장: 기회 유형 스티커 */
-.iv-types { display: grid; justify-items: center; gap: 18px; }
-.iv-place { padding: 6px 14px; border-radius: 99px; background: var(--secondary); color: var(--secondary-ink); font-weight: 800; font-size: 14px; }
-.iv-types ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 14px; max-width: 330px; }
-.iv-types li { padding: 12px 18px; border-radius: 3px 3px 12px 3px; background: var(--note); font-family: var(--font-voice); font-size: 23px; box-shadow: 0 10px 16px -14px oklch(0.3 0.05 60 / 60%); rotate: calc((mod(var(--n), 3) - 1) * 2deg); animation: screen-rise 0.7s calc(0.2s + var(--n) * 0.08s) cubic-bezier(0.16, 1, 0.3, 1) both; }
-.iv-types li:nth-child(3n + 2) { background: oklch(0.93 0.05 220); }
-.iv-types li:nth-child(3n) { background: oklch(0.93 0.05 15); }
-:root[data-theme='dark'] .iv-types li:nth-child(3n + 2) { background: oklch(0.38 0.05 220); }
-:root[data-theme='dark'] .iv-types li:nth-child(3n) { background: oklch(0.38 0.05 15); }
-/* 4장: 감자가 마감을 알려 줌 */
-.iv-stamp { position: absolute; right: 8%; bottom: 18%; padding: 4px 10px; border: 2.5px solid oklch(0.6 0.19 25); border-radius: 8px; color: oklch(0.62 0.19 25); font-weight: 900; font-size: 20px; rotate: -12deg; animation: stamp-in 0.5s 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-@keyframes stamp-in { from { opacity: 0; transform: scale(1.8); } to { opacity: 1; transform: none; } }
-/* 5장: 날이 갈수록 화나는 감자 */
-.iv-moods { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
-.iv-moods li { display: grid; justify-items: center; gap: 6px; animation: screen-rise 0.7s calc(0.2s + var(--n) * 0.18s) cubic-bezier(0.16, 1, 0.3, 1) both; }
-.iv-moods small { font-size: 13px; font-weight: 800; color: var(--ink-2); }
+.iv-pop { animation: bubble-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.iv-hide { visibility: hidden; }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+.intro-text { animation-delay: 0.1s; }
+
+/* 1장 */
+.iv-greet { display: grid; justify-items: center; gap: 14px; }
+
+/* 2장: 로드맵 */
+.iv-road-head, .iv-opps-head { display: grid; gap: 2px; }
+.iv-road-head b, .iv-opps-head b { font-family: var(--font-voice); font-size: 21px; font-weight: 400; }
+.iv-road-head small, .iv-opps-head small { font-size: 12px; color: var(--ink-3); font-weight: 700; }
+.iv-road-track { position: relative; list-style: none; margin: 4px 0 6px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.iv-road-track::before { content: ''; position: absolute; left: 12.5%; right: 12.5%; top: 13px; height: 3px; border-radius: 3px; background: var(--line); }
+.iv-road-fill { position: absolute; left: 12.5%; top: 13px; height: 3px; border-radius: 3px; background: var(--primary); transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1); max-width: 75%; }
+.iv-road-track li { position: relative; z-index: 1; display: grid; justify-items: center; gap: 4px; }
+.iv-road-track li span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface, oklch(0.24 0.01 60)); border: 2px solid var(--line); font-size: 13px; font-weight: 800; transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
+.iv-road-track li.done span { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.iv-road-track li small { font-size: 11.5px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.iv-road-walker { position: absolute; z-index: 2; top: -36px; left: calc(12.5% - 20px); transition: left 0.6s cubic-bezier(0.34, 1.2, 0.64, 1); }
+.iv-road-walker.at2 { left: calc(37.5% - 20px); }
+.iv-tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.iv-tasks li { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px; background: var(--muted); opacity: 0; transform: translateY(12px); transition: opacity 0.45s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.iv-tasks li.in { opacity: 1; transform: none; }
+.iv-check { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 6px; border: 2px solid var(--line); color: transparent; transition: background-color 0.25s, border-color 0.25s, color 0.25s, scale 0.25s; }
+.iv-check.on { background: var(--ok, oklch(0.7 0.15 150)); border-color: var(--ok, oklch(0.7 0.15 150)); color: #fff; scale: 1.12; }
+.iv-task-text { display: grid; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.iv-task-text small { font-size: 11px; color: var(--ink-3); }
+.iv-record { display: grid; gap: 2px; padding: 9px 12px; border-radius: 3px 3px 12px 3px; background: var(--note); font-family: var(--font-voice); font-size: 17px; rotate: -1deg; opacity: 0; transform: translateY(10px); transition: opacity 0.45s, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.iv-record small { font-family: var(--font-body, inherit); font-size: 11px; font-weight: 700; color: var(--ink-3); }
+.iv-record.in { opacity: 1; transform: none; }
+
+/* 3장: 기회 목록 */
+.iv-chips { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; overflow: hidden; }
+.iv-chips li { flex: none; padding: 5px 11px; border-radius: 99px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 700; color: var(--ink-2); animation: screen-rise 0.5s calc(0.2s + var(--n) * 0.1s) cubic-bezier(0.16, 1, 0.3, 1) both; }
+.iv-chips li.on { background: var(--ink); color: var(--bg, #111); border-color: var(--ink); }
+.iv-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.iv-cards li { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px; background: var(--muted); opacity: 0; transform: translateX(28px); transition: opacity 0.5s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.iv-cards li.in { opacity: 1; transform: none; }
+.iv-card-text { flex: 1; min-width: 0; display: grid; gap: 1px; line-height: 1.3; }
+.iv-card-text small { font-size: 11px; font-weight: 800; color: var(--primary); }
+.iv-card-text b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iv-card-text em { font-style: normal; font-size: 11.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.iv-scrap { color: var(--ink-3); transition: color 0.25s, scale 0.25s; }
+.iv-scrap.on { color: var(--primary); scale: 1.25; }
+.iv-scrap.on svg { fill: currentColor; }
+
+/* 4장: 감자가 챙겨 줌 */
+.iv-care { position: relative; display: grid; justify-items: center; gap: 12px; width: 100%; }
+.iv-noti { display: flex; align-items: center; gap: 10px; width: min(100%, 320px); padding: 10px 14px; border-radius: 16px; background: var(--surface, oklch(0.26 0.01 60)); border: 1px solid var(--line); box-shadow: 0 16px 30px -20px oklch(0 0 0 / 0.8); text-align: left; opacity: 0; transform: translateY(-24px); transition: opacity 0.5s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.iv-noti.in { opacity: 1; transform: none; }
+.iv-noti span { display: grid; line-height: 1.3; }
+.iv-noti small { font-size: 11px; color: var(--ink-3); font-weight: 700; }
+.iv-noti b { font-size: 14px; }
+.iv-applied { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 99px; border: 1.5px solid var(--primary); color: var(--primary); font-weight: 800; font-size: 14px; transition: background-color 0.2s, color 0.2s, scale 0.15s; }
+.iv-applied.pressed { background: var(--primary); color: var(--primary-ink); animation: press 0.3s ease-out; }
+@keyframes press { 40% { scale: 0.9; } 100% { scale: 1; } }
+
+/* 5장: 표정 변화 */
+.iv-moodscene { display: grid; justify-items: center; gap: 10px; width: 100%; }
+.iv-days { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.iv-days b { display: inline-block; font-family: var(--font-voice); font-size: 30px; font-weight: 400; color: var(--ink); animation: bubble-in 0.35s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.iv-mood-big { animation: mood-shake 0.4s ease-out; }
+@keyframes mood-shake { 0% { transform: scale(0.94); } 40% { transform: scale(1.06) rotate(-3deg); } 70% { transform: rotate(2deg); } 100% { transform: none; } }
+.iv-devices { display: flex; gap: 14px; opacity: 0; transform: translateY(14px); transition: opacity 0.5s, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.iv-devices.in { opacity: 1; transform: none; }
+.iv-widget, .iv-watch { display: grid; justify-items: center; align-content: center; gap: 2px; background: var(--surface, oklch(0.26 0.01 60)); border: 1px solid var(--line); }
+.iv-widget { width: 92px; height: 92px; border-radius: 22px; }
+.iv-watch { width: 74px; height: 88px; border-radius: 24px; border-width: 3px; }
+.iv-widget small, .iv-watch small { font-size: 10px; font-weight: 700; color: var(--ink-3); }
+
+/* 뒤로 가기 */
+.intro-nav { justify-content: space-between; gap: 12px; }
+.intro-back { display: grid; place-items: center; width: 58px; height: 58px; flex: none; border: 1.5px solid var(--line); border-radius: 50%; background: transparent; color: var(--ink-2); cursor: pointer; }
+.intro-back svg { rotate: 180deg; }
+.intro-nav.last .intro-start { flex: 1; width: auto; }
+
 @media (prefers-reduced-motion: reduce) {
-  .intro-visual, .intro-text, .intro-next, .intro-start, .iv-road li, .iv-types li, .iv-moods li, .iv-stamp { animation: none; }
+  .intro-visual, .intro-text, .intro-next, .intro-start, .iv-pop, .iv-chips li, .iv-days b, .iv-mood-big, .iv-applied.pressed { animation: none; }
+  .iv-tasks li, .iv-record, .iv-cards li, .iv-noti, .iv-devices, .iv-road-walker, .iv-road-fill { transition: none; }
 }
+
+/* 온보딩 장면은 화면 폭을 다 쓰고, 글씨와 간격을 키운다 */
+.intro-visual { align-self: stretch; }
+.iv-phone { width: 100%; gap: 16px; padding: 20px 18px; }
+.iv-noti { width: 100%; padding: 14px 16px; }
+.iv-road-head b, .iv-opps-head b { font-size: 25px; }
+.iv-road-head small, .iv-opps-head small { font-size: 13px; }
+.iv-road-track { margin: 30px 0 4px; }
+.iv-road-track li span { width: 34px; height: 34px; font-size: 15px; }
+.iv-road-track::before, .iv-road-fill { top: 16px; height: 4px; }
+.iv-road-track li small { font-size: 13px; }
+.iv-road-walker { top: -40px; }
+.iv-tasks { gap: 10px; }
+.iv-tasks li { padding: 12px 14px; gap: 12px; }
+.iv-task-text { font-size: 15.5px; }
+.iv-task-text small { font-size: 12px; }
+.iv-check { width: 26px; height: 26px; }
+.iv-record { font-size: 20px; padding: 12px 14px; }
+.iv-chips li { font-size: 13.5px; padding: 6px 13px; }
+.iv-cards { gap: 10px; }
+.iv-cards li { padding: 14px; }
+.iv-card-text small { font-size: 12px; }
+.iv-card-text b { font-size: 16px; }
+.iv-card-text em { font-size: 12.5px; }
+.iv-noti b { font-size: 16px; }
+.iv-noti small { font-size: 12px; }
+.iv-applied { font-size: 16px; padding: 11px 20px; }
+.iv-days { font-size: 17px; }
+.iv-days b { font-size: 38px; }
+.iv-widget { width: 116px; height: 116px; }
+.iv-watch { width: 92px; height: 110px; }
+.iv-widget small, .iv-watch small { font-size: 11px; }
+.iv-bubble { font-size: 16.5px; }

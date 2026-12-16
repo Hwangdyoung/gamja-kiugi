@@ -283,6 +283,9 @@ describe('화면 흐름', () => {
     expect(screen.queryByText('감자 키우기 시작해 보기')).toBeNull();
     for (let n = 0; n < 4; n++) fireEvent.click(screen.getByLabelText('다음'));
     expect(screen.queryByLabelText('다음')).toBeNull();
+    // 뒤로 가기로 한 장 돌아갔다가 다시 마지막 장으로
+    fireEvent.click(screen.getByLabelText('이전'));
+    fireEvent.click(screen.getByLabelText('다음'));
     fireEvent.click(screen.getByText('감자 키우기 시작해 보기'));
     // 학교 → 학년 → 계열 → 관심 직무 → 이름 순으로 새 질문이 맨 위에 올라온다
     const question = () => document.querySelector('.step-question').textContent;

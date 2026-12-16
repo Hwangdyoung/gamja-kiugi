@@ -1,25 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 import Mascot from "../components/Mascot.jsx";
-import { TYPES } from "../lib/data.js";
+import {
+  CareScene,
+  GreetScene,
+  MoodScene,
+  OppScene,
+  RoadScene,
+} from "../components/IntroScenes.jsx";
 import ProfileForm from "../components/ProfileForm.jsx";
-import { BagIcon, ChevronIcon, DropIcon, PathIcon } from "../components/Icons.jsx";
+import { ChevronIcon } from "../components/Icons.jsx";
 
 /* 시작 설정: 처음 온 사람이 3초 안에 "무슨 앱인지" 알게 한다.
    ① 감자가 말을 거는 첫 화면 → ② 이 앱이 해 주는 세 가지 → ③ 안 오면 감자가 화난다 → ④ 세 가지 입력.
-   1쪽: 소개(감자·앱이 하는 일·표정 변화) → "시작하기" → 2쪽: 나를 알려줘(이름·학교·계열·직무). */
+   1쪽: 온보딩 5장(장마다 3초짜리 장면 → 3초 뒤 화살표, 왼쪽 아래 뒤로 가기) → "감자 키우기 시작해 보기" → 2쪽: 나를 알려줘. */
 const HOW = [
   {
-    Icon: PathIcon,
     title: "학년별 로드맵",
     desc: "1학년 탐색부터 4학년 지원까지, 지금 학년에 할 일을 골라 줘요. 끝낸 일은 한 줄씩 기록해요.",
   },
   {
-    Icon: BagIcon,
     title: "지금 할 수 있는 기회 한 목록",
     desc: "춘천에서 하는 활동에, 춘천에서도 온라인으로 할 수 있는 공모전·기자단까지 모았어요.",
   },
   {
-    Icon: DropIcon,
     title: "감자가 챙겨 줘요",
     desc: "마감 임박이나 오래 안 들어오면 감자가 알려줘요.",
   },
@@ -33,21 +36,6 @@ const STEP_ASK = {
   track: "어떤 일에 관심 있어?",
   name: "마지막으로 이름 알려줘. 내가 불러 줄게.",
 };
-
-/* 로드맵 장 그림: 학년별 단계 이름 (로드맵 화면과 같은 이름) */
-const ROAD = [
-  ["1학년", "탐색"],
-  ["2학년", "첫 경험"],
-  ["3학년", "실무"],
-  ["4학년", "정리·지원"],
-];
-
-const MOOD_STRIP = [
-  { mood: "happy", label: "오늘" },
-  { mood: "neutral", label: "2일" },
-  { mood: "annoyed", label: "4일" },
-  { mood: "angry", label: "7일" },
-];
 
 export default function Onboarding({
   nameDraft,
@@ -117,17 +105,7 @@ export default function Onboarding({
   // 소개는 한 장에 하나씩: 위는 그림, 아래는 한 줄 제목과 설명. 화살표는 장이 열리고 3초 뒤에 천천히 나온다
   const pages = [
     {
-      visual: (
-        <div className="iv-greet">
-          <p className="hero-bubble iv-bubble">안녕, 나는 감자. 춘천에 있는 동안 같이 클래?</p>
-          <span className="greet-potato">
-            <span className="greet-body">
-              <Mascot mood="happy" size={176} />
-            </span>
-            <span className="greet-shadow" aria-hidden="true" />
-          </span>
-        </div>
-      ),
+      visual: <GreetScene />,
       title: (
         <h1 className="headline xl">
           춘천이라 할 게 없다며?
@@ -137,64 +115,12 @@ export default function Onboarding({
       ),
       desc: "학년과 계열, 관심 직무만 고르면 학교 다니는 동안 할 일과 지금 열린 기회를 보여드려요. 남긴 기록은 어디에 지원하든 써요.",
     },
+    { visual: <RoadScene />, ...HOW[0] },
+    { visual: <OppScene />, ...HOW[1] },
+    { visual: <CareScene />, ...HOW[2] },
     {
-      visual: (
-        <ol className="iv-road" aria-label="학년별 단계">
-          {ROAD.map(([grade, stage], n) => (
-            <li key={grade} style={{ "--n": n }}>
-              <span className="iv-road-num">{n + 1}</span>
-              <span className="iv-road-label">
-                <small>{grade}</small>
-                <b>{stage}</b>
-              </span>
-            </li>
-          ))}
-        </ol>
-      ),
-      ...HOW[0],
-    },
-    {
-      visual: (
-        <div className="iv-types">
-          <span className="iv-place">춘천 · 온라인</span>
-          <ul aria-label="기회 유형">
-            {TYPES.map((t, n) => (
-              <li key={t} style={{ "--n": n }}>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ),
-      ...HOW[1],
-    },
-    {
-      visual: (
-        <div className="iv-care">
-          <p className="hero-bubble iv-bubble">마감 다가오는 거 있어! 같이 보자.</p>
-          <span className="greet-potato">
-            <span className="greet-body">
-              <Mascot mood="neutral" size={150} />
-            </span>
-            <span className="greet-shadow" aria-hidden="true" />
-          </span>
-          <span className="iv-stamp" aria-hidden="true">D-3</span>
-        </div>
-      ),
-      ...HOW[2],
-    },
-    {
-      visual: (
-        <ol className="iv-moods" aria-label="앱을 안 열면 감자 표정이 변해요">
-          {MOOD_STRIP.map((m, n) => (
-            <li key={m.mood} style={{ "--n": n }}>
-              <Mascot mood={m.mood} size={84} />
-              <small>{m.label}</small>
-            </li>
-          ))}
-        </ol>
-      ),
-      title: <h1 className="feature-title">안 들어오면 감자가 화나요.</h1>,
+      visual: <MoodScene />,
+      title: "안 들어오면 감자가 화나요.",
       desc: "홈 화면 위젯과 Apple Watch에서도 표정이 바뀌어요.",
     },
   ];
@@ -220,7 +146,19 @@ export default function Onboarding({
         </div>
       </div>
 
-      <footer className="intro-nav">
+      <footer className={`intro-nav${last ? " last" : ""}`}>
+        {slide > 0 ? (
+          <button
+            type="button"
+            className="intro-back"
+            aria-label="이전"
+            onClick={() => setSlide((n) => n - 1)}
+          >
+            <ChevronIcon size={26} />
+          </button>
+        ) : (
+          <span />
+        )}
         {last ? (
           <button
             key="start"
