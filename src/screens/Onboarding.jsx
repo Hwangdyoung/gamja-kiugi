@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Mascot from "../components/Mascot.jsx";
 import ProfileForm from "../components/ProfileForm.jsx";
-import { BagIcon, DropIcon, PathIcon } from "../components/Icons.jsx";
+import { BagIcon, ChevronIcon, DropIcon, PathIcon } from "../components/Icons.jsx";
 
 /* 시작 설정: 처음 온 사람이 3초 안에 "무슨 앱인지" 알게 한다.
    ① 감자가 말을 거는 첫 화면 → ② 이 앱이 해 주는 세 가지 → ③ 안 오면 감자가 화난다 → ④ 세 가지 입력.
@@ -9,16 +9,19 @@ import { BagIcon, DropIcon, PathIcon } from "../components/Icons.jsx";
 const HOW = [
   {
     Icon: PathIcon,
+    say: "학년마다 뭘 하면 좋을지 내가 골라 줄게.",
     title: "학년별 로드맵",
     desc: "1학년 탐색부터 4학년 지원까지, 지금 학년에 할 일을 골라 줘요. 끝낸 일은 한 줄씩 기록해요.",
   },
   {
     Icon: BagIcon,
+    say: "춘천이랑 온라인에서 할 수 있는 것만 모았어.",
     title: "지금 할 수 있는 기회 한 목록",
     desc: "춘천에서 하는 활동에, 춘천에서도 온라인으로 할 수 있는 공모전·기자단까지 모았어요.",
   },
   {
     Icon: DropIcon,
+    say: "마감이 다가오면 내가 먼저 말해 줄게.",
     title: "감자가 챙겨 줘요",
     desc: "마감 임박이나 오래 안 들어오면 감자가 알려줘요.",
   },
@@ -48,11 +51,12 @@ export default function Onboarding({
 }) {
   const [page, setPage] = useState("intro");
   const [step, setStep] = useState("school");
+  const [slide, setSlide] = useState(0);
   const top = useRef(null);
   // 쪽을 넘기면 맨 위부터 보여준다
   useEffect(() => {
     top.current?.closest(".content")?.scrollTo?.(0, 0);
-  }, [page]);
+  }, [page, slide]);
 
   if (page === "form") {
     return (
@@ -75,7 +79,13 @@ export default function Onboarding({
               ? `${nameDraft}, 춘천에서도 같이 커 보자.`
               : "안녕! 너에 대해 알려줘."}
           </p>
-          <Mascot mood="happy" size={168} />
+          {/* 반갑게 두 번 뛰며 인사하고, 그다음엔 숨 쉬듯 살짝 오르내린다. 이름을 알려 주면 한 번 더 뛴다 */}
+          <span key={nameDraft ? "hop-named" : "hop-ask"} className="greet-potato">
+            <span className="greet-body">
+              <Mascot mood="happy" size={168} />
+            </span>
+            <span className="greet-shadow" aria-hidden="true" />
+          </span>
         </section>
         <section className="landing-form">
           <h1 key={step} className="headline step-question" aria-live="polite">
@@ -98,19 +108,13 @@ export default function Onboarding({
     );
   }
 
-  return (
-    <div className="screen onboarding" ref={top}>
-      <p className="brand-lg">
-        <span className="nm">감자</span> 키우기
-      </p>
-
+  // 소개는 한 장에 하나씩: 첫인사 → 기능 세 가지 → 감자 표정 → 시작 버튼
+  const pages = [
+    <>
       <section className="hero">
         <Mascot mood="happy" size={112} />
-        <p className="hero-bubble" aria-live="polite">
-          안녕, 나는 감자. 춘천에 있는 동안 같이 클래?
-        </p>
+        <p className="hero-bubble">안녕, 나는 감자. 춘천에 있는 동안 같이 클래?</p>
       </section>
-
       <section className="landing">
         <h1 className="headline xl">
           춘천이라 할 게 없다며?
@@ -122,29 +126,36 @@ export default function Onboarding({
           기회를 보여드려요. 남긴 기록은 어디에 지원하든 써요.
         </p>
       </section>
-
-      <ol className="how">
-        {HOW.map((h) => (
-          <li key={h.title}>
-            <span className="how-icon" aria-hidden="true">
-              <h.Icon size={20} />
-            </span>
-            <span>
-              <b>{h.title}</b>
-              <small>{h.desc}</small>
-            </span>
-          </li>
-        ))}
-      </ol>
-
+    </>,
+    ...HOW.map((h, n) => (
+      <>
+        <section className="hero">
+          <Mascot mood="happy" size={88} />
+          <p className="hero-bubble">{h.say}</p>
+        </section>
+        <article className={`feature-card fc-${n + 1}`}>
+          <span className="feature-icon" aria-hidden="true">
+            <h.Icon size={30} />
+          </span>
+          <small className="feature-num">{n + 1} / {HOW.length}</small>
+          <h1 className="feature-title">{h.title}</h1>
+          <p className="feature-desc">{h.desc}</p>
+        </article>
+      </>
+    )),
+    <>
+      <section className="hero">
+        <Mascot mood="annoyed" size={88} />
+        <p className="hero-bubble">오래 안 오면… 나 화낸다?</p>
+      </section>
       <section
-        className="mood-strip"
+        className="mood-strip big"
         aria-label="앱을 안 열면 감자 표정이 변해요"
       >
         <div className="mood-row">
           {MOOD_STRIP.map((m) => (
             <figure key={m.mood}>
-              <Mascot mood={m.mood} size={44} />
+              <Mascot mood={m.mood} size={60} />
               <figcaption>{m.label}</figcaption>
             </figure>
           ))}
@@ -154,14 +165,54 @@ export default function Onboarding({
           <small>홈 화면 위젯과 Apple Watch에서도 표정이 바뀌어요.</small>
         </p>
       </section>
+    </>,
+  ];
+  const last = slide === pages.length - 1;
 
-      <button
-        type="button"
-        className="btn primary block"
-        onClick={() => setPage("form")}
-      >
-        시작하기
-      </button>
+  return (
+    <div className="screen onboarding intro-pager" ref={top}>
+      <p className="brand-lg">
+        <span className="nm">감자</span> 키우기
+      </p>
+
+      {/* 장이 바뀌면 새로 그려져서 내용이 아래에서 다시 올라온다 */}
+      <div key={slide} className="intro-page">
+        {pages[slide]}
+      </div>
+
+      <footer className={`intro-nav${last ? " last" : ""}`}>
+        <div className="intro-dots" role="tablist" aria-label="소개 장">
+          {pages.map((_, n) => (
+            <button
+              key={n}
+              type="button"
+              role="tab"
+              aria-selected={n === slide}
+              aria-label={`${n + 1}번째 장`}
+              className={n === slide ? "on" : ""}
+              onClick={() => setSlide(n)}
+            />
+          ))}
+        </div>
+        {last ? (
+          <button
+            type="button"
+            className="btn primary block intro-start"
+            onClick={() => setPage("form")}
+          >
+            감자 키우기 시작해 보기
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="intro-next"
+            aria-label="다음"
+            onClick={() => setSlide((n) => n + 1)}
+          >
+            <ChevronIcon size={26} />
+          </button>
+        )}
+      </footer>
     </div>
   );
 }

@@ -276,10 +276,14 @@ describe('화면 흐름', () => {
 
   const start = (name = '하늘') => {
     render(<App />);
-    // 감자 얼굴 시작 화면(처음이라 자기소개) → 감자 키우러 가기 → 1쪽 소개 → 시작하기 → 2쪽 나를 알려줘
+    // 감자 얼굴 시작 화면(처음이라 자기소개) → 감자 키우러 가기 → 1쪽 소개(5장) → 감자 키우기 시작해 보기 → 2쪽 나를 알려줘
     expect(screen.getByText('안녕, 나는 감자!')).toBeTruthy();
     fireEvent.click(screen.getByText('감자 키우러 가기'));
-    fireEvent.click(screen.getByText('시작하기'));
+    // 1쪽 소개는 한 장씩: 첫인사 → 기능 3장 → 감자 표정, 오른쪽 아래 화살표로 넘기고 마지막 장에서 시작
+    expect(screen.queryByText('감자 키우기 시작해 보기')).toBeNull();
+    for (let n = 0; n < 4; n++) fireEvent.click(screen.getByLabelText('다음'));
+    expect(screen.queryByLabelText('다음')).toBeNull();
+    fireEvent.click(screen.getByText('감자 키우기 시작해 보기'));
     // 학교 → 학년 → 계열 → 관심 직무 → 이름 순으로 새 질문이 맨 위에 올라온다
     const question = () => document.querySelector('.step-question').textContent;
     const slots = () => [...document.querySelectorAll('.step-slot label[for], .step-slot legend')].map((l) => l.textContent);
