@@ -24,6 +24,15 @@ const HOW = [
   },
 ];
 
+/* 나를 알려줘: 새 칸이 맨 위에 올라올 때마다 크게 보여 주는 질문 */
+const STEP_ASK = {
+  school: "어느 학교 다녀?",
+  grade: "몇 학년이야?",
+  major: "어느 계열이야?",
+  track: "어떤 일에 관심 있어?",
+  name: "마지막으로 이름 알려줘. 내가 불러 줄게.",
+};
+
 const MOOD_STRIP = [
   { mood: "happy", label: "오늘" },
   { mood: "neutral", label: "2일" },
@@ -38,6 +47,7 @@ export default function Onboarding({
   signedIn = false,
 }) {
   const [page, setPage] = useState("intro");
+  const [step, setStep] = useState("school");
   const top = useRef(null);
   // 쪽을 넘기면 맨 위부터 보여준다
   useEffect(() => {
@@ -56,16 +66,24 @@ export default function Onboarding({
         </button>
         <section className="hero">
           <Mascot mood="happy" size={96} />
-          <p className="hero-bubble" aria-live="polite">
+          <p
+            key={nameDraft ? "named" : "ask"}
+            className="hero-bubble step-ask"
+            aria-live="polite"
+          >
             {nameDraft
               ? `${nameDraft}, 춘천에서도 같이 커 보자.`
-              : "이름부터 알려줘. 내가 불러 줄게."}
+              : "하나씩만 물어볼게."}
           </p>
         </section>
         <section className="landing-form">
-          <h1 className="headline">나를 알려줘</h1>
+          <h1 key={step} className="headline step-question" aria-live="polite">
+            {STEP_ASK[step]}
+          </h1>
           <ProfileForm
             submitLabel="감자 키우기 시작"
+            stepped
+            onStep={setStep}
             onNameDraft={onNameDraft}
             onSubmit={onSubmit}
           />

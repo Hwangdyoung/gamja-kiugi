@@ -1863,3 +1863,24 @@ button.cm-stamp-btn:active { scale: 0.9; }
 /* 어둡게: 쪽지(포스트잇)는 노란 테두리로 알아보게 */
 :root[data-theme='dark'] :is(.me-next, .cm-note-card, .how li, .community .fab) { box-shadow: inset 0 0 0 1px oklch(0.86 0.12 92 / 30%), var(--shadow); }
 :root[data-theme='dark'] .cm-stamp { box-shadow: inset 0 0 0 2.5px var(--note), inset 0 0 0 4px var(--stamp-red); }
+
+/* 시작 설정 '나를 알려줘' (토스처럼): 새 질문이 맨 위에 천천히 올라오고, 답한 칸은 아래로 밀려 내려간다 */
+.form.stepped { gap: 0; }
+.step-slot { display: grid; grid-template-rows: 1fr; }
+.step-inner { min-height: 0; padding-bottom: 18px; }
+/* 자리가 0에서 펼쳐지면서 아래 칸들을 부드럽게 밀어 내린다 */
+.step-slot.enter { animation: step-open 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.step-slot.enter > .step-inner { overflow: hidden; animation: step-rise 0.9s 0.12s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes step-open { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes step-rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+/* 답한 칸은 한 단계 물러나 보이고, 설명 문구는 지금 질문에만 */
+.step-slot.answered { opacity: 0.62; transition: opacity 0.4s; }
+.step-slot.answered:focus-within, .step-slot.answered:hover { opacity: 1; }
+.step-slot.answered .field-hint { display: none; }
+.step-cta { animation: step-rise 0.9s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* 큰 질문은 바뀔 때마다 살짝 떠오른다 */
+@keyframes step-ask { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.headline.step-question, .hero-bubble.step-ask { animation: step-ask 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .step-slot.enter, .step-slot.enter > .step-inner, .step-cta, .headline.step-question, .hero-bubble.step-ask { animation: none; }
+}

@@ -280,18 +280,28 @@ describe('화면 흐름', () => {
     expect(screen.getByText('안녕, 나는 감자!')).toBeTruthy();
     fireEvent.click(screen.getByText('감자 키우러 가기'));
     fireEvent.click(screen.getByText('시작하기'));
-    fireEvent.click(screen.getByText('감자 키우기 시작'));
-    expect(screen.getByRole('alert').textContent).toBe('이름을 입력해 주세요.');
-    fireEvent.change(screen.getByLabelText('이름'), { target: { value: name } });
-    expect(document.querySelector('.hero-bubble').textContent).toContain(`${name}, 춘천에서도 같이 커 보자.`);
+    // 학교 → 학년 → 계열 → 관심 직무 → 이름 순으로 새 질문이 맨 위에 올라온다
+    const question = () => document.querySelector('.step-question').textContent;
+    const slots = () => [...document.querySelectorAll('.step-slot label[for], .step-slot legend')].map((l) => l.textContent);
+    expect(question()).toBe('어느 학교 다녀?');
+    expect(screen.queryByLabelText('학년')).toBeNull();
+    expect(screen.queryByText('감자 키우기 시작')).toBeNull();
     fireEvent.change(screen.getByLabelText('학교'), { target: { value: '한림대학교' } });
-    fireEvent.click(screen.getByText('감자 키우기 시작'));
-    expect(screen.getByRole('alert').textContent).toBe('학년을 선택해 주세요.');
+    expect(question()).toBe('몇 학년이야?');
+    expect(slots()).toEqual(['학년', '학교']);
+    expect(screen.queryByLabelText('계열')).toBeNull();
     fireEvent.change(screen.getByLabelText('학년'), { target: { value: '1' } });
     // 계열 12개 중 고르기
     expect(screen.getByLabelText('계열').querySelectorAll('option')).toHaveLength(13);
     fireEvent.change(screen.getByLabelText('계열'), { target: { value: 'dmc' } });
+    expect(screen.queryByLabelText('이름')).toBeNull();
     fireEvent.click(screen.getByLabelText('마케팅형'));
+    expect(question()).toBe('마지막으로 이름 알려줘. 내가 불러 줄게.');
+    expect(slots()).toEqual(['이름', '관심 직무', '계열', '학년', '학교']);
+    fireEvent.click(screen.getByText('감자 키우기 시작'));
+    expect(screen.getByRole('alert').textContent).toBe('이름을 입력해 주세요.');
+    fireEvent.change(screen.getByLabelText('이름'), { target: { value: name } });
+    expect(document.querySelector('.hero-bubble').textContent).toContain(`${name}, 춘천에서도 같이 커 보자.`);
     fireEvent.click(screen.getByText('감자 키우기 시작'));
     // 처음 홈에 오면 감자 사용법 안내가 하나씩 나온다 (건너뛰면 다시 안 나옴)
     expect(screen.getByRole('dialog', { name: '감자 사용법' })).toBeTruthy();
