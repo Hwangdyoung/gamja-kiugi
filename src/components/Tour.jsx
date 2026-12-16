@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 /* 처음 홈에 오면 하나씩 알려 주는 안내 (설정 → 감자 사용법 다시 보기로 다시 볼 수 있다)
    알려 줄 곳만 밝게 뚫어 두고 나머지는 어둡게 덮는다. 뚫린 곳은 실제로 눌러 볼 수 있고,
-   'tap' 단계는 눌러 보면 다음으로 넘어간다(감자 반응을 볼 수 있게 조금 기다렸다가). */
+   'tap' 단계는 눌러 보면 다음으로 넘어간다(감자 반응을 볼 수 있게 2초쯤 기다렸다가). */
 export const TOUR_STEPS = [
   {
     sel: '.live-potato',
@@ -74,7 +74,7 @@ export default function Tour({ onDone }) {
     let t;
     const onTap = () => {
       clearTimeout(t);
-      t = setTimeout(() => setI((n) => n + 1), 1300);
+      t = setTimeout(() => setI((n) => n + 1), 2200);
     };
     el?.addEventListener('click', onTap);
     return () => {
@@ -95,9 +95,9 @@ export default function Tour({ onDone }) {
       <i className="tour-dim" style={{ left: 0, top: hole.y + hole.h, right: 0, bottom: 0 }} />
       <i className="tour-dim" style={{ left: 0, top: hole.y, width: Math.max(0, hole.x), height: hole.h }} />
       <i className="tour-dim" style={{ left: hole.x + hole.w, top: hole.y, right: 0, height: hole.h }} />
-      {box && <i className="tour-ring" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
+      {box && <i key={`ring-${i}`} className="tour-ring" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
-      <div className="tour-card" style={cardStyle} key={i}>
+      <div className="tour-card" style={{ ...cardStyle, '--card-delay': i === 0 ? '2s' : '1.2s' }} key={i}>
         <span className="tour-count">
           {i + 1} / {TOUR_STEPS.length}
         </span>

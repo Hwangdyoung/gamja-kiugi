@@ -1106,14 +1106,19 @@ h4 { margin: 0; }
 
 /* ---------- 처음 안내 ---------- */
 .tour { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
-.tour-dim { position: absolute; background: oklch(0.15 0.02 250 / 58%); pointer-events: auto; transition: all 0.3s; }
-.tour-ring { position: absolute; border-radius: 22px; box-shadow: 0 0 0 3px oklch(1 0 0 / 90%), 0 0 0 7px oklch(0.75 0.12 90 / 70%); pointer-events: none; transition: all 0.3s; animation: ring 1.6s ease-in-out infinite; }
+.tour-dim { position: absolute; background: oklch(0.15 0.02 250 / 58%); pointer-events: auto; transition: left 0.8s, top 0.8s, right 0.8s, bottom 0.8s, width 0.8s, height 0.8s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+.tour-ring { position: absolute; border-radius: 22px; box-shadow: 0 0 0 3px oklch(1 0 0 / 90%), 0 0 0 7px oklch(0.75 0.12 90 / 70%); pointer-events: none; transition: left 0.8s, top 0.8s, width 0.8s, height 0.8s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation: ring-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both, ring 1.6s ease-in-out 0.9s infinite; }
+/* 단계가 바뀌면 테두리가 먼저 크게 번졌다가 제자리로 좁혀져 시선을 끈다 */
+@keyframes ring-in { from { opacity: 0; transform: scale(1.18); } to { opacity: 1; transform: none; } }
 @keyframes ring { 50% { box-shadow: 0 0 0 3px oklch(1 0 0 / 90%), 0 0 0 11px oklch(0.75 0.12 90 / 35%); } }
 .tour-card {
   position: absolute; left: 16px; right: 16px; display: grid; gap: 6px; padding: 16px; pointer-events: auto;
   background: var(--surface); color: var(--ink); border-radius: 20px; box-shadow: 0 16px 40px -12px oklch(0.1 0.03 250 / 50%);
-  animation: bubble-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* 테두리로 먼저 시선을 끈 뒤, 설명은 1.2초 뒤에 아래에서 천천히 올라온다 (첫 단계는 홈이 다 올라온 뒤라 더 늦게) */
+  animation: tour-card-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--card-delay, 1.2s) both;
 }
+@keyframes tour-card-rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
 .tour-count { font-size: 12px; font-weight: 800; color: var(--primary); }
 .tour-card b { font-size: 17px; font-weight: 800; }
 .tour-card p { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
