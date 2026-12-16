@@ -1884,3 +1884,22 @@ button.cm-stamp-btn:active { scale: 0.9; }
 @media (prefers-reduced-motion: reduce) {
   .step-slot.enter, .step-slot.enter > .step-inner, .step-cta, .headline.step-question, .hero-bubble.step-ask { animation: none; }
 }
+
+/* 화면이 열릴 때 내용이 한꺼번에 '빡' 뜨지 않고, 위에서부터 하나씩 아래에서 천천히 올라온다.
+   탭을 옮길 때마다 화면이 새로 그려지므로 그때마다 한 번씩. (감자 첫 화면은 따로 튀어 오르는 연출이 있어 제외) */
+@keyframes screen-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.screen > *, .home-hero > *, .home-float { animation: screen-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.screen > :nth-child(2), .home-hero > :nth-child(2) { animation-delay: 0.07s; }
+.screen > :nth-child(3), .home-hero > :nth-child(3) { animation-delay: 0.14s; }
+.screen > :nth-child(4), .home-hero > :nth-child(4) { animation-delay: 0.21s; }
+.screen > :nth-child(5) { animation-delay: 0.28s; }
+.screen > :nth-child(6) { animation-delay: 0.35s; }
+.screen > :nth-child(7) { animation-delay: 0.42s; }
+.screen > :nth-child(n + 8) { animation-delay: 0.49s; }
+.home-float { animation-delay: 0.3s; }
+@media (prefers-reduced-motion: reduce) { .screen > *, .home-hero > *, .home-float { animation: none; } }
+
+/* 나를 알려줘: 감자를 가운데 크게, 살짝 위쪽에. 말풍선은 감자 머리 위에서 아래를 가리킨다 */
+.hero.hero-center { grid-template-columns: 1fr; justify-items: center; gap: 12px; margin-top: -6px; }
+.hero-center .hero-bubble { text-align: center; max-width: 88%; font-size: 16.5px; padding: 12px 18px; }
+.hero-center .hero-bubble::before { left: 50%; top: auto; bottom: -7px; translate: -50% 0; border: 7px solid transparent; border-bottom: 0; border-top-color: var(--secondary); }

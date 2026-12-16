@@ -57,9 +57,12 @@ export default function Tour({ onDone }) {
     };
     measure();
     const t = setTimeout(measure, 350);
+    // 홈 내용이 아래에서 올라오는 연출(약 1.1초)이 끝난 뒤 자리를 한 번 더 잰다
+    const t2 = setTimeout(measure, 1200);
     window.addEventListener('resize', measure);
     return () => {
       clearTimeout(t);
+      clearTimeout(t2);
       window.removeEventListener('resize', measure);
     };
   }, [step.sel]);

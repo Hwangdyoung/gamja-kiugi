@@ -64,8 +64,8 @@ export default function Onboarding({
         >
           ← 처음으로
         </button>
-        <section className="hero">
-          <Mascot mood="happy" size={96} />
+        {/* 감자를 가운데 크게, 말풍선은 그 위에서 인사 */}
+        <section className="hero hero-center">
           <p
             key={nameDraft ? "named" : "ask"}
             className="hero-bubble step-ask"
@@ -73,8 +73,9 @@ export default function Onboarding({
           >
             {nameDraft
               ? `${nameDraft}, 춘천에서도 같이 커 보자.`
-              : "하나씩만 물어볼게."}
+              : "안녕! 너에 대해 알려줘."}
           </p>
+          <Mascot mood="happy" size={168} />
         </section>
         <section className="landing-form">
           <h1 key={step} className="headline step-question" aria-live="polite">
