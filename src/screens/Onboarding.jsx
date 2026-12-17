@@ -16,7 +16,7 @@ import { ChevronIcon } from "../components/Icons.jsx";
 const HOW = [
   {
     title: "학년별 로드맵",
-    desc: "1학년 탐색부터 4학년 지원까지, 지금 학년에 할 일을 골라 줘요. 끝낸 일은 한 줄씩 기록해요.",
+    desc: "1학년 탐색부터 4학년 지원까지, 지금 학년에 할 일을 골라 줘요. 끝낸 일은 사진과 함께 기록해 둬요.",
   },
   {
     title: "지금 할 수 있는 기회 한 목록",

@@ -26,6 +26,8 @@ import Tour, { GUIDES } from './components/Tour.jsx';
 import DemoPanel from './components/DemoPanel.jsx';
 import DemoShortcuts from './components/DemoShortcuts.jsx';
 import { BackIcon } from './components/Icons.jsx';
+import RecordEditor from './components/RecordEditor.jsx';
+import { clearPhotos, delPhotos } from './lib/photos.js';
 
 const APP_NAME = '감자 키우기';
 /* 계정·기기에 저장된 기록. 예전 4단계 체크(배열)면 기록으로 옮긴다 */
@@ -37,7 +39,7 @@ export default function App() {
 
   // 기기에 저장하는 값 (기획안 10장: 로그인 없이 기기에 저장)
   const [profile, setProfile] = useState(validStored?.profile ?? null);
-  // 할 일별 한 줄 기록 { [할 일 id]: { note, at } } (학년별 로드맵)
+  // 할 일별 기록 { [할 일 id]: { note(제목), body, photos, at } } (학년별 로드맵)
   const [log, setLog] = useState(() => (validStored ? validStored.log ?? toLog(validStored.profile, validStored.done) : {}));
   const [saved, setSaved] = useState(validStored?.saved ?? {});
   // 발표 바로가기: 누르기 전 기록·스크랩을 잠깐 들고 있다가 '되돌리기'로 돌려놓는다. 조르기 시연은 그 기회를 마감 3일 남음으로 본다
@@ -312,7 +314,7 @@ export default function App() {
       if (r.care !== care) setCare(r.care);
       thunk('지원');
       setToast(r.got ? '지원 완료! 감자가 신났어. 거름 1개를 받았어요.' : '지원 완료! 감자가 신났어.');
-    } else if (s === 'pass') setToast('합격 축하해! 로드맵에 한 줄 남기면 감자가 자라요.');
+    } else if (s === 'pass') setToast('합격 축하해! 로드맵에 기록을 남기면 감자가 자라요.');
     else setToast('괜찮아. 지원해 본 것만으로 한 뼘 컸어.');
   };
   const demoNagItem = demoNagId ? items.find((it) => it.id === demoNagId) : null;
@@ -326,8 +328,9 @@ export default function App() {
     }
     setSaved((s) => ({ ...s, [id]: !s[id] }));
   };
-  // 할 일을 끝내면 한 줄 기록을 남긴다. 기록을 지우면 다시 안 한 일이 된다
-  const recordTask = (id, note) => {
+  // 할 일을 끝내면 기록(제목 · 본문 · 사진)을 남긴다. 기록을 지우면 다시 안 한 일이 된다
+  const [writeId, setWriteId] = useState(null); // 기록을 펼쳐 쓰는 할 일
+  const recordTask = (id, data) => {
     if (!log[id]) {
       logEvent('step_done', { task: id });
       reward('compost', `rec:${id}`);
@@ -335,10 +338,11 @@ export default function App() {
       // 마지막 할 일까지 마치면 감자가 학사모를 쓴다 (이력서 재료가 다 모인 때)
       if (progress.count + 1 >= progress.total) setTimeout(() => setToast('할 일을 다 마쳤어요! 감자가 학사모를 받았어요. 내 기록에서 이력서 초안을 복사해 보세요.'), 900);
     }
-    setLog((l) => ({ ...l, [id]: { note, at: new Date().toISOString() } }));
+    setLog((l) => ({ ...l, [id]: { ...data, at: l[id]?.at ?? new Date().toISOString() } }));
   };
   const clearTask = (id) =>
     setLog((l) => {
+      delPhotos(l[id]?.photos);
       const { [id]: _gone, ...rest } = l;
       return rest;
     });
@@ -376,6 +380,8 @@ export default function App() {
     setDemoBak(null);
     setDemoNagId(null);
     storage.clear();
+    clearPhotos();
+    setWriteId(null);
     setProfile(null);
     setLog({});
     setSaved({});
@@ -489,7 +495,7 @@ export default function App() {
   const needLogin = authEnabled() && authReady && !user && ((!profile && !guest) || showLogin);
   const showWelcome = authReady && !welcomed;
   // 처음 홈에 오면 감자 사용법 안내
-  const showTour = !!profile && !needLogin && !showWelcome && !detail && tab === 'home' && !prefs.tourDone;
+  const showTour = !!profile && !needLogin && !showWelcome && !detail && !writeId && tab === 'home' && !prefs.tourDone;
   // 탭 안내: 홈 안내를 마친 뒤(또는 4번째 단계부터 다른 탭으로 넘어가면) 탭을 처음 열 때 한 번
   // 홈 안내 4번째에서 '하러 가기'로 넘어오면, 전에 본 탭 안내라도 처음부터 다시 보여 준다
   useEffect(() => {
@@ -498,7 +504,7 @@ export default function App() {
       setGuideStep((g) => ({ ...g, [tab]: 0 }));
     }
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
-  const guideTab = !!profile && !needLogin && !showWelcome && !detail && GUIDES[tab] && !prefs.guided?.[tab] ? tab : null;
+  const guideTab = !!profile && !needLogin && !showWelcome && !detail && !writeId && GUIDES[tab] && !prefs.guided?.[tab] ? tab : null;
   const showGuide = !!guideTab && (prefs.tourDone || tourStep >= 3);
   if (!authReady) {
     screen = null;
@@ -578,7 +584,7 @@ export default function App() {
         log={log}
         items={items}
         today={today}
-        onRecord={recordTask}
+        onWrite={setWriteId}
         onClear={clearTask}
         onOpen={setDetailId}
         onCopyResume={copyResume}
@@ -664,6 +670,28 @@ export default function App() {
         </div>
 
         {profile && !needLogin && !showWelcome && <TabBar tab={detail ? null : tab} onTab={goTab} />}
+
+        {writeId &&
+          profile &&
+          (() => {
+            const stage = progress.stages.find((s) => s.tasks.some((t) => t.id === writeId));
+            const task = stage?.tasks.find((t) => t.id === writeId);
+            if (!task) return null;
+            return (
+              <RecordEditor
+                key={writeId}
+                task={task}
+                stage={`${stage.grade}학년 ${stage.label}`}
+                entry={log[writeId] ?? null}
+                onToast={setToast}
+                onCancel={() => setWriteId(null)}
+                onSave={(data) => {
+                  recordTask(writeId, data);
+                  setWriteId(null);
+                }}
+              />
+            );
+          })()}
 
         {stamp && (
           <div className="stamp-thunk" key={stamp.k} aria-hidden="true">

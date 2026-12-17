@@ -65,52 +65,81 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
         <input type="search" placeholder="기회 이름, 기관 검색" aria-label="기회 검색" value={q} onChange={(e) => onQuery(e.target.value)} />
       </div>
 
-      <div className="seg" role="tablist" aria-label="기회 분류">
-        {MODES.map((m) => (
-          <button
-            key={m.label}
-            type="button"
-            role="tab"
-            aria-selected={mode === m.id}
-            onClick={() => {
-              onMode(m.id);
-              onType([]);
-            }}
-          >
-            {m.label}
-            {m.id === 'saved' && <small>{savedCount}</small>}
-          </button>
-        ))}
-      </div>
-
-      <div className="chips" role="group" aria-label="기회 유형">
-        {['전체', ...types].map((t) => (
-          <button
-            key={t}
-            type="button"
-            className="chip"
-            aria-pressed={t === '전체' ? !type.length : type.includes(t)}
-            // 유형은 여러 개 같이 고를 수 있다(예: 서포터즈 + 공모전). 전체를 누르면 다 풀린다
-            onClick={() => onType(t === '전체' ? [] : type.includes(t) ? type.filter((x) => x !== t) : [...type, t])}
-          >
-            {t}
-          </button>
-        ))}
-        <span className="chips-sep" aria-hidden="true" />
-        <button type="button" className="chip" aria-pressed={online} onClick={() => setOnline((v) => !v)}>
-          온라인
-        </button>
-        {hasOurs && (
-          <button type="button" className="chip" aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
-            우리 학교
-          </button>
-        )}
+      {/* 필터: 분류(하나만) · 유형(여러 개) · 조건 — 줄마다 이름을 붙여 거르는 칸처럼 */}
+      <div className="opp-filter" role="group" aria-label="기회 필터">
+        <div className="f-row f-mode">
+          <span className="f-label">분류</span>
+          <div className="chips" role="radiogroup" aria-label="기회 분류">
+            {MODES.map((m) => (
+              <button
+                key={m.label}
+                type="button"
+                className="chip"
+                role="radio"
+                aria-checked={mode === m.id}
+                aria-pressed={mode === m.id}
+                onClick={() => {
+                  onMode(m.id);
+                  onType([]);
+                }}
+              >
+                {m.label}
+                {m.id === 'saved' && <small>{savedCount}</small>}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="f-row f-type">
+          <span className="f-label">유형</span>
+          <div className="chips" role="group" aria-label="기회 유형">
+            {['전체', ...types].map((t) => (
+              <button
+                key={t}
+                type="button"
+                className="chip"
+                aria-pressed={t === '전체' ? !type.length : type.includes(t)}
+                // 유형은 여러 개 같이 고를 수 있다(예: 서포터즈 + 공모전). 전체를 누르면 다 풀린다
+                onClick={() => onType(t === '전체' ? [] : type.includes(t) ? type.filter((x) => x !== t) : [...type, t])}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="f-row">
+          <span className="f-label">조건</span>
+          <div className="chips" role="group" aria-label="조건">
+            <button type="button" className="chip" aria-pressed={online} onClick={() => setOnline((v) => !v)}>
+              온라인
+            </button>
+            {hasOurs && (
+              <button type="button" className="chip" aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
+                우리 학교
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
       <p className="count">
         <b>{list.length}건</b>
         {query && ` · "${q.trim()}" 검색`}
         {hiddenCount > 0 && ` · 마감 1년 지난 ${hiddenCount}건은 숨겼어요`}
+        {filtered && (
+          <button
+            type="button"
+            className="link f-reset"
+            onClick={() => {
+              onQuery('');
+              onMode(null);
+              onType([]);
+              setOnline(false);
+              setOurs(false);
+            }}
+          >
+            필터 초기화
+          </button>
+        )}
       </p>
 
       {groups.length ? (

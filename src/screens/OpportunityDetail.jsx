@@ -20,7 +20,7 @@ const dateLabel = (iso) => {
 const SAY = {
   none: '지원했으면 알려 줘! 거름 줄게.',
   applied: '지원했구나! 결과 나오면 꼭 알려 줘.',
-  pass: '합격이라니!! 로드맵에 한 줄 남기자.',
+  pass: '합격이라니!! 로드맵에 기록 남기자.',
   fail: '괜찮아. 지원해 본 것만으로 한 뼘 컸어.',
 };
 const RESULTS = [
@@ -132,7 +132,7 @@ export default function OpportunityDetail({ item, today, saved, onSave, applied,
         </div>
         {applied?.s === 'pass' && (
           <button type="button" className="btn primary block apply-next" onClick={() => onRoadmap(item.step)}>
-            로드맵에 한 줄 남기러 가기
+            로드맵에 기록 남기러 가기
           </button>
         )}
       </section>

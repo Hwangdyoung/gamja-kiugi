@@ -369,13 +369,13 @@ describe('화면 흐름', () => {
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '재단' } });
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '' } });
-    fireEvent.click(screen.getByRole('tab', { name: '경험 쌓기' }));
+    fireEvent.click(screen.getByRole('radio', { name: '경험 쌓기' }));
     expect(screen.queryByRole('button', { name: '인턴' })).toBeNull();
     const types = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
     types.forEach((t) => expect(['서포터즈', '공모전', '프로젝트']).toContain(t));
   });
 
-  it('로드맵: 할 일에 한 줄 기록 → 감자 성장, 계열을 바꿔도 공통 기록은 남는다, 기기 저장', () => {
+  it('로드맵: 할 일에 기록(제목·본문) → 감자 성장, 계열을 바꿔도 공통 기록은 남는다, 기기 저장', () => {
     start();
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('로드맵'));
     expect(screen.getByRole('tab', { name: /로드맵/ }).textContent).toBe('로드맵0/12');
@@ -386,10 +386,11 @@ describe('화면 흐름', () => {
     expect(screen.getByText('지원서 쓰기')).toBeTruthy();
     ['지역 기관 SNS 서포터즈', '진로·직무 상담 받기', '관심 직무 채용 공고 3개 읽기'].forEach((title, k) => {
       if (k > 0) fireEvent.click(screen.getByText(title));
-      fireEvent.click(screen.getByText('했어요 · 한 줄 남기기'));
-      const input = screen.getByPlaceholderText(/뭘 했고 뭐가 남았나요/);
-      fireEvent.change(input, { target: { value: `기록 ${k + 1}` } });
-      fireEvent.click(screen.getByText('기록하기'));
+      // 기록은 메모장처럼 따로 펼쳐서 제목 + 긴 본문을 쓴다
+      fireEvent.click(screen.getByText('했어요 · 기록 남기기'));
+      fireEvent.change(screen.getByLabelText('제목'), { target: { value: `기록 ${k + 1}` } });
+      if (k === 0) fireEvent.change(screen.getByLabelText('내용'), { target: { value: '맡은 일: 카드뉴스\n결과: 조회수 1200' } });
+      fireEvent.click(screen.getByText('저장'));
     });
     expect(screen.getByRole('tab', { name: /로드맵/ }).textContent).toBe('로드맵3/12');
     expect(screen.getByRole('button', { name: /^1학년 탐색, 3\/3/ }).classList.contains('done')).toBe(true);

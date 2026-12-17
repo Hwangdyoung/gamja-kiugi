@@ -2096,3 +2096,55 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .content.tour-lock { overflow: hidden !important; overscroll-behavior: none; touch-action: none; }
 
 .tour-hint { font-size: 13px; font-weight: 700; color: var(--primary); }
+
+/* 기회 필터: 줄마다 이름표(분류·유형·조건)를 단 거르는 칸 */
+.opp-filter { display: grid; gap: 8px; padding: 12px 0 12px 12px; border: 1.5px solid var(--pen-soft); border-radius: 14px; background: var(--surface); min-width: 0; }
+.f-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
+.f-label { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.opp-filter .chips { margin: 0; padding: 0 12px 0 0; }
+.opp-filter .chip { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; }
+.opp-filter .chip small { font-size: 11px; font-weight: 700; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.f-reset { margin-left: 8px; font-size: 12px; }
+
+/* 기록 쓰기: 할 일 위에 메모장 한 장이 펼쳐진다 (제목 · 긴 본문 · 사진) */
+.rec-editor { position: absolute; inset: 0; z-index: 45; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--grain), var(--app); background-size: 300px 300px, auto; border-radius: inherit; overflow: hidden; animation: re-in 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes re-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rec-editor { animation: none; } }
+.re-bar { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 12px 0 8px; border-bottom: 1.5px dashed var(--pen-soft); }
+.re-bar .appbar-title { flex: 1; }
+.re-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 32px; display: flex; flex-direction: column; gap: 10px; }
+.re-task { display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--muted); }
+.re-task small { font-size: 12px; color: var(--ink-3); }
+.re-task b { font-size: 14px; }
+.re-label { font-size: 12px; font-weight: 700; color: var(--ink-3); margin-top: 6px; }
+.re-label small { font-weight: 600; font-variant-numeric: tabular-nums; }
+.re-title { width: 100%; padding: 4px 0 8px; border: 0; border-bottom: 1.5px solid var(--pen-soft); background: none; font-family: var(--font-voice); font-size: 22px; color: var(--ink); }
+.re-title:focus { outline: none; border-bottom-color: var(--primary); }
+.re-title::placeholder { color: var(--ink-3); opacity: 0.7; }
+.re-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.re-prompts .chip { height: 28px; padding: 0 10px; font-size: 12.5px; }
+/* 공책 줄 위에 쓰는 본문 */
+.re-body { width: 100%; min-height: 260px; resize: vertical; padding: 4px 2px; border: 0; background: repeating-linear-gradient(to bottom, transparent 0 27px, var(--line) 27px 28px); background-attachment: local; font: inherit; font-size: 15.5px; line-height: 28px; color: var(--ink); }
+.re-body:focus { outline: none; }
+.re-body::placeholder { color: var(--ink-3); opacity: 0.8; }
+.re-photos { display: grid; gap: 8px; }
+.re-photos ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.re-photos li { position: relative; aspect-ratio: 1; }
+.re-photos img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; border: 1.5px solid var(--pen-soft); }
+.re-photos li > button { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: oklch(0.2 0.02 60 / 70%); color: #fff; font-size: 16px; line-height: 1; }
+.re-add { display: grid; place-content: center; justify-items: center; gap: 2px; width: 100%; height: 100%; border: 1.5px dashed var(--pen-soft); border-radius: 10px; color: var(--ink-2); cursor: pointer; }
+.re-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.re-add span { font-size: 26px; line-height: 1; }
+.re-add small { font-size: 12px; }
+.re-add:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* 할 일 안의 내 기록 (누르면 펼쳐 쓰기) */
+.record-open { display: grid; gap: 4px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.record-head { display: flex; gap: 6px; align-items: baseline; }
+.record-title { font-weight: 700; color: var(--ink); }
+.record-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; color: var(--ink-2); }
+.photo-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+.photo-strip img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid var(--pen-soft); }
+.photo-strip.md img { width: 64px; height: 64px; }
+.rec-lines .rec-body { white-space: pre-line; font-size: 13.5px; opacity: 0.85; margin-top: 2px; }
+.rec-lines .photo-strip { margin-top: 6px; }

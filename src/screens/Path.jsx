@@ -6,6 +6,7 @@ import PageTurn from '../components/PageTurn.jsx';
 import { ddayLabel } from '../lib/opportunities.js';
 import { MAJORS } from '../lib/data.js';
 import { recordsOf } from '../lib/resume.js';
+import { getPhoto } from '../lib/photos.js';
 
 const fmt = (iso) => {
   if (!iso) return '';
@@ -13,17 +14,22 @@ const fmt = (iso) => {
   return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
 };
 
-/* 할 일 한 줄: 누르면 설명·관련 기회·기록이 펼쳐진다. 끝내면 "뭘 했고 뭐가 남았는지" 한 줄을 남긴다 */
-function Task({ task, entry, opps, today, open, onToggle, onRecord, onClear, onOpen }) {
-  const [editing, setEditing] = useState(false);
-  const [note, setNote] = useState(entry?.note ?? '');
+/* 기록에 붙인 사진 줄 (작은 썸네일) */
+export function PhotoStrip({ ids = [], size = 'sm' }) {
+  if (!ids.length) return null;
+  return (
+    <span className={`photo-strip ${size}`}>
+      {ids.map((id) => {
+        const src = getPhoto(id);
+        return src ? <img key={id} src={src} alt="" /> : null;
+      })}
+    </span>
+  );
+}
+
+/* 할 일 한 줄: 누르면 설명·관련 기회·기록이 펼쳐진다. 끝내면 메모장처럼 따로 펼쳐 기록을 남긴다 */
+function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOpen }) {
   const done = !!entry;
-  const save = (e) => {
-    e.preventDefault();
-    if (!note.trim()) return;
-    onRecord(task.id, note.trim());
-    setEditing(false);
-  };
   return (
     <li className={`task${done ? ' done' : ''}${open ? ' open' : ''}`}>
       <button type="button" className="task-row" aria-expanded={open} onClick={onToggle}>
@@ -60,47 +66,29 @@ function Task({ task, entry, opps, today, open, onToggle, onRecord, onClear, onO
           )}
           {task.own && opps.length === 0 && <p className="step-empty">이 할 일에 맞는 기회를 조사하고 있어요.</p>}
 
-          {done && !editing ? (
+          {done ? (
             <div className="record">
-              <p>
-                <b>내 기록</b> {entry.note || '기록 없이 완료했어요.'}
-                {entry.at && <small> · {fmt(entry.at)}</small>}
-              </p>
+              <button type="button" className="record-open" onClick={() => onWrite(task.id)}>
+                <span className="record-head">
+                  <b>내 기록</b>
+                  {entry.at && <small>{fmt(entry.at)}</small>}
+                </span>
+                <span className="record-title">{entry.note || '기록 없이 완료했어요.'}</span>
+                {entry.body && <span className="record-body">{entry.body}</span>}
+                <PhotoStrip ids={entry.photos} />
+              </button>
               <span className="record-actions">
-                <button type="button" className="link" onClick={() => setEditing(true)}>
-                  고치기
+                <button type="button" className="link" onClick={() => onWrite(task.id)}>
+                  열어서 고치기
                 </button>
                 <button type="button" className="link" onClick={() => onClear(task.id)}>
                   기록 지우기
                 </button>
               </span>
             </div>
-          ) : editing ? (
-            <form className="record-form" onSubmit={save}>
-              <label className="sr-only" htmlFor={`note-${task.id}`}>
-                {task.t} 기록
-              </label>
-              <input
-                id={`note-${task.id}`}
-                className="input"
-                maxLength={80}
-                autoFocus
-                placeholder="뭘 했고 뭐가 남았나요? 예) 카드뉴스 3편 제작"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-              <span className="record-actions">
-                <button type="submit" className="btn primary sm" disabled={!note.trim()}>
-                  기록하기
-                </button>
-                <button type="button" className="link" onClick={() => setEditing(false)}>
-                  취소
-                </button>
-              </span>
-            </form>
           ) : (
-            <button type="button" className="btn outline sm" onClick={() => setEditing(true)}>
-              했어요 · 한 줄 남기기
+            <button type="button" className="btn outline sm" onClick={() => onWrite(task.id)}>
+              했어요 · 기록 남기기
             </button>
           )}
         </div>
@@ -145,7 +133,7 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
       <div className="rec-page">
         <header className="rec-head">
           <h3>
-            감자 기록장 <em>{count}줄</em>
+            감자 기록장 <em>{count}개</em>
           </h3>
           <div className="rec-stickers">
             <span className="rec-sticker">
@@ -164,7 +152,7 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
               </>
             ) : grow < 4 ? (
               <>
-                {left}줄 더 쓰면 <b>{GROW_LABELS[grow + 1]}</b>
+                {left}개 더 남기면 <b>{GROW_LABELS[grow + 1]}</b>
               </>
             ) : (
               <>
@@ -188,13 +176,15 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
                       {r.at && <time>{fmt(r.at)}</time>}
                     </small>
                     <p>{r.note || '기록 없이 완료'}</p>
+                    {r.body && <p className="rec-body">{r.body}</p>}
+                    <PhotoStrip ids={r.photos} size="md" />
                   </li>
                 ))}
               </ul>
             ) : (
               <div className="rec-empty">
                 <p>{count ? '이 학년 장은 아직 비어 있어요.' : '아직 첫 줄을 기다리는 중이에요.'}</p>
-                <p className="muted small">할 일을 끝내고 한 줄씩 남기면 여기에 모여요. 4학년 때 이력서 재료가 돼요.</p>
+                <p className="muted small">할 일을 끝내고 기록을 남기면 여기에 모여요. 4학년 때 이력서 재료가 돼요.</p>
                 <button type="button" className="btn outline sm" onClick={() => onGo(i)}>
                   {s.grade}학년 할 일 보기
                 </button>
@@ -340,7 +330,7 @@ function RoadMap({ progress, mood, picked, onPick }) {
 }
 
 /* 내 로드맵: 위는 길 지도(어디까지 왔는지 한눈에), 아래는 고른 학년의 할 일. 탭으로 로드맵 / 내 기록 */
-export default function Path({ profile, mood = 'happy', progress, log, items, today, onRecord, onClear, onOpen, onCopyResume, startView = null, outfit = null }) {
+export default function Path({ profile, mood = 'happy', progress, log, items, today, onWrite, onClear, onOpen, onCopyResume, startView = null, outfit = null }) {
   const track = MAJORS[profile.major].tracks[profile.track];
   const [view, setView] = useState(startView === 'rec' ? 'rec' : 'map');
   const [picked, setPicked] = useState(typeof startView === 'number' ? startView : progress.current);
@@ -356,7 +346,7 @@ export default function Path({ profile, mood = 'happy', progress, log, items, to
     <div className="screen path">
       <PageHead
         title="학년마다 할 일, 하나씩."
-        lead={`${MAJORS[profile.major].label} · ${track.label}. 끝낸 일에 한 줄씩 남기면 이력서 재료가 돼요.`}
+        lead={`${MAJORS[profile.major].label} · ${track.label}. 끝낸 일을 기록해 두면 이력서·포트폴리오 재료가 돼요.`}
       />
 
       <div className="seg" role="tablist" aria-label="로드맵 보기">
@@ -404,7 +394,7 @@ export default function Path({ profile, mood = 'happy', progress, log, items, to
                   today={today}
                   open={openId === t.id}
                   onToggle={() => setOpenId((o) => (o === t.id ? null : t.id))}
-                  onRecord={onRecord}
+                  onWrite={onWrite}
                   onClear={onClear}
                   onOpen={onOpen}
                 />
