@@ -133,11 +133,29 @@ function Task({ task, entry, extras = [], opps, today, open, onToggle, onWrite, 
 const RINGS = 7;
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const SHOW = 3; // 한 장에 보이는 기록 줄 수. 넘치면 두 줄 + '외 N개 · 전체 보기'
-function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite, onAdd, onClear }) {
+function Records({ profile, progress, log, mood, outfit, onCopyResume, onGo, onWrite, onAdd, onClear, onToast }) {
   const recs = recordsOf(progress, log);
   const [view, setView] = useState(null); // 자세히 보는 기록 id
   const [all, setAll] = useState(null); // 전체 목록을 펼친 학년
   const [askDel, setAskDel] = useState(false);
+  const [exp, setExp] = useState(false); // 포트폴리오 저장 창
+  const [busy, setBusy] = useState(null); // 만드는 중인 형식
+  const exportAs = async (kind) => {
+    setBusy(kind);
+    try {
+      const [{ buildPortfolio, fileName }, { saveFile }] = await Promise.all([import('../lib/portfolio.js'), import('../lib/saveFile.js')]);
+      const pf = buildPortfolio(profile, progress, log);
+      const blob = kind === 'pdf' ? await (await import('../lib/exportPdf.js')).makePdf(pf) : await (await import('../lib/exportDocx.js')).makeDocx(pf);
+      await saveFile(blob, fileName(pf, kind));
+      setExp(false);
+      onToast?.(kind === 'pdf' ? 'PDF 포트폴리오를 만들었어요.' : '워드 포트폴리오를 만들었어요.');
+    } catch (e) {
+      // 공유 창을 그냥 닫은 경우는 실패가 아니다
+      if (!/cancel/i.test(String(e?.message))) onToast?.('포트폴리오를 만들지 못했어요. 다시 시도해 주세요.');
+    } finally {
+      setBusy(null);
+    }
+  };
   const viewing = view && recs.find((r) => r.id === view);
   const phone = typeof document !== 'undefined' ? document.querySelector('.phone') : null;
   const { grow, count, records, total, stages } = progress;
@@ -287,9 +305,42 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite, onA
           <button type="button" className="btn primary block" onClick={onCopyResume}>
             이력서 초안으로 복사
           </button>
+          <button type="button" className="btn outline block" onClick={() => setExp(true)}>
+            포트폴리오 저장 (PDF · 워드)
+          </button>
           <p className="fine">학년·할 일 순서로 정리한 글이 복사돼요. 지원하는 곳에 맞게 다듬어 쓰세요.</p>
         </>
       )}
+
+      {exp &&
+        phone &&
+        createPortal(
+          <div className="f-sheet-wrap">
+            <button type="button" className="f-dim" aria-label="저장 창 닫기" onClick={() => !busy && setExp(false)} />
+            <div className="f-sheet rec-detail" role="dialog" aria-modal="true" aria-label="포트폴리오 저장">
+              <div className="f-head">
+                <b>포트폴리오 저장</b>
+                <button type="button" className="icon-btn" aria-label="닫기" disabled={!!busy} onClick={() => setExp(false)}>
+                  <XIcon size={20} />
+                </button>
+              </div>
+              <p className="pf-lead">
+                내 기록 {recs.length}개를 표지 · 프로필 · 활동 한눈에 보기 · 활동별 상세(역할 · 과정 · 성과 · 배운 점 · 사진) 순서로 정리해요.
+              </p>
+              <div className="pf-opts">
+                <button type="button" className="pf-opt" disabled={!!busy} onClick={() => exportAs('pdf')}>
+                  <b>PDF</b>
+                  <small>{busy === 'pdf' ? '만드는 중…' : '보기 좋게 고정된 파일. 바로 제출할 때'}</small>
+                </button>
+                <button type="button" className="pf-opt" disabled={!!busy} onClick={() => exportAs('docx')}>
+                  <b>워드 (.docx)</b>
+                  <small>{busy === 'docx' ? '만드는 중…' : '글자를 고칠 수 있는 파일. 다듬어 쓸 때'}</small>
+                </button>
+              </div>
+            </div>
+          </div>,
+          phone,
+        )}
 
       {all &&
         !viewing &&
@@ -507,7 +558,7 @@ function RoadMap({ progress, mood, picked, onPick }) {
 }
 
 /* 내 로드맵: 위는 길 지도(어디까지 왔는지 한눈에), 아래는 고른 학년의 할 일. 탭으로 로드맵 / 내 기록 */
-export default function Path({ profile, mood = 'happy', progress, log, items, today, onWrite, onAddRecord, onClear, onOpen, onCopyResume, startView = null, outfit = null }) {
+export default function Path({ profile, mood = 'happy', progress, log, items, today, onWrite, onAddRecord, onClear, onToast, onOpen, onCopyResume, startView = null, outfit = null }) {
   const track = MAJORS[profile.major].tracks[profile.track];
   const [view, setView] = useState(startView === 'rec' ? 'rec' : 'map');
   const [picked, setPicked] = useState(typeof startView === 'number' ? startView : progress.current);
@@ -541,7 +592,7 @@ export default function Path({ profile, mood = 'happy', progress, log, items, to
       </div>
 
       {view === 'rec' ? (
-        <Records progress={progress} log={log} mood={mood} outfit={outfit} onCopyResume={onCopyResume} onGo={go} onWrite={onWrite} onAdd={onAddRecord} onClear={onClear} />
+        <Records profile={profile} onToast={onToast} progress={progress} log={log} mood={mood} outfit={outfit} onCopyResume={onCopyResume} onGo={go} onWrite={onWrite} onAdd={onAddRecord} onClear={onClear} />
       ) : (
         <>
           <RoadMap progress={progress} mood={mood} picked={picked} onPick={setPicked} />

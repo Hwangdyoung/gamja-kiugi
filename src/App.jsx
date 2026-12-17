@@ -607,6 +607,7 @@ export default function App() {
         today={today}
         onWrite={openWrite}
         onAddRecord={addRecord}
+        onToast={setToast}
         onClear={clearTask}
         onOpen={setDetailId}
         onCopyResume={copyResume}

@@ -10,7 +10,7 @@ const ym = (iso) => {
 /* 남긴 기록 목록 (학년 순서). [{ grade, label, tag, t, note, at }] */
 export function recordsOf(progress, log) {
   const extras = extrasOf(log, progress.stages);
-  const pick = (key, r, s, t) => ({ id: key, task: t?.id ?? null, grade: s.grade, label: s.label, tag: t ? t.tag : '다른 활동', t: t ? t.t : '로드맵 밖 활동', own: !!t?.own, note: r.note, body: r.body, photos: r.photos, at: r.at });
+  const pick = (key, r, s, t) => ({ id: key, task: t?.id ?? null, grade: s.grade, label: s.label, tag: t ? t.tag : '다른 활동', t: t ? t.t : '로드맵 밖 활동', own: !!t?.own, note: r.note, body: r.body, form: r.form, photos: r.photos, at: r.at });
   // 학년마다: 할 일 순서대로 (할 일 기록 → 그 할 일에 더 남긴 기록), 맨 뒤에 다른 활동
   return progress.stages.flatMap((s) => [
     ...s.tasks.filter((t) => log[t.id]).flatMap((t) => [pick(t.id, log[t.id], s, t), ...extras.filter((x) => x.task === t.id).map((x) => pick(x.key, x, s, t))]),
