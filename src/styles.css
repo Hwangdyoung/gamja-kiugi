@@ -2201,9 +2201,9 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .rec-grade-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--line); }
 .rec-grade-head { position: relative; z-index: 1; }
 /* 휴대폰에서 누르기 쉽게: 보이는 크기 34px, 누르는 범위는 위아래로 더 넓게 */
-.rec-add { position: relative; flex: none; height: 34px; padding: 0 14px; border: 1.5px solid var(--nb-ink); border-radius: 999px; background: var(--nb-paper); font-size: 14px; font-weight: 700; color: var(--nb-ink); margin: -2px 0; cursor: pointer; box-shadow: 0 2px 0 oklch(0.3 0.05 60 / 18%); }
+.rec-add { position: relative; flex: none; height: 34px; padding: 0 14px; border: 1.5px solid var(--nb-ink); border-radius: 999px; background: var(--nb-paper); font-size: 14px; font-weight: 700; color: var(--nb-ink); margin: -2px 0; transform: translateY(-6px); cursor: pointer; box-shadow: 0 2px 0 oklch(0.3 0.05 60 / 18%); }
 .rec-add::after { content: ''; position: absolute; inset: -6px -4px; }
-.rec-add:active { transform: scale(0.97); }
+.rec-add:active { transform: translateY(-6px) scale(0.97); }
 .rec-item.rec-all .rec-title { font-family: inherit; font-size: 13px; font-weight: 700; color: var(--primary); }
 .rec-item.rec-all svg { color: var(--primary); }
 .rec-all-n { font-style: normal; font-size: 14px; color: var(--ink-3); font-family: var(--font-body, inherit); }
