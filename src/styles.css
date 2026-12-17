@@ -2097,20 +2097,29 @@ button.cm-stamp-btn:active { scale: 0.9; }
 
 .tour-hint { font-size: 13px; font-weight: 700; color: var(--primary); }
 
-/* 기회 필터: 한 줄 버튼 + 누르면 아래로 열리는 고르는 칸 */
-.opp-filter { position: relative; display: grid; gap: 8px; min-width: 0; }
+/* 기회 필터: 필터 버튼 + 걸린 조건 태그, 고르는 건 아래에서 올라오는 창 */
 .f-bar { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
 .f-bar::-webkit-scrollbar { display: none; }
-.f-btn { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px; border: 1.5px solid var(--pen-soft); border-radius: 8px; background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
-.f-btn svg { color: var(--ink-3); rotate: 90deg; transition: rotate 0.2s; }
-.f-btn[aria-expanded='true'] svg { rotate: -90deg; }
-.f-btn small { font-size: 11.5px; font-weight: 700; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.f-btn { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 12px; border: 1.5px solid var(--pen-soft); border-radius: 8px; background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.f-btn small { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--surface); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .f-btn.on { border-color: var(--ink); background: var(--ink); color: var(--surface); }
-.f-btn.on svg { color: var(--surface); }
-.f-menu { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border: 1.5px solid var(--pen-soft); border-radius: 12px; background: var(--surface); box-shadow: 0 6px 18px oklch(0.2 0.02 60 / 12%); animation: f-menu-in 0.18s ease-out; }
-@keyframes f-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.f-opt { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--muted); font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
-.f-opt.on { background: var(--ink); color: var(--surface); }
+.f-tag { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px 0 12px; border-radius: 17px; background: var(--muted); font-size: 13px; font-weight: 600; color: var(--ink); }
+.f-tag svg { color: var(--ink-3); }
+.f-sheet-wrap { position: absolute; inset: 0; z-index: 46; display: flex; flex-direction: column; justify-content: flex-end; border-radius: inherit; overflow: hidden; }
+.f-dim { position: absolute; inset: 0; border: 0; background: oklch(0.15 0.02 250 / 45%); animation: f-fade 0.2s ease-out; }
+.f-sheet { position: relative; display: grid; gap: 14px; max-height: 85%; overflow-y: auto; padding: 8px 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--grain), var(--app); background-size: 300px 300px, auto; border-top: 1.5px solid var(--pen-soft); animation: f-up 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes f-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes f-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .f-sheet, .f-dim { animation: none; } }
+.f-head { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
+.f-head b { font-family: var(--font-voice); font-weight: 400; font-size: 20px; }
+.f-sec { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.f-sec legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.f-sec legend small { margin-left: 4px; font-weight: 500; color: var(--ink-3); }
+.f-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.f-opt { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px; border: 1.5px solid var(--pen-soft); border-radius: 8px; background: var(--surface); font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.f-opt.on { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.f-foot { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; padding-top: 4px; }
 .f-reset { margin-left: 8px; font-size: 12px; }
 
 /* 기록 쓰기: 할 일 위에 메모장 한 장이 펼쳐진다 (제목 · 긴 본문 · 사진) */
@@ -2156,6 +2165,3 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .rec-lines .rec-body { white-space: pre-line; font-size: 13.5px; opacity: 0.85; margin-top: 2px; }
 .rec-lines .photo-strip { margin-top: 6px; }
 
-.f-multi { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--pen-soft); }
-.f-multi label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
-.f-multi input { width: 18px; height: 18px; accent-color: var(--ink); }

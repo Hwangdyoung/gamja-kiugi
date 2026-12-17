@@ -357,38 +357,33 @@ describe('화면 흐름', () => {
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('기회'));
     // 지금 데이터엔 마감 지난 기회가 없어서 숨김 안내도 없다 (숨기는 규칙은 위 '마감 지난 기회' 테스트)
     expect(screen.queryByText(/마감 지난 \d+건은 숨겼어요/)).toBeNull();
-    // 유형 버튼을 누르면 고르는 칸이 열리고, 하나 고르면 그걸로 바뀐다
-    const pickType = (t) => {
-      fireEvent.click(document.querySelector('.f-type'));
-      fireEvent.click(screen.getByRole('radio', { name: t }));
+    // 필터 버튼 → 아래 창에서 고르고 'N건 보기'
+    const filter = (picks) => {
+      fireEvent.click(document.querySelector('.f-open'));
+      picks.forEach((p) => fireEvent.click(screen.getByRole(p[0], { name: p[1] })));
+      fireEvent.click(screen.getByRole('button', { name: /건 보기$/ }));
     };
-    pickType('인턴');
+    filter([['checkbox', '인턴']]);
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
-    expect(document.querySelector('.f-type').textContent).toBe('인턴');
-    // 다른 유형을 고르면 같이 눌리지 않고 바뀐다
-    pickType('서포터즈');
-    const only = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
-    expect(only.length).toBeGreaterThan(0);
-    only.forEach((t) => expect(t).toBe('서포터즈'));
-    // 원하면 '여러 개 같이 고르기'를 켜고 두 가지 이상 같이 본다
-    pickType('인턴');
-    fireEvent.click(document.querySelector('.f-type'));
-    fireEvent.click(screen.getByLabelText('여러 개 같이 고르기'));
-    fireEvent.click(screen.getByRole('radio', { name: '서포터즈' }));
+    expect(screen.getByRole('button', { name: '인턴 빼기' })).toBeTruthy();
+    // 여러 개도 같이: 인턴 + 서포터즈
+    filter([['checkbox', '서포터즈']]);
     const both = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
     expect(both).toContain('인턴');
     expect(both).toContain('서포터즈');
-    expect(document.querySelector('.f-type').textContent).toBe('인턴 외 1');
-    fireEvent.click(screen.getByRole('radio', { name: '전체' }));
-    expect(document.querySelector('.f-type').textContent).toBe('유형');
+    both.forEach((t) => expect(['인턴', '서포터즈']).toContain(t));
+    // 태그의 ×로 하나씩 뺀다
+    fireEvent.click(screen.getByRole('button', { name: '인턴 빼기' }));
+    fireEvent.click(screen.getByRole('button', { name: '서포터즈 빼기' }));
+    expect(document.querySelector('.f-tag')).toBeNull();
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '재단' } });
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '' } });
-    fireEvent.click(document.querySelector('.f-mode'));
+    // 분류를 고르면 유형도 그 분류 것만 나온다
+    fireEvent.click(document.querySelector('.f-open'));
     fireEvent.click(screen.getByRole('radio', { name: '경험 쌓기' }));
-    fireEvent.click(document.querySelector('.f-type'));
-    expect(screen.queryByRole('radio', { name: '인턴' })).toBeNull();
-    fireEvent.click(document.querySelector('.f-type'));
+    expect(screen.queryByRole('checkbox', { name: '인턴' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /건 보기$/ }));
     const types = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
     types.forEach((t) => expect(['서포터즈', '공모전', '프로젝트']).toContain(t));
   });
