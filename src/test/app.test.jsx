@@ -401,8 +401,8 @@ describe('화면 흐름', () => {
       if (k > 0) fireEvent.click(screen.getByText(title));
       // 기록은 메모장처럼 따로 펼쳐서 제목 + 긴 본문을 쓴다
       fireEvent.click(screen.getByText('했어요 · 기록 남기기'));
-      fireEvent.change(screen.getByLabelText('제목'), { target: { value: `기록 ${k + 1}` } });
-      if (k === 0) fireEvent.change(screen.getByLabelText('내용'), { target: { value: '맡은 일: 카드뉴스\n결과: 조회수 1200' } });
+      fireEvent.change(screen.getByLabelText(/^제목/), { target: { value: `기록 ${k + 1}` } });
+      if (k === 0) fireEvent.change(screen.getByLabelText(/맡은 일/), { target: { value: '카드뉴스 3편' } });
       fireEvent.click(screen.getByText('저장'));
     });
     expect(screen.getByRole('tab', { name: /로드맵/ }).textContent).toBe('로드맵3/12');

@@ -4,6 +4,7 @@ import { CheckIcon, ChevronIcon, FlagIcon, XIcon } from '../components/Icons.jsx
 import Mascot, { GROW_LABELS } from '../components/Mascot.jsx';
 import PageHead from '../components/PageHead.jsx';
 import PageTurn from '../components/PageTurn.jsx';
+import { SECTIONS, split } from '../components/RecordEditor.jsx';
 import { ddayLabel } from '../lib/opportunities.js';
 import { MAJORS } from '../lib/data.js';
 import { recordsOf } from '../lib/resume.js';
@@ -105,11 +106,6 @@ function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOp
    맨 위에는 지금 내 감자 스티커와, 기록을 더 남기면 될 다음 모습이 연필 밑그림으로 붙어 있다.
    아래 버튼으로 이력서 초안 복사 */
 const RINGS = 7;
-// 본문 미리보기: '■ 맡은 일' 같은 쓸 거리 제목 말고 실제로 쓴 첫 줄
-const peek = (body) => {
-  const lines = body.split('\n').map((l) => l.trim()).filter(Boolean);
-  return lines.find((l) => !l.startsWith('■')) ?? lines[0] ?? '';
-};
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
   const recs = recordsOf(progress, log);
@@ -178,19 +174,13 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
             </h4>
             {mine.length ? (
               <ul>
-                {/* 장 크기는 고정: 한 기록은 세 줄(할 일 · 제목 · 본문 첫 줄)만 보이고, 누르면 자세히 펼친다 */}
+                {/* 장 크기는 고정(처음의 아담한 크기): 기록 하나는 한 줄(제목 · 날짜 ›), 누르면 자세히 펼친다 */}
                 {mine.map((r) => (
                   <li key={r.t}>
-                    <button type="button" className="rec-item" onClick={() => setView(r.id)}>
-                      <small>
-                        <span className="rec-task">{r.tag} · {r.t}</span>
-                        {r.at && <time>{fmt(r.at)}</time>}
-                      </small>
-                      <p className="rec-title">{r.note || '기록 없이 완료'}</p>
-                      <span className="rec-more">
-                        <span className="rec-peek">{r.body ? peek(r.body) : r.photos?.length ? `사진 ${r.photos.length}장` : '남긴 글 없음'}</span>
-                        <b>자세히 보기</b>
-                      </span>
+                    <button type="button" className="rec-item" onClick={() => setView(r.id)} aria-label={`${r.note || r.t} 자세히 보기`}>
+                      <span className="rec-title">{r.note || '기록 없이 완료'}</span>
+                      {r.at && <time>{fmt(r.at)}</time>}
+                      <ChevronIcon size={14} />
                     </button>
                   </li>
                 ))}
@@ -271,7 +261,26 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
               <div className="rd-note">
                 <b>{viewing.note || '기록 없이 완료'}</b>
                 {viewing.at && <time>{fmt(viewing.at)}</time>}
-                {viewing.body ? <p>{viewing.body}</p> : <p className="muted">남긴 글이 없어요.</p>}
+              </div>
+              {viewing.body ? (
+                <ol className="re-secs">
+                  {SECTIONS.map((x, i) => {
+                    const text = split(viewing.body)[x.key];
+                    return text ? (
+                      <li key={x.key} className="re-box">
+                        <span className="rd-label">
+                          <span className="re-num">{i + 1}</span>
+                          <b>{x.key}</b>
+                        </span>
+                        <p>{text}</p>
+                      </li>
+                    ) : null;
+                  })}
+                </ol>
+              ) : (
+                <p className="muted">남긴 글이 없어요.</p>
+              )}
+              <div className="rd-note">
                 <PhotoStrip ids={viewing.photos} size="lg" />
               </div>
               {onWrite && (
