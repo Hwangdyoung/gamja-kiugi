@@ -1107,7 +1107,7 @@ h4 { margin: 0; }
 
 /* ---------- 처음 안내 ---------- */
 .tour { position: absolute; inset: 0; z-index: 40; pointer-events: none; }
-.tour-dim { position: absolute; background: oklch(0.15 0.02 250 / 58%); pointer-events: auto; transition: left 0.8s, top 0.8s, right 0.8s, bottom 0.8s, width 0.8s, height 0.8s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+.tour-dim { position: absolute; background: transparent; pointer-events: auto; transition: left 0.8s, top 0.8s, right 0.8s, bottom 0.8s, width 0.8s, height 0.8s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
 .tour-ring { position: absolute; border-radius: 22px; box-shadow: 0 0 0 3px oklch(1 0 0 / 90%), 0 0 0 7px oklch(0.75 0.12 90 / 70%); pointer-events: none; transition: left 0.8s, top 0.8s, width 0.8s, height 0.8s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   animation: ring-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both, ring 1.6s ease-in-out 0.9s infinite; }
 /* 단계가 바뀌면 테두리가 먼저 크게 번졌다가 제자리로 좁혀져 시선을 끈다 */
@@ -2089,3 +2089,8 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .intro-nav.seen .intro-next, .intro-nav.seen .intro-start { animation-duration: 0.4s; animation-delay: 0s; }
 /* 말풍선이 max-content로 넓어지면 grid 칸이 따라 커져 화면 밖으로 넘친다. 칸을 화면 폭 안에 묶어 둔다 */
 .intro-page, .intro-visual, .intro-shot, .iv-care, .iv-greet, .iv-moodscene { grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
+/* 안내 구멍: 테두리와 같은 둥근 모서리로 바깥을 어둡게 */
+.tour-shade { position: absolute; border-radius: 22px; pointer-events: none; box-shadow: 0 0 0 200vmax oklch(0.15 0.02 250 / 58%);
+  transition: left 0.8s, top 0.8s, width 0.8s, height 0.8s; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+.tour { overflow: hidden; }
+.content.tour-lock { overflow: hidden !important; overscroll-behavior: none; touch-action: none; }

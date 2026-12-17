@@ -678,8 +678,16 @@ export default function App() {
             step={guideStep[guideTab] ?? 0}
             onStep={(n) => setGuideStep((g) => ({ ...g, [guideTab]: n }))}
             label="화면 안내"
+            doneLabel={!prefs.tourDone && tourStep < 4 ? '홈으로' : undefined}
             onDone={() => {
               setPrefs((p) => ({ ...p, guided: { ...p.guided, [guideTab]: true } }));
+              // 홈 안내 4번째(다음 할 일)에서 넘어온 거면, 끝나고 홈으로 돌아가 5번째(아래 탭)를 이어서 보여 준다
+              if (!prefs.tourDone) {
+                if (tourStep < 4) {
+                  setTourStep(4);
+                  goTab('home');
+                } else setPrefs((p) => ({ ...p, tourDone: true }));
+              }
             }}
           />
         )}

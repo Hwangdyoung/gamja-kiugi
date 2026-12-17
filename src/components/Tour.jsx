@@ -19,7 +19,7 @@ export const TOUR_STEPS = [
   {
     sel: '.home-stats',
     title: '개수랑 기운',
-    body: '위 숫자는 모아 둔 개수야. 이렇게 하면 하나씩 생겨.\n· 물: 하루 한 번 앱을 열면 (최대 3개)\n· 햇빛: 기회 원문을 열거나 스크랩하면\n· 거름: 로드맵 할 일에 한 줄 기록을 남기면\n기운은 나한테 아무것도 안 준 날마다 줄어서, 바닥나면 내가 시들시들해져. 기록 3개마다 머리 위 싹이 한 칸씩 자라.',
+    body: '위 숫자는 모아 둔 개수야. 이렇게 하면 하나씩 생겨.\n· 물: 하루 한 번 출석하면 (최대 3개)\n· 햇빛: 기회 원문을 열거나 스크랩하면\n· 거름: 로드맵 할 일에 한 줄 기록을 남기면\n기운은 나한테 아무것도 안 준 날마다 줄어서, 바닥나면 내가 시들시들해져. 기록 3개마다 머리 위 싹이 한 칸씩 자라.',
   },
   {
     sel: '.home-float',
@@ -60,7 +60,7 @@ export const GUIDES = {
 const PAD = 8;
 
 /* steps: 보여 줄 단계들, step/onStep: 지금 단계 (홈을 떠났다 와도 이어지게 바깥에서 들고 있다) */
-export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone, label = '감자 사용법' }) {
+export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone, label = '감자 사용법', doneLabel = '시작!' }) {
   const [own, setOwn] = useState(0);
   const i = stepAt ?? own;
   const setI = (f) => {
@@ -94,7 +94,10 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
       const limit = Math.min(c.bottom, bar && el.closest('.tabbar') == null ? bar.top : c.bottom);
       const bottom = Math.min(r.bottom, limit - PAD, top + p.height * 0.42);
       setSize({ w: p.width, h: p.height });
-      setBox({ x: Math.round(r.left - p.left - PAD), y: Math.round(top - p.top - PAD), w: Math.round(r.width + PAD * 2), h: Math.round(Math.max(bottom, top + 24) - top + PAD * 2) });
+      // 폰 가장자리에 붙은 곳은 테두리가 잘리지 않게 좌우를 화면 안으로 당긴다
+      const x0 = Math.max(6, r.left - p.left - PAD);
+      const x1 = Math.min(p.width - 6, r.right - p.left + PAD);
+      setBox({ x: Math.round(x0), y: Math.round(top - p.top - PAD), w: Math.round(x1 - x0), h: Math.round(Math.max(bottom, top + 24) - top + PAD * 2) });
     };
     // 알려 줄 곳이 화면 밖이면 그 자리로 부드럽게 스크롤한다 (짧으면 가운데, 길면 맨 위에 맞춤)
     const el = phone?.querySelector(step.sel);
@@ -119,6 +122,13 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
       scroller?.removeEventListener('scroll', measure);
     };
   }, [step.sel]);
+
+  // 안내가 떠 있는 동안은 사용자가 화면을 못 굴리게 (안내가 알아서 스크롤한다)
+  useEffect(() => {
+    const scroller = ref.current?.parentElement?.querySelector('.content');
+    scroller?.classList.add('tour-lock');
+    return () => scroller?.classList.remove('tour-lock');
+  }, []);
 
   // 눌러 보는 단계: 그 곳을 누르면 반응을 잠깐 보여 주고 다음으로
   useEffect(() => {
@@ -152,6 +162,8 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
       <i className="tour-dim" style={{ left: 0, top: hole.y + hole.h, right: 0, bottom: 0 }} />
       <i className="tour-dim" style={{ left: 0, top: hole.y, width: Math.max(0, hole.x), height: hole.h }} />
       <i className="tour-dim" style={{ left: hole.x + hole.w, top: hole.y, right: 0, height: hole.h }} />
+      {/* 어둡게 덮는 건 둥근 구멍 하나의 그림자로 (네 조각은 누르는 것만 막고 투명) */}
+      <i className="tour-shade" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} />
       {box && <i key={`ring-${i}`} className="tour-ring" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
       <div ref={cardRef} className="tour-card" style={{ ...cardStyle, '--card-delay': i === 0 ? '2s' : '1.2s' }} key={i}>
@@ -165,7 +177,7 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
             건너뛰기
           </button>
           <button type="button" className="pill tour-next" onClick={next}>
-            {last ? '시작!' : step.tap ? '그냥 넘기기' : '다음'}
+            {last ? doneLabel : step.tap ? '그냥 넘기기' : '다음'}
           </button>
         </div>
       </div>
