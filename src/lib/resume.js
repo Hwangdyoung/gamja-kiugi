@@ -9,7 +9,7 @@ const ym = (iso) => {
 /* 남긴 기록 목록 (학년 순서). [{ grade, label, tag, t, note, at }] */
 export function recordsOf(progress, log) {
   return progress.stages.flatMap((s) =>
-    s.tasks.filter((t) => log[t.id]).map((t) => ({ grade: s.grade, label: s.label, tag: t.tag, t: t.t, own: t.own, note: log[t.id].note, body: log[t.id].body, photos: log[t.id].photos, at: log[t.id].at })),
+    s.tasks.filter((t) => log[t.id]).map((t) => ({ id: t.id, grade: s.grade, label: s.label, tag: t.tag, t: t.t, own: t.own, note: log[t.id].note, body: log[t.id].body, photos: log[t.id].photos, at: log[t.id].at })),
   );
 }
 

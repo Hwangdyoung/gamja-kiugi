@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { CheckIcon, ChevronIcon, FlagIcon } from '../components/Icons.jsx';
+import { createPortal } from 'react-dom';
+import { CheckIcon, ChevronIcon, FlagIcon, XIcon } from '../components/Icons.jsx';
 import Mascot, { GROW_LABELS } from '../components/Mascot.jsx';
 import PageHead from '../components/PageHead.jsx';
 import PageTurn from '../components/PageTurn.jsx';
@@ -104,9 +105,17 @@ function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOp
    맨 위에는 지금 내 감자 스티커와, 기록을 더 남기면 될 다음 모습이 연필 밑그림으로 붙어 있다.
    아래 버튼으로 이력서 초안 복사 */
 const RINGS = 7;
+// 본문 미리보기: '■ 맡은 일' 같은 쓸 거리 제목 말고 실제로 쓴 첫 줄
+const peek = (body) => {
+  const lines = body.split('\n').map((l) => l.trim()).filter(Boolean);
+  return lines.find((l) => !l.startsWith('■')) ?? lines[0] ?? '';
+};
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
+function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
   const recs = recordsOf(progress, log);
+  const [view, setView] = useState(null); // 자세히 보는 기록 id
+  const viewing = view && recs.find((r) => r.id === view);
+  const phone = typeof document !== 'undefined' ? document.querySelector('.phone') : null;
   const { grow, count, total, stages } = progress;
   const grad = count >= total; // 할 일을 다 마치면 학사모
   const left = grow < 4 ? (grow + 1) * 3 - count : 0; // 기록 3개마다 싹 한 칸
@@ -169,15 +178,20 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
             </h4>
             {mine.length ? (
               <ul>
+                {/* 장 크기는 고정: 한 기록은 세 줄(할 일 · 제목 · 본문 첫 줄)만 보이고, 누르면 자세히 펼친다 */}
                 {mine.map((r) => (
                   <li key={r.t}>
-                    <small>
-                      {r.tag} · {r.t}
-                      {r.at && <time>{fmt(r.at)}</time>}
-                    </small>
-                    <p>{r.note || '기록 없이 완료'}</p>
-                    {r.body && <p className="rec-body">{r.body}</p>}
-                    <PhotoStrip ids={r.photos} size="md" />
+                    <button type="button" className="rec-item" onClick={() => setView(r.id)}>
+                      <small>
+                        <span className="rec-task">{r.tag} · {r.t}</span>
+                        {r.at && <time>{fmt(r.at)}</time>}
+                      </small>
+                      <p className="rec-title">{r.note || '기록 없이 완료'}</p>
+                      <span className="rec-more">
+                        <span className="rec-peek">{r.body ? peek(r.body) : r.photos?.length ? `사진 ${r.photos.length}장` : '남긴 글 없음'}</span>
+                        <b>자세히 보기</b>
+                      </span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -239,6 +253,43 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo }) {
           <p className="fine">학년·할 일 순서로 정리한 글이 복사돼요. 지원하는 곳에 맞게 다듬어 쓰세요.</p>
         </>
       )}
+
+      {viewing &&
+        phone &&
+        createPortal(
+          <div className="f-sheet-wrap">
+            <button type="button" className="f-dim" aria-label="기록 닫기" onClick={() => setView(null)} />
+            <div className="f-sheet rec-detail" role="dialog" aria-modal="true" aria-label="기록 자세히">
+              <div className="f-head">
+                <small>
+                  {viewing.grade}학년 · {viewing.tag} · {viewing.t}
+                </small>
+                <button type="button" className="icon-btn" aria-label="닫기" onClick={() => setView(null)}>
+                  <XIcon size={20} />
+                </button>
+              </div>
+              <div className="rd-note">
+                <b>{viewing.note || '기록 없이 완료'}</b>
+                {viewing.at && <time>{fmt(viewing.at)}</time>}
+                {viewing.body ? <p>{viewing.body}</p> : <p className="muted">남긴 글이 없어요.</p>}
+                <PhotoStrip ids={viewing.photos} size="lg" />
+              </div>
+              {onWrite && (
+                <button
+                  type="button"
+                  className="btn primary block"
+                  onClick={() => {
+                    setView(null);
+                    onWrite(viewing.id);
+                  }}
+                >
+                  열어서 고치기
+                </button>
+              )}
+            </div>
+          </div>,
+          phone,
+        )}
     </div>
   );
 }
@@ -363,7 +414,7 @@ export default function Path({ profile, mood = 'happy', progress, log, items, to
       </div>
 
       {view === 'rec' ? (
-        <Records progress={progress} log={log} mood={mood} outfit={outfit} onCopyResume={onCopyResume} onGo={go} />
+        <Records progress={progress} log={log} mood={mood} outfit={outfit} onCopyResume={onCopyResume} onGo={go} onWrite={onWrite} />
       ) : (
         <>
           <RoadMap progress={progress} mood={mood} picked={picked} onPick={setPicked} />
