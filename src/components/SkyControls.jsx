@@ -15,7 +15,7 @@ const SKIES = [
   { id: 'snow', label: '눈' },
 ];
 
-function Seg({ label, list, value, onChange }) {
+export function Seg({ label, list, value, onChange }) {
   return (
     <div className="seg" role="radiogroup" aria-label={label}>
       {list.map((c) => (

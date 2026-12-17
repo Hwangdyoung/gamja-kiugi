@@ -678,6 +678,8 @@ export default function App() {
           setTab('home');
         }}
         onReset={reset}
+        theme={prefs.theme}
+        onTheme={(t) => setPrefs((p) => ({ ...p, theme: t }))}
         onQuickStart={() => {
           // 발표 때 시작 설정을 건너뛰는 시연용 감자 (실제 사람 이름이 아닌 예시 프로필)
           setGuest(true);

@@ -1,13 +1,18 @@
 import { MOODS } from '../lib/data.js';
 import { notifyDecision, SEND_TIME } from '../lib/notify.js';
-import SkyControls from './SkyControls.jsx';
+import SkyControls, { Seg } from './SkyControls.jsx';
 import DemoShortcuts from './DemoShortcuts.jsx';
 
 const MAX = 14;
 const TICKS = [0, 2, 4, 7, 14];
+const THEMES = [
+  { id: 'system', label: '기기 따라' },
+  { id: 'light', label: '라이트' },
+  { id: 'dark', label: '다크' },
+];
 
 /* 폰 화면 밖의 발표용 시연 도구. 실제 앱에서는 마지막 접속일로 자동 계산된다. */
-export default function DemoPanel({ ready, days, onDays, mood, message, appName, notifyOn, onReopen, onReset, onQuickStart, clock = 'auto', onClock, sky = 'auto', onSky, demo = null }) {
+export default function DemoPanel({ ready, days, onDays, mood, message, appName, notifyOn, onReopen, onReset, onQuickStart, theme = 'system', onTheme, clock = 'auto', onClock, sky = 'auto', onSky, demo = null }) {
   const decision = notifyDecision(days, notifyOn);
   return (
     <aside className="demo" aria-label="시연 도구">
@@ -26,6 +31,13 @@ export default function DemoPanel({ ready, days, onDays, mood, message, appName,
         </div>
       )}
       <>
+          {onTheme && (
+            <div className="demo-block">
+              <p className="demo-label">화면 모드</p>
+              <Seg label="화면 모드" list={THEMES} value={theme} onChange={onTheme} />
+            </div>
+          )}
+
           <div className="demo-block">
             <label htmlFor="days" className="demo-label">
               마지막 접속 후 <b>{days}일</b>
