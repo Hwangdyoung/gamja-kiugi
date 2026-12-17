@@ -2155,3 +2155,7 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .photo-strip.md img { width: 64px; height: 64px; }
 .rec-lines .rec-body { white-space: pre-line; font-size: 13.5px; opacity: 0.85; margin-top: 2px; }
 .rec-lines .photo-strip { margin-top: 6px; }
+
+.f-multi { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px dashed var(--pen-soft); }
+.f-multi label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.f-multi input { width: 18px; height: 18px; accent-color: var(--ink); }

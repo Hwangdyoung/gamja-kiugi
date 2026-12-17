@@ -38,6 +38,7 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
   const [online, setOnline] = useState(false);
   const [ours, setOurs] = useState(false);
   const [menu, setMenu] = useState(null); // 열린 고르는 칸: 'mode' | 'type'
+  const [multi, setMulti] = useState(type.length > 1); // 유형 여러 개 같이 고르기
   const barRef = useRef(null);
   // 고르는 칸 밖을 누르면 닫는다
   useEffect(() => {
@@ -92,7 +93,7 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
             aria-expanded={menu === 'type'}
             onClick={() => setMenu((m) => (m === 'type' ? null : 'type'))}
           >
-            {type.length === 1 ? type[0] : type.length ? `유형 ${type.length}개` : '유형'}
+            {type.length === 1 ? type[0] : type.length ? `${type[0]} 외 ${type.length - 1}` : '유형'}
             <ChevronIcon size={14} />
           </button>
           <button type="button" className={`f-btn${online ? ' on' : ''}`} aria-pressed={online} onClick={() => setOnline((v) => !v)}>
@@ -119,7 +120,7 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
         {menu && (
           <div className="f-menu" role="radiogroup" aria-label={menu === 'mode' ? '기회 분류' : '기회 유형'}>
             {(menu === 'mode' ? MODES.filter((m) => m.id !== 'saved') : [{ id: null, label: '전체' }, ...types.map((t) => ({ id: t, label: t }))]).map((o) => {
-              const on = menu === 'mode' ? (mode === 'saved' ? null : mode) === o.id : o.id === null ? !type.length : type.length === 1 && type[0] === o.id;
+              const on = menu === 'mode' ? (mode === 'saved' ? null : mode) === o.id : o.id === null ? !type.length : multi ? type.includes(o.id) : type.length === 1 && type[0] === o.id;
               return (
                 <button
                   key={o.label}
@@ -131,6 +132,10 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
                     if (menu === 'mode') {
                       onMode(o.id);
                       onType([]);
+                    } else if (multi && o.id) {
+                      // 여러 개 모드: 눌러서 더하고 빼고, 칸은 열어 둔다
+                      onType(type.includes(o.id) ? type.filter((x) => x !== o.id) : [...type, o.id]);
+                      return;
                     } else onType(o.id ? [o.id] : []);
                     setMenu(null);
                   }}
@@ -140,6 +145,27 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
                 </button>
               );
             })}
+            {menu === 'type' && (
+              <div className="f-multi">
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={multi}
+                    onChange={(e) => {
+                      setMulti(e.target.checked);
+                      // 하나만 보기로 돌아가면 처음 고른 하나만 남긴다
+                      if (!e.target.checked && type.length > 1) onType(type.slice(0, 1));
+                    }}
+                  />
+                  여러 개 같이 고르기
+                </label>
+                {multi && (
+                  <button type="button" className="btn primary sm" onClick={() => setMenu(null)}>
+                    {list.length}건 보기
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
       </div>

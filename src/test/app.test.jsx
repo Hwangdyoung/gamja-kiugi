@@ -370,7 +370,16 @@ describe('화면 흐름', () => {
     const only = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
     expect(only.length).toBeGreaterThan(0);
     only.forEach((t) => expect(t).toBe('서포터즈'));
-    pickType('전체');
+    // 원하면 '여러 개 같이 고르기'를 켜고 두 가지 이상 같이 본다
+    pickType('인턴');
+    fireEvent.click(document.querySelector('.f-type'));
+    fireEvent.click(screen.getByLabelText('여러 개 같이 고르기'));
+    fireEvent.click(screen.getByRole('radio', { name: '서포터즈' }));
+    const both = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
+    expect(both).toContain('인턴');
+    expect(both).toContain('서포터즈');
+    expect(document.querySelector('.f-type').textContent).toBe('인턴 외 1');
+    fireEvent.click(screen.getByRole('radio', { name: '전체' }));
     expect(document.querySelector('.f-type').textContent).toBe('유형');
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '재단' } });
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
