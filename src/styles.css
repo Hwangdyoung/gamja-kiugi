@@ -2212,3 +2212,10 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .rec-all-list time { grid-area: time; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .rec-all-list svg { grid-area: chev; color: var(--ink-3); }
 .rd-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 13px; color: var(--ink-2); }
+/* 기록 양식 고르기: 가로로 넘기는 한 줄. 고른 양식은 진하게 */
+.re-forms { display: grid; gap: 6px; }
+.re-form-row { display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 4px; scrollbar-width: none; }
+.re-form-row::-webkit-scrollbar { display: none; }
+.re-form { flex: none; height: 32px; padding: 0 12px; border: 1.5px solid var(--pen-soft); border-radius: 999px; background: var(--surface); font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+.re-form.on { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.re-form:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

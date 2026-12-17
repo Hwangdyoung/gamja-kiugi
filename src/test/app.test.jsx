@@ -396,6 +396,13 @@ describe('화면 흐름', () => {
       fireEvent.click(screen.getByText('저장'));
     };
     fireEvent.click(screen.getByText('완료 · 기록 작성'));
+    // 할 일 종류(서포터즈)로 양식이 먼저 골라져 있다
+    expect(screen.getByRole('radio', { name: '서포터즈·기자단' }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.change(screen.getByLabelText(/기관·기간/), { target: { value: '춘천문화재단, 5개월' } });
+    // 양식을 바꿔도 쓴 글은 같은 순서 칸으로 옮겨 간다
+    fireEvent.click(screen.getByRole('radio', { name: '공모전' }));
+    expect(screen.getByLabelText(/공모전 정보/).value).toBe('춘천문화재단, 5개월');
+    fireEvent.click(screen.getByRole('radio', { name: '서포터즈·기자단' }));
     write('서포터즈 1기');
     // 같은 할 일에 기록을 더 붙인다 (할 일 진행은 그대로 1개)
     fireEvent.click(screen.getByText('+ 기록 추가'));
@@ -407,6 +414,9 @@ describe('화면 흐름', () => {
     expect(screen.getByRole('tab', { name: /내 기록/ }).textContent).toBe('내 기록2');
     fireEvent.click(screen.getByText('+ 다른 활동'));
     expect(screen.getByText('로드맵 밖에서 한 활동')).toBeTruthy();
+    expect(screen.getByRole('radio', { name: '기본' }).getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('radio', { name: '동아리·학생회' }));
+    fireEvent.change(screen.getByLabelText(/단체·역할/), { target: { value: '영상 동아리 팀장' } });
     write('교내 동아리 회장');
     fireEvent.click(screen.getByText('+ 다른 활동'));
     write('카페 아르바이트');
@@ -428,6 +438,8 @@ describe('화면 흐름', () => {
     const log = JSON.parse(localStorage.getItem('oo-kiugi:v2')).log;
     expect(Object.keys(log).filter((k) => k.startsWith('x.'))).toHaveLength(2);
     expect(log['dmc.mkt.g1'].note).toBe('서포터즈 2기');
+    const club = Object.values(log).find((r) => r.note === '교내 동아리 회장');
+    expect(club).toMatchObject({ form: 'club', body: '■ 단체·역할\n영상 동아리 팀장' });
   });
 
   it('로드맵: 할 일에 기록(제목·본문) → 감자 성장, 계열을 바꿔도 공통 기록은 남는다, 기기 저장', () => {

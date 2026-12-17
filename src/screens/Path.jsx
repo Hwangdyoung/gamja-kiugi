@@ -4,7 +4,7 @@ import { CheckIcon, ChevronIcon, FlagIcon, XIcon } from '../components/Icons.jsx
 import Mascot, { GROW_LABELS } from '../components/Mascot.jsx';
 import PageHead from '../components/PageHead.jsx';
 import PageTurn from '../components/PageTurn.jsx';
-import { SECTIONS, split } from '../components/RecordEditor.jsx';
+import { sections } from '../lib/forms.js';
 import { ddayLabel } from '../lib/opportunities.js';
 import { MAJORS } from '../lib/data.js';
 import { recordsOf } from '../lib/resume.js';
@@ -359,18 +359,17 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite, onA
               </div>
               {viewing.body ? (
                 <ol className="re-secs">
-                  {SECTIONS.map((x, i) => {
-                    const text = split(viewing.body)[x.key];
-                    return text ? (
-                      <li key={x.key} className="re-box">
+                  {sections(viewing.body).map((x, i) => (
+                    <li key={`${i}-${x.key}`} className="re-box">
+                      {x.key && (
                         <span className="rd-label">
                           <span className="re-num">{i + 1}</span>
                           <b>{x.key}</b>
                         </span>
-                        <p>{text}</p>
-                      </li>
-                    ) : null;
-                  })}
+                      )}
+                      <p>{x.text}</p>
+                    </li>
+                  ))}
                 </ol>
               ) : (
                 <p className="muted">남긴 글이 없어요.</p>

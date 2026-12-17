@@ -1,39 +1,11 @@
 import { useRef, useState } from 'react';
 import { BackIcon } from './Icons.jsx';
 import { MAX_PHOTOS, compress, delPhotos, getPhoto, putPhoto } from '../lib/photos.js';
+import { FORMS, fill, formById, formForTag, join } from '../lib/forms.js';
 
 /* 할 일 기록을 따로 펼쳐 쓰는 화면.
-   제목(한 줄 요약) + 정해진 네 칸(맡은 일 · 과정 · 결과·숫자 · 배운 점) + 사진 몇 장.
-   칸마다 따로 쓰고, 저장할 땐 '■ 칸 이름' 아래 글로 합쳐 본문 하나로 남긴다(이력서 초안·기록장이 그대로 읽는다) */
-export const SECTIONS = [
-  { key: '맡은 일', hint: '어떤 역할을 맡았나요?', ex: '예) 팀 4명 중 SNS 홍보 담당' },
-  { key: '과정', hint: '어떻게 했나요? 어려웠던 점은?', ex: '예) 축제 현장 사진을 찍어 카드뉴스로 정리' },
-  { key: '결과·숫자', hint: '무엇이 남았나요? 숫자로 말할 수 있으면 좋아요', ex: '예) 카드뉴스 3편, 조회수 1,200' },
-  { key: '배운 점', hint: '다음에 써먹을 점', ex: '예) 짧은 문장이 더 많이 읽힌다는 걸 알게 됨' },
-];
-
-// 저장된 본문 → 칸별 글. 칸 제목 없이 쓴 옛 기록은 첫 칸(맡은 일)에 넣는다
-export function split(body = '') {
-  const out = Object.fromEntries(SECTIONS.map((x) => [x.key, '']));
-  let cur = SECTIONS[0].key;
-  for (const line of body.split('\n')) {
-    const h = line.match(/^■\s*(.+?)\s*$/);
-    // '■ 결과'처럼 칸 이름 앞부분만 쓴 것도 그 칸으로
-    const key = h && SECTIONS.find((x) => x.key === h[1] || x.key.split('·')[0] === h[1])?.key;
-    if (key) {
-      cur = key;
-      continue;
-    }
-    out[cur] += `${out[cur] ? '\n' : ''}${line}`;
-  }
-  for (const k in out) out[k] = out[k].trim();
-  return out;
-}
-const join = (parts) =>
-  SECTIONS.filter((x) => parts[x.key].trim())
-    .map((x) => `■ ${x.key}\n${parts[x.key].trim()}`)
-    .join('\n\n');
-
+   제목(한 줄 요약) + 양식의 네 칸 + 사진 몇 장. 양식은 활동 종류(공모전·서포터즈·인턴…)마다 칸이 다르고,
+   할 일 종류로 먼저 골라 두되 바꿀 수 있다. 바꿔도 이미 쓴 글은 같은 순서 칸으로 옮겨 간다 */
 // 쓰는 만큼 늘어나는 칸 (스크롤바·크기 조절 손잡이 없이)
 const grow = (el) => {
   if (!el) return;
@@ -43,7 +15,17 @@ const grow = (el) => {
 
 export default function RecordEditor({ task, stage, entry, onSave, onCancel, onToast }) {
   const [title, setTitle] = useState(entry?.note ?? '');
-  const [parts, setParts] = useState(() => split(entry?.body ?? ''));
+  // 옛 기록(양식 없음)은 기본 양식으로 열어야 칸이 맞는다
+  const [formId, setFormId] = useState(() => entry?.form ?? (entry ? 'basic' : formForTag(task.tag)));
+  const form = formById(formId);
+  const [parts, setParts] = useState(() => fill(form, entry?.body ?? ''));
+  const switchForm = (id) => {
+    if (id === formId) return;
+    const next = formById(id);
+    const texts = form.secs.map((x) => parts[x.key] ?? '');
+    setParts(Object.fromEntries(next.secs.map((x, i) => [x.key, texts[i] ?? ''])));
+    setFormId(id);
+  };
   const [photos, setPhotos] = useState(entry?.photos ?? []);
   const [busy, setBusy] = useState(false);
   const added = useRef([]); // 이번에 새로 넣은 사진 (취소하면 지운다)
@@ -88,7 +70,7 @@ export default function RecordEditor({ task, stage, entry, onSave, onCancel, onT
     e.preventDefault();
     if (!title.trim()) return;
     delPhotos(removed.current);
-    onSave({ note: title.trim(), body: join(parts), photos });
+    onSave({ note: title.trim(), body: join(form, parts), form: formId, photos });
   };
 
   return (
@@ -111,6 +93,31 @@ export default function RecordEditor({ task, stage, entry, onSave, onCancel, onT
           <b>{task.t}</b>
         </p>
 
+        <div className="re-forms">
+          <span className="re-label" id="re-form-label">
+            양식
+          </span>
+          <div
+            className="re-form-row"
+            role="radiogroup"
+            aria-labelledby="re-form-label"
+            // 처음 열 때 골라 둔 양식이 보이게 가로로 당겨 둔다
+            ref={(el) => {
+              const on = el?.querySelector('.on');
+              if (el && on && !el.dataset.done) {
+                el.scrollLeft = on.offsetLeft - 20;
+                el.dataset.done = '1';
+              }
+            }}
+          >
+            {FORMS.map((f) => (
+              <button key={f.id} type="button" role="radio" aria-checked={f.id === formId} className={`re-form${f.id === formId ? ' on' : ''}`} onClick={() => switchForm(f.id)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="re-box">
           <label htmlFor="re-title">
             <b>제목</b>
@@ -121,15 +128,15 @@ export default function RecordEditor({ task, stage, entry, onSave, onCancel, onT
             className="re-title"
             maxLength={60}
             autoFocus={!entry}
-            placeholder="예) 춘천마임축제 SNS 카드뉴스 3편 제작"
+            placeholder={form.title}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
         <ol className="re-secs">
-          {SECTIONS.map((x, i) => (
-            <li key={x.key} className="re-box">
+          {form.secs.map((x, i) => (
+            <li key={`${formId}-${x.key}`} className="re-box">
               <label htmlFor={`re-sec-${i}`}>
                 <span className="re-num">{i + 1}</span>
                 <b>{x.key}</b>
