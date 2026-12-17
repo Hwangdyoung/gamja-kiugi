@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import OpportunityCard from '../components/OpportunityCard.jsx';
-import { SearchIcon } from '../components/Icons.jsx';
+import { CheckIcon, ChevronIcon, SearchIcon } from '../components/Icons.jsx';
 import PageHead from '../components/PageHead.jsx';
 import { GROUPS, TYPES } from '../lib/data.js';
 import { daysLeft, opensIn } from '../lib/opportunities.js';
@@ -37,6 +37,15 @@ function sections(list, today) {
 export default function Opportunities({ items, pastItems = [], hiddenCount, today, q, onQuery, type, onType, mode, onMode, saved, onOpen, onSave }) {
   const [online, setOnline] = useState(false);
   const [ours, setOurs] = useState(false);
+  const [menu, setMenu] = useState(null); // 열린 고르는 칸: 'mode' | 'type'
+  const barRef = useRef(null);
+  // 고르는 칸 밖을 누르면 닫는다
+  useEffect(() => {
+    if (!menu) return undefined;
+    const close = (e) => !barRef.current?.contains(e.target) && setMenu(null);
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [menu]);
   const query = q.trim().toLowerCase();
   const types = mode === 'exp' || mode === 'job' ? GROUPS[mode] : TYPES;
   const hasOurs = items.some((it) => it.ours);
@@ -65,60 +74,74 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
         <input type="search" placeholder="기회 이름, 기관 검색" aria-label="기회 검색" value={q} onChange={(e) => onQuery(e.target.value)} />
       </div>
 
-      {/* 필터: 분류(하나만) · 유형(여러 개) · 조건 — 줄마다 이름을 붙여 거르는 칸처럼 */}
-      <div className="opp-filter" role="group" aria-label="기회 필터">
-        <div className="f-row f-mode">
-          <span className="f-label">분류</span>
-          <div className="chips" role="radiogroup" aria-label="기회 분류">
-            {MODES.map((m) => (
-              <button
-                key={m.label}
-                type="button"
-                className="chip"
-                role="radio"
-                aria-checked={mode === m.id}
-                aria-pressed={mode === m.id}
-                onClick={() => {
-                  onMode(m.id);
-                  onType([]);
-                }}
-              >
-                {m.label}
-                {m.id === 'saved' && <small>{savedCount}</small>}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="f-row f-type">
-          <span className="f-label">유형</span>
-          <div className="chips" role="group" aria-label="기회 유형">
-            {['전체', ...types].map((t) => (
-              <button
-                key={t}
-                type="button"
-                className="chip"
-                aria-pressed={t === '전체' ? !type.length : type.includes(t)}
-                // 유형은 여러 개 같이 고를 수 있다(예: 서포터즈 + 공모전). 전체를 누르면 다 풀린다
-                onClick={() => onType(t === '전체' ? [] : type.includes(t) ? type.filter((x) => x !== t) : [...type, t])}
-              >
-                {t}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="f-row">
-          <span className="f-label">조건</span>
-          <div className="chips" role="group" aria-label="조건">
-            <button type="button" className="chip" aria-pressed={online} onClick={() => setOnline((v) => !v)}>
-              온라인
+      {/* 필터: 한 줄에 버튼만. 분류·유형은 누르면 아래로 고르는 칸이 열리고, 하나 고르면 그걸로 바뀐다 (같이 눌리지 않음) */}
+      <div className="opp-filter" ref={barRef}>
+        <div className="f-bar" role="group" aria-label="기회 필터">
+          <button
+            type="button"
+            className={`f-btn f-mode${mode && mode !== 'saved' ? ' on' : ''}`}
+            aria-expanded={menu === 'mode'}
+            onClick={() => setMenu((m) => (m === 'mode' ? null : 'mode'))}
+          >
+            {mode && mode !== 'saved' ? MODES.find((m) => m.id === mode).label : '분류'}
+            <ChevronIcon size={14} />
+          </button>
+          <button
+            type="button"
+            className={`f-btn f-type${type.length ? ' on' : ''}`}
+            aria-expanded={menu === 'type'}
+            onClick={() => setMenu((m) => (m === 'type' ? null : 'type'))}
+          >
+            {type.length === 1 ? type[0] : type.length ? `유형 ${type.length}개` : '유형'}
+            <ChevronIcon size={14} />
+          </button>
+          <button type="button" className={`f-btn${online ? ' on' : ''}`} aria-pressed={online} onClick={() => setOnline((v) => !v)}>
+            온라인
+          </button>
+          {hasOurs && (
+            <button type="button" className={`f-btn${ours ? ' on' : ''}`} aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
+              우리 학교
             </button>
-            {hasOurs && (
-              <button type="button" className="chip" aria-pressed={ours} onClick={() => setOurs((v) => !v)}>
-                우리 학교
-              </button>
-            )}
-          </div>
+          )}
+          <button
+            type="button"
+            className={`f-btn${mode === 'saved' ? ' on' : ''}`}
+            aria-pressed={mode === 'saved'}
+            onClick={() => {
+              onMode(mode === 'saved' ? null : 'saved');
+              setMenu(null);
+            }}
+          >
+            스크랩 <small>{savedCount}</small>
+          </button>
         </div>
+
+        {menu && (
+          <div className="f-menu" role="radiogroup" aria-label={menu === 'mode' ? '기회 분류' : '기회 유형'}>
+            {(menu === 'mode' ? MODES.filter((m) => m.id !== 'saved') : [{ id: null, label: '전체' }, ...types.map((t) => ({ id: t, label: t }))]).map((o) => {
+              const on = menu === 'mode' ? (mode === 'saved' ? null : mode) === o.id : o.id === null ? !type.length : type.length === 1 && type[0] === o.id;
+              return (
+                <button
+                  key={o.label}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  className={`f-opt${on ? ' on' : ''}`}
+                  onClick={() => {
+                    if (menu === 'mode') {
+                      onMode(o.id);
+                      onType([]);
+                    } else onType(o.id ? [o.id] : []);
+                    setMenu(null);
+                  }}
+                >
+                  {o.label}
+                  {on && <CheckIcon size={14} />}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <p className="count">
@@ -135,6 +158,7 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
               onType([]);
               setOnline(false);
               setOurs(false);
+              setMenu(null);
             }}
           >
             필터 초기화

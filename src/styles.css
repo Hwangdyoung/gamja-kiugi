@@ -2097,13 +2097,20 @@ button.cm-stamp-btn:active { scale: 0.9; }
 
 .tour-hint { font-size: 13px; font-weight: 700; color: var(--primary); }
 
-/* 기회 필터: 줄마다 이름표(분류·유형·조건)를 단 거르는 칸 */
-.opp-filter { display: grid; gap: 8px; padding: 12px 0 12px 12px; border: 1.5px solid var(--pen-soft); border-radius: 14px; background: var(--surface); min-width: 0; }
-.f-row { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
-.f-label { font-size: 12px; font-weight: 700; color: var(--ink-3); }
-.opp-filter .chips { margin: 0; padding: 0 12px 0 0; }
-.opp-filter .chip { height: 30px; padding: 0 10px; display: inline-flex; align-items: center; gap: 4px; }
-.opp-filter .chip small { font-size: 11px; font-weight: 700; opacity: 0.7; font-variant-numeric: tabular-nums; }
+/* 기회 필터: 한 줄 버튼 + 누르면 아래로 열리는 고르는 칸 */
+.opp-filter { position: relative; display: grid; gap: 8px; min-width: 0; }
+.f-bar { display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+.f-bar::-webkit-scrollbar { display: none; }
+.f-btn { flex: none; display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 12px; border: 1.5px solid var(--pen-soft); border-radius: 8px; background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.f-btn svg { color: var(--ink-3); rotate: 90deg; transition: rotate 0.2s; }
+.f-btn[aria-expanded='true'] svg { rotate: -90deg; }
+.f-btn small { font-size: 11.5px; font-weight: 700; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.f-btn.on { border-color: var(--ink); background: var(--ink); color: var(--surface); }
+.f-btn.on svg { color: var(--surface); }
+.f-menu { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border: 1.5px solid var(--pen-soft); border-radius: 12px; background: var(--surface); box-shadow: 0 6px 18px oklch(0.2 0.02 60 / 12%); animation: f-menu-in 0.18s ease-out; }
+@keyframes f-menu-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.f-opt { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: 8px; background: var(--muted); font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.f-opt.on { background: var(--ink); color: var(--surface); }
 .f-reset { margin-left: 8px; font-size: 12px; }
 
 /* 기록 쓰기: 할 일 위에 메모장 한 장이 펼쳐진다 (제목 · 긴 본문 · 사진) */

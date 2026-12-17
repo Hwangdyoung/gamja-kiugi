@@ -357,20 +357,29 @@ describe('화면 흐름', () => {
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('기회'));
     // 지금 데이터엔 마감 지난 기회가 없어서 숨김 안내도 없다 (숨기는 규칙은 위 '마감 지난 기회' 테스트)
     expect(screen.queryByText(/마감 지난 \d+건은 숨겼어요/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '인턴' }));
+    // 유형 버튼을 누르면 고르는 칸이 열리고, 하나 고르면 그걸로 바뀐다
+    const pickType = (t) => {
+      fireEvent.click(document.querySelector('.f-type'));
+      fireEvent.click(screen.getByRole('radio', { name: t }));
+    };
+    pickType('인턴');
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
-    // 유형은 여러 개 같이: 인턴 + 서포터즈
-    fireEvent.click(screen.getByRole('button', { name: '서포터즈' }));
-    const both = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
-    expect(both.length).toBeGreaterThan(2);
-    both.forEach((t) => expect(['인턴', '서포터즈']).toContain(t));
-    expect(screen.getByRole('button', { name: '전체' }).getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(screen.getByRole('button', { name: '전체' }));
+    expect(document.querySelector('.f-type').textContent).toBe('인턴');
+    // 다른 유형을 고르면 같이 눌리지 않고 바뀐다
+    pickType('서포터즈');
+    const only = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
+    expect(only.length).toBeGreaterThan(0);
+    only.forEach((t) => expect(t).toBe('서포터즈'));
+    pickType('전체');
+    expect(document.querySelector('.f-type').textContent).toBe('유형');
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '재단' } });
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '' } });
+    fireEvent.click(document.querySelector('.f-mode'));
     fireEvent.click(screen.getByRole('radio', { name: '경험 쌓기' }));
-    expect(screen.queryByRole('button', { name: '인턴' })).toBeNull();
+    fireEvent.click(document.querySelector('.f-type'));
+    expect(screen.queryByRole('radio', { name: '인턴' })).toBeNull();
+    fireEvent.click(document.querySelector('.f-type'));
     const types = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
     types.forEach((t) => expect(['서포터즈', '공모전', '프로젝트']).toContain(t));
   });
