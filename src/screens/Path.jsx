@@ -216,7 +216,7 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite, onA
               </h4>
               {/* 로드맵 할 일 말고 한 활동(동아리·알바·대외활동 등)도 그 학년 장에 적는다 */}
               <button type="button" className="rec-add" onClick={() => onAdd({ grade: s.grade })}>
-                + 다른 활동
+                + 활동 추가하기
               </button>
             </div>
             {mine.length ? (
@@ -331,7 +331,7 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite, onA
                   onAdd({ grade: all });
                 }}
               >
-                + 다른 활동 기록
+                + 활동 추가하기
               </button>
             </div>
           </div>,

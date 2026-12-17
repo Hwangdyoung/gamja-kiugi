@@ -409,16 +409,16 @@ describe('화면 흐름', () => {
     write('서포터즈 2기');
     expect(screen.getByText('서포터즈 2기')).toBeTruthy();
     expect(screen.getByRole('tab', { name: /로드맵/ }).textContent).toBe('로드맵1/12');
-    // 내 기록: 학년 장의 '+ 다른 활동'으로 로드맵 밖 활동도 적는다
+    // 내 기록: 학년 장의 '+ 활동 추가하기'로 로드맵 밖 활동도 적는다
     fireEvent.click(screen.getByRole('tab', { name: /내 기록/ }));
     expect(screen.getByRole('tab', { name: /내 기록/ }).textContent).toBe('내 기록2');
-    fireEvent.click(screen.getByText('+ 다른 활동'));
+    fireEvent.click(screen.getByText('+ 활동 추가하기'));
     expect(screen.getByText('로드맵 밖에서 한 활동')).toBeTruthy();
     expect(screen.getByRole('radio', { name: '기본' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('radio', { name: '동아리·학생회' }));
     fireEvent.change(screen.getByLabelText(/단체·역할/), { target: { value: '영상 동아리 팀장' } });
     write('교내 동아리 회장');
-    fireEvent.click(screen.getByText('+ 다른 활동'));
+    fireEvent.click(screen.getByText('+ 활동 추가하기'));
     write('카페 아르바이트');
     // 4개라 장에는 두 줄 + '외 2개 · 전체 보기'
     expect(screen.getByText('외 2개 · 전체 보기')).toBeTruthy();
