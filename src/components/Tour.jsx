@@ -24,6 +24,7 @@ export const TOUR_STEPS = [
   {
     sel: '.home-float',
     title: '다음 할 일',
+    must: true, // '다음' 버튼 없이 "하러 가기"를 누르게 한다
     body: '지금 학년에 할 일을 하나씩 알려 줄게. 하고 나서 로드맵에 한 줄 남기면 거름이 생겨. "하러 가기"를 누르면 로드맵에서 더 자세히 알려 줄게.',
   },
   {
@@ -176,9 +177,13 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
           <button type="button" className="link" onClick={onDone}>
             건너뛰기
           </button>
-          <button type="button" className="pill tour-next" onClick={next}>
-            {last ? doneLabel : step.tap ? '그냥 넘기기' : '다음'}
-          </button>
+          {step.must ? (
+            <span className="tour-hint">"하러 가기"를 눌러 봐</span>
+          ) : (
+            <button type="button" className="pill tour-next" onClick={next}>
+              {last ? doneLabel : step.tap ? '그냥 넘기기' : '다음'}
+            </button>
+          )}
         </div>
       </div>
     </div>
