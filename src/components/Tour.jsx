@@ -13,13 +13,13 @@ export const TOUR_STEPS = [
   {
     sel: '.care-side',
     title: '물 · 햇빛 · 거름',
-    body: '물은 하루 한 번 앱을 열면, 햇빛은 기회 원문을 열거나 스크랩하면, 거름은 할 일에 기록을 남기면 생겨. 아이콘을 눌러 나한테 줘 봐!',
+    body: '모아 둔 물·햇빛·거름을 여기서 나한테 줄 수 있어. 아이콘을 눌러 나한테 줘 봐! 뭘 하면 생기는지는 다음에 알려 줄게.',
     tap: true,
   },
   {
     sel: '.home-stats',
     title: '개수랑 기운',
-    body: '위 숫자는 모아 둔 물·햇빛·거름이야. 기운은 나한테 물·햇빛·거름을 안 준 날마다 조금씩 줄어서, 바닥나면 내가 시들시들해져. 옆 아이콘을 눌러 나한테 주면 다시 차올라. 기록 3개마다 머리 위 싹이 한 칸씩 자라.',
+    body: '위 숫자는 모아 둔 개수야. 이렇게 하면 하나씩 생겨.\n· 물: 하루 한 번 앱을 열면 (최대 3개)\n· 햇빛: 기회 원문을 열거나 스크랩하면\n· 거름: 로드맵 할 일에 한 줄 기록을 남기면\n기운은 나한테 아무것도 안 준 날마다 줄어서, 바닥나면 내가 시들시들해져. 기록 3개마다 머리 위 싹이 한 칸씩 자라.',
   },
   {
     sel: '.home-float',
@@ -80,24 +80,43 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
 
   // 알려 줄 곳의 위치를 잰다 (화면 크기가 바뀌거나 감자가 움직여도 다시)
   useLayoutEffect(() => {
+    const phone = ref.current?.parentElement;
+    const scroller = phone?.querySelector('.content');
     const measure = () => {
-      const phone = ref.current?.parentElement;
       const el = phone?.querySelector(step.sel);
       if (!phone || !el) return setBox(null);
       const p = phone.getBoundingClientRect();
       const r = el.getBoundingClientRect();
+      // 보이는 칸(위 막대 아래 ~ 아래 탭 위) 안으로만 뚫는다. 너무 길면 위쪽 일부만 비춰 설명 카드 자리를 남긴다
+      const c = scroller?.getBoundingClientRect() ?? p;
+      const bar = phone.querySelector('.tabbar')?.getBoundingClientRect();
+      const top = Math.max(r.top, c.top + PAD);
+      const limit = Math.min(c.bottom, bar && el.closest('.tabbar') == null ? bar.top : c.bottom);
+      const bottom = Math.min(r.bottom, limit - PAD, top + p.height * 0.42);
       setSize({ w: p.width, h: p.height });
-      setBox({ x: Math.round(r.left - p.left - PAD), y: Math.round(r.top - p.top - PAD), w: Math.round(r.width + PAD * 2), h: Math.round(r.height + PAD * 2) });
+      setBox({ x: Math.round(r.left - p.left - PAD), y: Math.round(top - p.top - PAD), w: Math.round(r.width + PAD * 2), h: Math.round(Math.max(bottom, top + 24) - top + PAD * 2) });
     };
+    // 알려 줄 곳이 화면 밖이면 그 자리로 부드럽게 스크롤한다 (짧으면 가운데, 길면 맨 위에 맞춤)
+    const el = phone?.querySelector(step.sel);
+    if (scroller && el && scroller.contains(el)) {
+      const c = scroller.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      const fits = r.height < c.height * 0.4;
+      const off = fits ? c.height * 0.3 - r.height / 2 : 24;
+      const to = Math.max(0, scroller.scrollTop + (r.top - c.top) - off);
+      if (Math.abs(to - scroller.scrollTop) > 4) scroller.scrollTo({ top: to, behavior: 'smooth' });
+    }
     measure();
     const t = setTimeout(measure, 350);
-    // 홈 내용이 아래에서 올라오는 연출(약 1.1초)이 끝난 뒤 자리를 한 번 더 잰다
+    // 홈 내용이 아래에서 올라오는 연출(약 1.1초)·스크롤이 끝난 뒤 자리를 한 번 더 잰다
     const t2 = setTimeout(measure, 1200);
     window.addEventListener('resize', measure);
+    scroller?.addEventListener('scroll', measure, { passive: true });
     return () => {
       clearTimeout(t);
       clearTimeout(t2);
       window.removeEventListener('resize', measure);
+      scroller?.removeEventListener('scroll', measure);
     };
   }, [step.sel]);
 

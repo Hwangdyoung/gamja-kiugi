@@ -657,6 +657,41 @@
         "cccf-jobs"
       ]
     ],
+    "dmc.design": [
+      [
+        "cc-travel-sns-contest",
+        "cc-dica-poem-contest"
+      ],
+      [
+        "sangsang-supporters",
+        "cc-talent-supporters"
+      ],
+      [
+        "kocca-intern",
+        "future-work-experience"
+      ],
+      [
+        "gica-jobs",
+        "cccf-jobs"
+      ]
+    ],
+    "dmc.video": [
+      [
+        "cc-travel-sns-contest"
+      ],
+      [
+        "kpf-academy",
+        "travel-leader"
+      ],
+      [
+        "kocca-intern",
+        "work24-chuncheon"
+      ],
+      [
+        "gica-jobs",
+        "cccf-jobs"
+      ]
+    ],
     "bio.res": [
       [
         "knu-plant-career-intern",
@@ -691,6 +726,23 @@
       ],
       [
         "hugel-qc-jobs",
+        "eubio-jobs",
+        "cbf-jobs"
+      ]
+    ],
+    "bio.prod": [
+      [
+        "knu-bio-job-talk"
+      ],
+      [
+        "kbsi-equip",
+        "bio-matching-day"
+      ],
+      [
+        "knu-winter-field",
+        "work24-chuncheon"
+      ],
+      [
         "eubio-jobs",
         "cbf-jobs"
       ]
@@ -731,6 +783,39 @@
       [
         "gica-jobs",
         "cccf-jobs"
+      ]
+    ],
+    "human.lang": [
+      [
+        "travel-leader"
+      ],
+      [
+        "travel-leader",
+        "cc-talent-supporters"
+      ],
+      [
+        "knto-intern",
+        "future-work-experience"
+      ],
+      [
+        "gojobs",
+        "gw-joblink"
+      ]
+    ],
+    "human.history": [
+      [
+        "cc-museum"
+      ],
+      [
+        "excavation-camp"
+      ],
+      [
+        "cc-museum",
+        "future-work-experience"
+      ],
+      [
+        "cccf-jobs",
+        "gojobs"
       ]
     ],
     "social.public": [
@@ -839,6 +924,39 @@
         "gw-joblink"
       ]
     ],
+    "biz.finance": [
+      [
+        "gw-joblink"
+      ],
+      [
+        "fiscal-data-contest",
+        "data-ai-challenge"
+      ],
+      [
+        "nhis-intern",
+        "kwater-intern"
+      ],
+      [
+        "gojobs",
+        "gwtp-jobs"
+      ]
+    ],
+    "biz.startup": [
+      [
+        "ccei-startup"
+      ],
+      [
+        "public-data-startup"
+      ],
+      [
+        "ccei-startup",
+        "smartfarm-incubator"
+      ],
+      [
+        "gwtp-jobs",
+        "gica-jobs"
+      ]
+    ],
     "edu.teacher": [
       [
         "cc-museum"
@@ -872,6 +990,22 @@
       [
         "cccf-jobs",
         "gwe-jobs"
+      ]
+    ],
+    "edu.youth": [
+      [
+        "kosaf-mentor"
+      ],
+      [
+        "kosaf-mentor"
+      ],
+      [
+        "knu-winter-field",
+        "work24-chuncheon"
+      ],
+      [
+        "gwe-jobs",
+        "gw-joblink"
       ]
     ],
     "it.dev": [
@@ -911,6 +1045,23 @@
         "gica-jobs"
       ]
     ],
+    "it.pm": [
+      [
+        "ossca"
+      ],
+      [
+        "boostcamp",
+        "public-data-startup"
+      ],
+      [
+        "future-work-experience",
+        "work24-chuncheon"
+      ],
+      [
+        "gica-jobs",
+        "gwtp-jobs"
+      ]
+    ],
     "eng.rnd": [
       [],
       [
@@ -939,6 +1090,22 @@
       [
         "gwtp-jobs",
         "gojobs"
+      ]
+    ],
+    "eng.energy": [
+      [
+        "gw-joblink"
+      ],
+      [
+        "ccei-startup"
+      ],
+      [
+        "kwater-intern",
+        "knu-winter-field"
+      ],
+      [
+        "gojobs",
+        "gwtp-jobs"
       ]
     ],
     "natural.research": [
@@ -973,6 +1140,22 @@
         "eubio-jobs"
       ]
     ],
+    "natural.sci": [
+      [
+        "cc-museum"
+      ],
+      [
+        "kosaf-mentor"
+      ],
+      [
+        "future-work-experience",
+        "work24-chuncheon"
+      ],
+      [
+        "gwe-jobs",
+        "gojobs"
+      ]
+    ],
     "health.nurse": [
       [],
       [],
@@ -989,6 +1172,22 @@
       [],
       [
         "knu-winter-field"
+      ],
+      [
+        "nhis-intern",
+        "future-work-experience"
+      ],
+      [
+        "redcross-gw-jobs",
+        "gojobs"
+      ]
+    ],
+    "health.public": [
+      [
+        "gw-joblink"
+      ],
+      [
+        "cc-talent-supporters"
       ],
       [
         "nhis-intern",
@@ -1032,6 +1231,22 @@
         "gw-joblink"
       ]
     ],
+    "arts.artplan": [
+      [
+        "ccaf-volunteer"
+      ],
+      [
+        "cc-mime-festival-call"
+      ],
+      [
+        "kocca-intern",
+        "future-work-experience"
+      ],
+      [
+        "cccf-jobs",
+        "gojobs"
+      ]
+    ],
     "agri.smartfarm": [
       [
         "gw-joblink"
@@ -1063,6 +1278,22 @@
       [
         "hugel-qc-jobs",
         "eubio-jobs"
+      ]
+    ],
+    "agri.env": [
+      [
+        "gw-joblink"
+      ],
+      [
+        "knu-winter-field"
+      ],
+      [
+        "kwater-intern",
+        "future-work-experience"
+      ],
+      [
+        "gojobs",
+        "gw-joblink"
       ]
     ]
   }
