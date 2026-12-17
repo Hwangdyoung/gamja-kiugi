@@ -7,7 +7,7 @@ const MAX = 14;
 const TICKS = [0, 2, 4, 7, 14];
 
 /* 폰 화면 밖의 발표용 시연 도구. 실제 앱에서는 마지막 접속일로 자동 계산된다. */
-export default function DemoPanel({ ready, days, onDays, mood, message, appName, notifyOn, onReopen, onReset, clock = 'auto', onClock, sky = 'auto', onSky, demo = null }) {
+export default function DemoPanel({ ready, days, onDays, mood, message, appName, notifyOn, onReopen, onReset, onQuickStart, clock = 'auto', onClock, sky = 'auto', onSky, demo = null }) {
   const decision = notifyDecision(days, notifyOn);
   return (
     <aside className="demo" aria-label="시연 도구">
@@ -17,10 +17,15 @@ export default function DemoPanel({ ready, days, onDays, mood, message, appName,
       </div>
       <p className="demo-desc">실제 앱에서는 마지막 접속일로 자동 계산돼요. 여기서는 미접속 일수를 직접 바꿔 봅니다.</p>
 
-      {!ready ? (
-        <p className="demo-empty">폰 화면에서 시작 설정을 마치면 사용할 수 있어요.</p>
-      ) : (
-        <>
+      {!ready && (
+        <div className="demo-block demo-quick">
+          <p className="demo-empty">시작 설정을 건너뛰고 시연용 감자로 바로 들어갈 수 있어요. (강원대 2학년 · 미디어·콘텐츠 마케팅형)</p>
+          <button type="button" className="btn outline sm" onClick={onQuickStart}>
+            시연용으로 바로 시작
+          </button>
+        </div>
+      )}
+      <>
           <div className="demo-block">
             <label htmlFor="days" className="demo-label">
               마지막 접속 후 <b>{days}일</b>
@@ -41,7 +46,7 @@ export default function DemoPanel({ ready, days, onDays, mood, message, appName,
             </div>
           )}
 
-          {demo && <DemoShortcuts {...demo} className="demo-block" />}
+          {ready && demo && <DemoShortcuts {...demo} className="demo-block" />}
 
           <dl className="demo-facts">
             <div>
@@ -81,8 +86,7 @@ export default function DemoPanel({ ready, days, onDays, mood, message, appName,
               처음부터 다시
             </button>
           </div>
-        </>
-      )}
+      </>
     </aside>
   );
 }

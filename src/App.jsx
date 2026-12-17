@@ -678,6 +678,20 @@ export default function App() {
           setTab('home');
         }}
         onReset={reset}
+        onQuickStart={() => {
+          // 발표 때 시작 설정을 건너뛰는 시연용 감자 (실제 사람 이름이 아닌 예시 프로필)
+          setGuest(true);
+          try {
+            localStorage.setItem('gamja:guest', '1');
+          } catch {
+            /* 무시 */
+          }
+          setShowLogin(false);
+          setProfile({ name: '감자', school: '강원대학교', grade: 2, major: 'dmc', track: 'mkt' });
+          setWelcomed(true);
+          setDetailId(null);
+          setTab('home');
+        }}
         clock={clock}
         onClock={setClock}
         sky={sky}
