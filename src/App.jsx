@@ -491,6 +491,13 @@ export default function App() {
   // 처음 홈에 오면 감자 사용법 안내
   const showTour = !!profile && !needLogin && !showWelcome && !detail && tab === 'home' && !prefs.tourDone;
   // 탭 안내: 홈 안내를 마친 뒤(또는 4번째 단계부터 다른 탭으로 넘어가면) 탭을 처음 열 때 한 번
+  // 홈 안내 4번째에서 '하러 가기'로 넘어오면, 전에 본 탭 안내라도 처음부터 다시 보여 준다
+  useEffect(() => {
+    if (!prefs.tourDone && tourStep === 3 && GUIDES[tab] && prefs.guided?.[tab]) {
+      setPrefs((p) => ({ ...p, guided: { ...p.guided, [tab]: false } }));
+      setGuideStep((g) => ({ ...g, [tab]: 0 }));
+    }
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   const guideTab = !!profile && !needLogin && !showWelcome && !detail && GUIDES[tab] && !prefs.guided?.[tab] ? tab : null;
   const showGuide = !!guideTab && (prefs.tourDone || tourStep >= 3);
   if (!authReady) {
@@ -678,6 +685,7 @@ export default function App() {
             step={guideStep[guideTab] ?? 0}
             onStep={(n) => setGuideStep((g) => ({ ...g, [guideTab]: n }))}
             label="화면 안내"
+            firstDelay="0.7s"
             doneLabel={!prefs.tourDone && tourStep < 4 ? '홈으로' : undefined}
             onDone={() => {
               setPrefs((p) => ({ ...p, guided: { ...p.guided, [guideTab]: true } }));

@@ -60,7 +60,7 @@ export const GUIDES = {
 const PAD = 8;
 
 /* steps: 보여 줄 단계들, step/onStep: 지금 단계 (홈을 떠났다 와도 이어지게 바깥에서 들고 있다) */
-export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone, label = '감자 사용법', doneLabel = '시작!' }) {
+export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone, label = '감자 사용법', doneLabel = '시작!', firstDelay = '2s' }) {
   const [own, setOwn] = useState(0);
   const i = stepAt ?? own;
   const setI = (f) => {
@@ -166,7 +166,7 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
       <i className="tour-shade" style={{ left: hole.x, top: hole.y, width: hole.w, height: hole.h }} />
       {box && <i key={`ring-${i}`} className="tour-ring" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
-      <div ref={cardRef} className="tour-card" style={{ ...cardStyle, '--card-delay': i === 0 ? '2s' : '1.2s' }} key={i}>
+      <div ref={cardRef} className="tour-card" style={{ ...cardStyle, '--card-delay': i === 0 ? firstDelay : '1.2s' }} key={i}>
         <span className="tour-count">
           {i + 1} / {steps.length}
         </span>
