@@ -22,7 +22,7 @@ import Path from './screens/Path.jsx';
 import Community from './screens/Community.jsx';
 import TabBar from './components/TabBar.jsx';
 import Me from './screens/Me.jsx';
-import Tour from './components/Tour.jsx';
+import Tour, { GUIDES } from './components/Tour.jsx';
 import DemoPanel from './components/DemoPanel.jsx';
 import DemoShortcuts from './components/DemoShortcuts.jsx';
 import { BackIcon } from './components/Icons.jsx';
@@ -347,6 +347,9 @@ export default function App() {
       ?.writeText(resumeText(profile, progress, log))
       .then(() => setToast('이력서 초안을 복사했어요. 메모장이나 지원서에 붙여 넣어 보세요.'))
       .catch(() => setToast('복사하지 못했어요.'));
+  // 홈 안내 단계 (다른 화면에 갔다 와도 처음부터 다시 하지 않게 여기서 들고 있다)
+  const [tourStep, setTourStep] = useState(0);
+  const [guideStep, setGuideStep] = useState({}); // 탭별 안내 단계 (나갔다 와도 이어서)
   const goTab = (t) => {
     setDetailId(null);
     setPathStart(null);
@@ -368,6 +371,8 @@ export default function App() {
   };
 
   const reset = () => {
+    setTourStep(0);
+    setGuideStep({});
     setDemoBak(null);
     setDemoNagId(null);
     storage.clear();
@@ -450,7 +455,9 @@ export default function App() {
     sky,
     onSky: setSky,
     onTour: () => {
-      setPrefs((p) => ({ ...p, tourDone: false }));
+      setPrefs((p) => ({ ...p, tourDone: false, guided: {} }));
+      setTourStep(0);
+      setGuideStep({});
       goTab('home');
     },
     days,
@@ -483,6 +490,9 @@ export default function App() {
   const showWelcome = authReady && !welcomed;
   // 처음 홈에 오면 감자 사용법 안내
   const showTour = !!profile && !needLogin && !showWelcome && !detail && tab === 'home' && !prefs.tourDone;
+  // 탭 안내: 홈 안내를 마친 뒤(또는 4번째 단계부터 다른 탭으로 넘어가면) 탭을 처음 열 때 한 번
+  const guideTab = !!profile && !needLogin && !showWelcome && !detail && GUIDES[tab] && !prefs.guided?.[tab] ? tab : null;
+  const showGuide = !!guideTab && (prefs.tourDone || tourStep >= 3);
   if (!authReady) {
     screen = null;
   } else if (showWelcome) {
@@ -660,7 +670,19 @@ export default function App() {
           </div>
         )}
 
-        {showTour && <Tour onDone={() => setPrefs((p) => ({ ...p, tourDone: true }))} />}
+        {showTour && <Tour key="home" step={tourStep} onStep={setTourStep} onDone={() => setPrefs((p) => ({ ...p, tourDone: true }))} />}
+        {showGuide && (
+          <Tour
+            key={guideTab}
+            steps={GUIDES[guideTab]}
+            step={guideStep[guideTab] ?? 0}
+            onStep={(n) => setGuideStep((g) => ({ ...g, [guideTab]: n }))}
+            label="화면 안내"
+            onDone={() => {
+              setPrefs((p) => ({ ...p, guided: { ...p.guided, [guideTab]: true } }));
+            }}
+          />
+        )}
       </div>
 
       <DemoPanel

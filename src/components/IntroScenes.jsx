@@ -27,7 +27,7 @@ function useBeats(times) {
 export function GreetScene() {
   return (
     <div className="iv-greet">
-      <p className="hero-bubble iv-bubble iv-pop">안녕, 나는 감자. 춘천에 있는 동안 같이 클래?</p>
+      <p className="hero-bubble iv-bubble iv-pop">안녕, 나는 감자야! 잘 부탁해.</p>
       <span className="greet-potato">
         <span className="greet-body">
           <Mascot mood="happy" size={176} />

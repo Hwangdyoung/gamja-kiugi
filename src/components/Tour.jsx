@@ -19,29 +19,63 @@ export const TOUR_STEPS = [
   {
     sel: '.home-stats',
     title: '개수랑 기운',
-    body: '가진 개수와 내 기운이야. 기운은 하루에 조금씩 빠져. 기록 3개마다 머리 위 싹이 한 칸씩 자라.',
+    body: '위 숫자는 모아 둔 물·햇빛·거름이야. 기운은 나한테 물·햇빛·거름을 안 준 날마다 조금씩 줄어서, 바닥나면 내가 시들시들해져. 옆 아이콘을 눌러 나한테 주면 다시 차올라. 기록 3개마다 머리 위 싹이 한 칸씩 자라.',
   },
   {
     sel: '.home-float',
     title: '다음 할 일',
-    body: '지금 학년에 할 일을 하나씩 알려 줄게. 하고 나서 로드맵에 한 줄 남기면 거름이 생겨.',
+    body: '지금 학년에 할 일을 하나씩 알려 줄게. 하고 나서 로드맵에 한 줄 남기면 거름이 생겨. "하러 가기"를 누르면 로드맵에서 더 자세히 알려 줄게.',
   },
   {
     sel: '.tabbar',
     title: '아래 탭',
-    body: '기회 · 로드맵 · 홈 · 커뮤니티 · 나. 선배 조언과 질문은 커뮤니티, 스크랩과 설정은 맨 오른쪽 "나"에 있어.',
+    body: '기회 · 로드맵 · 홈 · 커뮤니티 · 나. 탭을 처음 열면 거기서 쓰는 법을 하나씩 알려 줄게.',
   },
 ];
 
+/* 탭마다 처음 열었을 때 한 번 나오는 자세한 안내 (홈 안내를 마친 뒤) */
+export const GUIDES = {
+  opps: [
+    { sel: '.seg', title: '기회 찾기', body: '춘천과 온라인에서 할 수 있는 공모전 · 서포터즈 · 인턴 · 채용을 모았어. "경험 쌓기"는 대외활동, "일 경험·채용"은 인턴과 채용이야.' },
+    { sel: '.chips', title: '유형으로 거르기', body: '보고 싶은 유형만 골라. 여러 개 같이 골라도 되고, "온라인"을 켜면 춘천 밖에서도 할 수 있는 것만 보여.' },
+    { sel: '.opp-group', title: '열어 보고 스크랩', body: '기회를 눌러 원문을 열거나 스크랩하면 햇빛이 생겨. 스크랩한 건 마감이 다가오면 내가 챙겨 줄게.' },
+  ],
+  path: [
+    { sel: '.rmap', title: '학년별 로드맵', body: '1학년 탐색부터 4학년 지원까지 네 단계야. 학년 동그라미를 누르면 그 학년 할 일이 아래에 나와.' },
+    { sel: '.rm-panel', title: '할 일과 한 줄 기록', body: '학년마다 할 일이 세 개씩 있어. 하나 끝내면 체크하고 한 줄 남겨 줘. 그러면 거름이 생겨.' },
+    { sel: '.path .seg', title: '내 기록', body: '남긴 한 줄은 "내 기록"에 모여. 자소서나 이력서 쓸 때 그대로 꺼내 쓰면 돼.' },
+  ],
+  community: [
+    { sel: '.cm-cats', title: '게시판', body: '선배 조언 · 질문 · 후기 · 자유 게시판이 있어. 해 본 사람 이야기를 먼저 읽어 봐.' },
+    { sel: '.cm-list', title: '쪽지 읽기', body: '글을 누르면 자세히 볼 수 있어. 도장을 찍어 공감하거나 댓글로 물어봐도 돼.' },
+    { sel: '.fab', title: '글쓰기', body: '궁금한 게 있으면 여기서 물어봐. 글을 쓰려면 로그인이 필요해.' },
+  ],
+  me: [
+    { sel: '.me-tools', title: '스크랩 · 일정 · 설정', body: '스크랩한 기회, 마감 일정, 알림과 화면 설정이 여기 있어.' },
+    { sel: '.me-next', title: '다음 할 일', body: '지금 학년에 남은 할 일을 다시 보여 줘.' },
+    { sel: '.me-quiz', title: '감자 유형 테스트', body: '8문항으로 나한테 잘 맞는 기회 유형을 찾아 줘.' },
+  ],
+};
+
 const PAD = 8;
 
-export default function Tour({ onDone }) {
-  const [i, setI] = useState(0);
+/* steps: 보여 줄 단계들, step/onStep: 지금 단계 (홈을 떠났다 와도 이어지게 바깥에서 들고 있다) */
+export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone, label = '감자 사용법' }) {
+  const [own, setOwn] = useState(0);
+  const i = stepAt ?? own;
+  const setI = (f) => {
+    const n = typeof f === 'function' ? f(i) : f;
+    if (n >= steps.length) return onDone();
+    if (onStep) onStep(n);
+    else setOwn(n);
+  };
   const [box, setBox] = useState(null); // 뚫을 곳 (폰 화면 기준 좌표)
   const [size, setSize] = useState({ w: 0, h: 0 });
   const ref = useRef(null);
-  const step = TOUR_STEPS[i];
-  const last = i === TOUR_STEPS.length - 1;
+  const cardRef = useRef(null);
+  const [cardH, setCardH] = useState(190); // 설명 카드 높이 (글이 길면 커진다)
+  const step = steps[i] ?? steps[0];
+  const last = i === steps.length - 1;
   const next = () => (last ? onDone() : setI((n) => n + 1));
 
   // 알려 줄 곳의 위치를 잰다 (화면 크기가 바뀌거나 감자가 움직여도 다시)
@@ -83,13 +117,17 @@ export default function Tour({ onDone }) {
     };
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useLayoutEffect(() => {
+    if (cardRef.current) setCardH(cardRef.current.offsetHeight);
+  }, [i, size.w, step.sel]);
+
   // 설명 카드는 뚫린 곳 아래 공간이 넉넉하면 아래, 아니면 위에
-  const below = box && box.y + box.h + 190 < size.h;
+  const below = box && box.y + box.h + 12 + cardH + 12 < size.h;
   const cardStyle = !box ? { top: '30%' } : below ? { top: box.y + box.h + 12 } : { bottom: size.h - box.y + 12 };
   const hole = box ?? { x: 0, y: 0, w: 0, h: 0 };
 
   return (
-    <div className="tour" ref={ref} role="dialog" aria-modal="true" aria-label="감자 사용법">
+    <div className="tour" ref={ref} role="dialog" aria-modal="true" aria-label={label}>
       {/* 뚫린 곳을 뺀 네 조각만 덮어서, 뚫린 곳은 그대로 누를 수 있게 */}
       <i className="tour-dim" style={{ left: 0, top: 0, right: 0, height: Math.max(0, hole.y) }} />
       <i className="tour-dim" style={{ left: 0, top: hole.y + hole.h, right: 0, bottom: 0 }} />
@@ -97,9 +135,9 @@ export default function Tour({ onDone }) {
       <i className="tour-dim" style={{ left: hole.x + hole.w, top: hole.y, right: 0, height: hole.h }} />
       {box && <i key={`ring-${i}`} className="tour-ring" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} />}
 
-      <div className="tour-card" style={{ ...cardStyle, '--card-delay': i === 0 ? '2s' : '1.2s' }} key={i}>
+      <div ref={cardRef} className="tour-card" style={{ ...cardStyle, '--card-delay': i === 0 ? '2s' : '1.2s' }} key={i}>
         <span className="tour-count">
-          {i + 1} / {TOUR_STEPS.length}
+          {i + 1} / {steps.length}
         </span>
         <b>{step.title}</b>
         <p>{step.body}</p>

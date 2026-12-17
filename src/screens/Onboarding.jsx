@@ -46,6 +46,14 @@ export default function Onboarding({
   const [page, setPage] = useState("intro");
   const [step, setStep] = useState("school");
   const [slide, setSlide] = useState(0);
+  // 이미 본 장으로 돌아오면 화살표를 기다리지 않고 바로 보여 준다
+  const [maxSeen, setMaxSeen] = useState(0);
+  const [revisit, setRevisit] = useState(false);
+  const go = (n) => {
+    setRevisit(n <= maxSeen);
+    setMaxSeen((m) => Math.max(m, n));
+    setSlide(n);
+  };
   const top = useRef(null);
   // 쪽을 넘기면 맨 위부터 보여준다
   useEffect(() => {
@@ -113,7 +121,7 @@ export default function Onboarding({
           전공 경험, 여기서도 쌓여요.
         </h1>
       ),
-      desc: "학년과 계열, 관심 직무만 고르면 학교 다니는 동안 할 일과 지금 열린 기회를 보여드려요. 남긴 기록은 어디에 지원하든 써요.",
+      desc: "학년과 계열, 관심 직무만 고르면 재학 기간 동안 할 일과 지원할 만한 공모전·대외활동을 골라 드려요. 남긴 기록은 자소서 쓸 때 그대로 꺼내 쓰면 돼요.",
     },
     { visual: <RoadScene />, ...HOW[0] },
     { visual: <OppScene />, ...HOW[1] },
@@ -135,7 +143,16 @@ export default function Onboarding({
 
       {/* 장이 바뀌면 새로 그려져서 그림과 글이 아래에서 다시 올라온다 */}
       <div key={slide} className="intro-page">
-        <div className="intro-visual">{cur.visual}</div>
+        <div className="intro-visual">
+          {slide > 0 ? (
+            <div className="intro-shot">
+              <span className="intro-example">예시 화면</span>
+              {cur.visual}
+            </div>
+          ) : (
+            cur.visual
+          )}
+        </div>
         <div className="intro-text">
           {typeof cur.title === "string" ? (
             <h1 className="feature-title">{cur.title}</h1>
@@ -146,13 +163,13 @@ export default function Onboarding({
         </div>
       </div>
 
-      <footer className={`intro-nav${last ? " last" : ""}`}>
+      <footer className={`intro-nav${last ? " last" : ""}${revisit ? " seen" : ""}`}>
         {slide > 0 ? (
           <button
             type="button"
             className="intro-back"
             aria-label="이전"
-            onClick={() => setSlide((n) => n - 1)}
+            onClick={() => go(slide - 1)}
           >
             <ChevronIcon size={26} />
           </button>
@@ -174,7 +191,7 @@ export default function Onboarding({
             type="button"
             className="intro-next"
             aria-label="다음"
-            onClick={() => setSlide((n) => n + 1)}
+            onClick={() => go(slide + 1)}
           >
             <ChevronIcon size={26} />
           </button>

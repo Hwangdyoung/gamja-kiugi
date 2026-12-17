@@ -768,6 +768,40 @@
         "gw-joblink"
       ]
     ],
+    "social.law": [
+      [
+        "gw-joblink"
+      ],
+      [
+        "policy-reporters",
+        "kosaf-mentor"
+      ],
+      [
+        "moel-gw-intern",
+        "future-work-experience"
+      ],
+      [
+        "gojobs",
+        "gw-joblink"
+      ]
+    ],
+    "social.welfare": [
+      [
+        "kosaf-mentor"
+      ],
+      [
+        "kosaf-mentor",
+        "cc-talent-supporters"
+      ],
+      [
+        "nhis-intern",
+        "work24-chuncheon"
+      ],
+      [
+        "gw-joblink",
+        "redcross-gw-jobs"
+      ]
+    ],
     "biz.office": [
       [
         "cc-talent-supporters",
