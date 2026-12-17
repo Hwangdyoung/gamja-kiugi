@@ -166,13 +166,13 @@ export default function SettingsPanel({
         <div className="set-list">
           {confirmReset ? (
             <div className="set-confirm">
-              <p>이 기기의 프로필·기록·스크랩을 모두 지울까요? 되돌릴 수 없어요.</p>
+              <p>이 기기의 프로필·기록·스크랩을 모두 삭제할까요? 되돌릴 수 없어요.</p>
               <span className="set-confirm-actions">
                 <button type="button" className="btn outline sm" onClick={() => setConfirmReset(false)}>
                   취소
                 </button>
                 <button type="button" className="btn danger sm" onClick={onReset}>
-                  모두 지우기
+                  모두 삭제
                 </button>
               </span>
             </div>

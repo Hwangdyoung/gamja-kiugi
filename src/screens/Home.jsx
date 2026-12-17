@@ -169,7 +169,7 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
               ))}
             </span>
             <b className="grow-count">
-              기록 {progress.count} / {progress.total}
+              할 일 {progress.count} / {progress.total}
             </b>
           </div>
         </div>

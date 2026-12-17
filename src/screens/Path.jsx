@@ -8,7 +8,15 @@ import { SECTIONS, split } from '../components/RecordEditor.jsx';
 import { ddayLabel } from '../lib/opportunities.js';
 import { MAJORS } from '../lib/data.js';
 import { recordsOf } from '../lib/resume.js';
+import { extrasOf } from '../lib/roadmap.js';
 import { getPhoto } from '../lib/photos.js';
+
+// 본문 미리보기: '■ 맡은 일' 같은 칸 이름 줄은 빼고 쓴 글만
+const plain = (body) =>
+  body
+    .split('\n')
+    .filter((l) => l.trim() && !l.trim().startsWith('■'))
+    .join(' ');
 
 const fmt = (iso) => {
   if (!iso) return '';
@@ -30,7 +38,7 @@ export function PhotoStrip({ ids = [], size = 'sm' }) {
 }
 
 /* 할 일 한 줄: 누르면 설명·관련 기회·기록이 펼쳐진다. 끝내면 메모장처럼 따로 펼쳐 기록을 남긴다 */
-function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOpen }) {
+function Task({ task, entry, extras = [], opps, today, open, onToggle, onWrite, onAdd, onClear, onOpen }) {
   const done = !!entry;
   return (
     <li className={`task${done ? ' done' : ''}${open ? ' open' : ''}`}>
@@ -76,7 +84,7 @@ function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOp
                   {entry.at && <small>{fmt(entry.at)}</small>}
                 </span>
                 <span className="record-title">{entry.note || '기록 없이 완료했어요.'}</span>
-                {entry.body && <span className="record-body">{entry.body}</span>}
+                {entry.body && <span className="record-body">{plain(entry.body)}</span>}
                 <PhotoStrip ids={entry.photos} />
               </button>
               <span className="record-actions">
@@ -84,13 +92,30 @@ function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOp
                   수정하기
                 </button>
                 <button type="button" className="link" onClick={() => onClear(task.id)}>
-                  기록 지우기
+                  기록 삭제
                 </button>
               </span>
+              {/* 같은 할 일로 한 활동이 여럿이면 기록을 더 붙인다 */}
+              {extras.length > 0 && (
+                <ul className="record-more">
+                  {extras.map((x) => (
+                    <li key={x.key}>
+                      <button type="button" onClick={() => onWrite(x.key)}>
+                        <span>{x.note || '기록 없이 완료'}</span>
+                        {x.at && <small>{fmt(x.at)}</small>}
+                        <ChevronIcon size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <button type="button" className="btn outline sm record-add" onClick={onAdd}>
+                + 기록 추가
+              </button>
             </div>
           ) : (
             <button type="button" className="btn outline sm" onClick={() => onWrite(task.id)}>
-              했어요 · 기록 남기기
+              완료 · 기록 작성
             </button>
           )}
         </div>
@@ -107,14 +132,30 @@ function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOp
    아래 버튼으로 이력서 초안 복사 */
 const RINGS = 7;
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
+const SHOW = 3; // 한 장에 보이는 기록 줄 수. 넘치면 두 줄 + '외 N개 · 전체 보기'
+function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite, onAdd, onClear }) {
   const recs = recordsOf(progress, log);
   const [view, setView] = useState(null); // 자세히 보는 기록 id
+  const [all, setAll] = useState(null); // 전체 목록을 펼친 학년
+  const [askDel, setAskDel] = useState(false);
   const viewing = view && recs.find((r) => r.id === view);
   const phone = typeof document !== 'undefined' ? document.querySelector('.phone') : null;
-  const { grow, count, total, stages } = progress;
+  const { grow, count, records, total, stages } = progress;
   const grad = count >= total; // 할 일을 다 마치면 학사모
-  const left = grow < 4 ? (grow + 1) * 3 - count : 0; // 기록 3개마다 싹 한 칸
+  const left = grow < 4 ? (grow + 1) * 3 - records : 0; // 기록 3개마다 싹 한 칸
+  const open = (id) => {
+    setAskDel(false);
+    setView(id);
+  };
+  const row = (r) => (
+    <li key={r.id}>
+      <button type="button" className="rec-item" onClick={() => open(r.id)} aria-label={`${r.note || r.t} 자세히 보기`}>
+        <span className="rec-title">{r.note || '기록 없이 완료'}</span>
+        {r.at && <time>{fmt(r.at)}</time>}
+        <ChevronIcon size={14} />
+      </button>
+    </li>
+  );
   const hasAt = (i) => recs.some((r) => r.grade === stages[i].grade);
   // 처음 펼치는 장: 지금 학년에 기록이 있으면 그 장, 없으면 기록이 있는 마지막 학년, 그것도 없으면 지금 학년
   const [page, setPage] = useState(() => {
@@ -138,7 +179,7 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
       <div className="rec-page">
         <header className="rec-head">
           <h3>
-            감자 기록장 <em>{count}개</em>
+            감자 기록장 <em>{records}개</em>
           </h3>
           <div className="rec-stickers">
             <span className="rec-sticker">
@@ -169,25 +210,31 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
 
         <div className="rec-lines">
           <section className={`rec-grade g${s.grade}`}>
-            <h4>
-              {s.grade}학년 <span>{s.label}</span>
-            </h4>
+            <div className="rec-grade-head">
+              <h4>
+                {s.grade}학년 <span>{s.label}</span>
+              </h4>
+              {/* 로드맵 할 일 말고 한 활동(동아리·알바·대외활동 등)도 그 학년 장에 적는다 */}
+              <button type="button" className="rec-add" onClick={() => onAdd({ grade: s.grade })}>
+                + 다른 활동
+              </button>
+            </div>
             {mine.length ? (
               <ul>
                 {/* 장 크기는 고정(처음의 아담한 크기): 기록 하나는 한 줄(제목 · 날짜 ›), 누르면 자세히 펼친다 */}
-                {mine.map((r) => (
-                  <li key={r.t}>
-                    <button type="button" className="rec-item" onClick={() => setView(r.id)} aria-label={`${r.note || r.t} 자세히 보기`}>
-                      <span className="rec-title">{r.note || '기록 없이 완료'}</span>
-                      {r.at && <time>{fmt(r.at)}</time>}
+                {(mine.length > SHOW ? mine.slice(0, SHOW - 1) : mine).map(row)}
+                {mine.length > SHOW && (
+                  <li>
+                    <button type="button" className="rec-item rec-all" onClick={() => setAll(s.grade)}>
+                      <span className="rec-title">외 {mine.length - (SHOW - 1)}개 · 전체 보기</span>
                       <ChevronIcon size={14} />
                     </button>
                   </li>
-                ))}
+                )}
               </ul>
             ) : (
               <div className="rec-empty">
-                <p>{count ? '이 학년 장은 아직 비어 있어요.' : '아직 첫 줄을 기다리는 중이에요.'}</p>
+                <p>{records ? '이 학년 장은 아직 비어 있어요.' : '아직 첫 줄을 기다리는 중이에요.'}</p>
                 <p className="muted small">할 일을 끝내고 기록을 남기면 여기에 모여요. 4학년 때 이력서 재료가 돼요.</p>
                 <button type="button" className="btn outline sm" onClick={() => onGo(i)}>
                   {s.grade}학년 할 일 보기
@@ -244,6 +291,53 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
         </>
       )}
 
+      {all &&
+        !viewing &&
+        phone &&
+        createPortal(
+          <div className="f-sheet-wrap">
+            <button type="button" className="f-dim" aria-label="목록 닫기" onClick={() => setAll(null)} />
+            <div className="f-sheet rec-detail" role="dialog" aria-modal="true" aria-label={`${all}학년 기록 전체`}>
+              <div className="f-head">
+                <b>
+                  {all}학년 기록 <em className="rec-all-n">{recs.filter((r) => r.grade === all).length}개</em>
+                </b>
+                <button type="button" className="icon-btn" aria-label="닫기" onClick={() => setAll(null)}>
+                  <XIcon size={20} />
+                </button>
+              </div>
+              <ul className="rec-all-list">
+                {recs
+                  .filter((r) => r.grade === all)
+                  .map((r) => (
+                    <li key={r.id}>
+                      <button type="button" onClick={() => open(r.id)}>
+                        <small>
+                          {r.tag}
+                          {r.task && ` · ${r.t}`}
+                        </small>
+                        <b>{r.note || '기록 없이 완료'}</b>
+                        {r.at && <time>{fmt(r.at)}</time>}
+                        <ChevronIcon size={16} />
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+              <button
+                type="button"
+                className="btn outline block"
+                onClick={() => {
+                  setAll(null);
+                  onAdd({ grade: all });
+                }}
+              >
+                + 다른 활동 기록
+              </button>
+            </div>
+          </div>,
+          phone,
+        )}
+
       {viewing &&
         phone &&
         createPortal(
@@ -252,7 +346,8 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
             <div className="f-sheet rec-detail" role="dialog" aria-modal="true" aria-label="기록 자세히">
               <div className="f-head">
                 <small>
-                  {viewing.grade}학년 · {viewing.tag} · {viewing.t}
+                  {viewing.grade}학년 · {viewing.tag}
+                  {viewing.task && ` · ${viewing.t}`}
                 </small>
                 <button type="button" className="icon-btn" aria-label="닫기" onClick={() => setView(null)}>
                   <XIcon size={20} />
@@ -283,18 +378,41 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
               <div className="rd-note">
                 <PhotoStrip ids={viewing.photos} size="lg" />
               </div>
-              {onWrite && (
-                <button
-                  type="button"
-                  className="btn primary block"
-                  onClick={() => {
-                    setView(null);
-                    onWrite(viewing.id);
-                  }}
-                >
-                  수정하기
-                </button>
-              )}
+              <div className="rd-actions">
+                {askDel ? (
+                  <>
+                    <span>이 기록을 삭제할까요?</span>
+                    <button
+                      type="button"
+                      className="link danger-link"
+                      onClick={() => {
+                        onClear(viewing.id);
+                        setView(null);
+                      }}
+                    >
+                      삭제
+                    </button>
+                    <button type="button" className="link" onClick={() => setAskDel(false)}>
+                      취소
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="link danger-link" onClick={() => setAskDel(true)}>
+                    기록 삭제
+                  </button>
+                )}
+              </div>
+              <button
+                type="button"
+                className="btn primary block"
+                onClick={() => {
+                  setView(null);
+                  setAll(null);
+                  onWrite(viewing.id);
+                }}
+              >
+                수정하기
+              </button>
             </div>
           </div>,
           phone,
@@ -390,7 +508,7 @@ function RoadMap({ progress, mood, picked, onPick }) {
 }
 
 /* 내 로드맵: 위는 길 지도(어디까지 왔는지 한눈에), 아래는 고른 학년의 할 일. 탭으로 로드맵 / 내 기록 */
-export default function Path({ profile, mood = 'happy', progress, log, items, today, onWrite, onClear, onOpen, onCopyResume, startView = null, outfit = null }) {
+export default function Path({ profile, mood = 'happy', progress, log, items, today, onWrite, onAddRecord, onClear, onOpen, onCopyResume, startView = null, outfit = null }) {
   const track = MAJORS[profile.major].tracks[profile.track];
   const [view, setView] = useState(startView === 'rec' ? 'rec' : 'map');
   const [picked, setPicked] = useState(typeof startView === 'number' ? startView : progress.current);
@@ -401,6 +519,7 @@ export default function Path({ profile, mood = 'happy', progress, log, items, to
   };
   const s = progress.stages[picked];
   const n = s.tasks.filter(progress.isDone).length;
+  const extras = extrasOf(log, progress.stages);
 
   return (
     <div className="screen path">
@@ -418,12 +537,12 @@ export default function Path({ profile, mood = 'happy', progress, log, items, to
         </button>
         <button type="button" role="tab" aria-selected={view === 'rec'} onClick={() => setView('rec')}>
           내 기록
-          <small>{progress.count}</small>
+          <small>{progress.records}</small>
         </button>
       </div>
 
       {view === 'rec' ? (
-        <Records progress={progress} log={log} mood={mood} outfit={outfit} onCopyResume={onCopyResume} onGo={go} onWrite={onWrite} />
+        <Records progress={progress} log={log} mood={mood} outfit={outfit} onCopyResume={onCopyResume} onGo={go} onWrite={onWrite} onAdd={onAddRecord} onClear={onClear} />
       ) : (
         <>
           <RoadMap progress={progress} mood={mood} picked={picked} onPick={setPicked} />
@@ -450,6 +569,8 @@ export default function Path({ profile, mood = 'happy', progress, log, items, to
                   key={t.id}
                   task={t}
                   entry={log[t.id]}
+                  extras={extras.filter((x) => x.task === t.id)}
+                  onAdd={() => onAddRecord({ task: t.id, grade: s.grade })}
                   opps={t.own ? items.filter((it) => it.step === picked) : []}
                   today={today}
                   open={openId === t.id}

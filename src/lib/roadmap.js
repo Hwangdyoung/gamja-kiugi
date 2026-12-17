@@ -55,11 +55,26 @@ export const GRADES = [
 /* 진행 상황. log = { [할 일 id]: { note, at } }
    - current: 지금 학년의 단계(학년을 모르면 아직 덜 한 첫 단계)
    - next: 다음에 할 일. 지금 학년 → 그 뒤 학년 → 지나간 학년에서 안 한 것 순서로 찾는다 */
+/* 할 일 기록 말고 더 남긴 기록. log 안에 'x.'로 시작하는 키로 같이 둔다(기기 저장·계정 동기화가 그대로 따라간다).
+   { x.키: { task: 할 일 id 또는 null(로드맵 밖 다른 활동), grade, note, body, photos, at } }
+   할 일에 붙인 추가 기록은 그 할 일을 끝냈을 때만 센다 */
+export const isExtra = (key) => key.startsWith('x.');
+export const newRecordKey = () => `x.${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+export function extrasOf(log = {}, stages = []) {
+  const ids = new Set(stages.flatMap((s) => s.tasks.map((t) => t.id)));
+  return Object.entries(log)
+    .filter(([k, r]) => isExtra(k) && r && (r.task ? ids.has(r.task) && log[r.task] : stages.some((s) => s.grade === r.grade)))
+    .map(([key, r]) => ({ key, ...r }))
+    .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+}
+
 export function progressOf(profile, log = {}) {
   const stages = roadmap(profile);
   const isDone = (t) => !!log[t.id];
   const total = stages.reduce((n, s) => n + s.tasks.length, 0);
   const count = stages.reduce((n, s) => n + s.tasks.filter(isDone).length, 0);
+  // 감자는 끝낸 할 일 수가 아니라 남긴 기록 수(할 일 기록 + 추가 기록 + 다른 활동)로 큰다
+  const records = count + extrasOf(log, stages).length;
   const firstOpen = stages.findIndex((s) => s.tasks.some((t) => !isDone(t)));
   const current = profile?.grade ? Math.min(profile.grade, 4) - 1 : Math.max(firstOpen, 0);
   const order = [...stages.keys()].filter((i) => i >= current).concat([...stages.keys()].filter((i) => i < current));
@@ -71,7 +86,7 @@ export function progressOf(profile, log = {}) {
       break;
     }
   }
-  return { stages, total, count, current, next, isDone, grow: Math.min(4, Math.floor(count / 3)) };
+  return { stages, total, count, records, current, next, isDone, grow: Math.min(4, Math.floor(records / 3)) };
 }
 
 /* 예전 4단계 체크(done: [bool x4])를 기록으로 옮긴다. 기록 내용은 비어 있다 */

@@ -43,7 +43,7 @@ export const GUIDES = {
   ],
   path: [
     { sel: '.rmap', title: '학년별 로드맵', body: '1학년 탐색부터 4학년 지원까지 네 단계야. 학년 동그라미를 누르면 그 학년 할 일이 아래에 나와.' },
-    { sel: '.rm-panel', title: '할 일과 기록', body: '학년마다 할 일이 세 개씩 있어. 하나 끝내면 "했어요 · 기록 남기기"를 눌러 메모장처럼 길게 쓰고 사진도 붙여 줘. 그러면 거름이 생겨.' },
+    { sel: '.rm-panel', title: '할 일과 기록', body: '학년마다 할 일이 세 개씩 있어. 하나 끝내면 "완료 · 기록 작성"을 눌러 메모장처럼 길게 쓰고 사진도 붙여 줘. 그러면 거름이 생겨.' },
     { sel: '.path .seg', title: '내 기록', body: '남긴 한 줄은 "내 기록"에 모여. 자소서나 이력서 쓸 때 그대로 꺼내 쓰면 돼.' },
   ],
   community: [
@@ -181,7 +181,7 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
             <span className="tour-hint">"하러 가기"를 눌러 봐</span>
           ) : (
             <button type="button" className="pill tour-next" onClick={next}>
-              {last ? doneLabel : step.tap ? '그냥 넘기기' : '다음'}
+              {last ? doneLabel : step.tap ? '넘어가기' : '다음'}
             </button>
           )}
         </div>

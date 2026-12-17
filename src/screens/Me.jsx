@@ -116,16 +116,18 @@ export default function Me({ profile, mood, progress, vital, items, all, saved, 
   const grow = progress.grow ?? 0;
   const apps = applyStats(applied);
   const full = grow >= GROW_LABELS.length - 1;
-  const toNext = PER_STAGE - (progress.count % PER_STAGE);
+  const toNext = PER_STAGE - ((progress.records ?? progress.count) % PER_STAGE);
   const pct = progress.total ? Math.round((progress.count / progress.total) * 100) : 0;
   const next = progress.next;
   // 최근 기록 두 줄 (기록한 날이 있는 것만, 최근 순)
   const titles = new Map(progress.stages.flatMap((s) => s.tasks.map((t) => [t.id, { t: t.t, grade: s.grade }])));
+  // 더 남긴 기록('x.')은 붙인 할 일 이름으로, 다른 활동은 '다른 활동'으로
+  const titleOf = (id, r) => (id.startsWith('x.') ? (r.task ? titles.get(r.task) : { t: '다른 활동', grade: r.grade }) : titles.get(id));
   const recent = Object.entries(log)
-    .filter(([id, r]) => r?.at && titles.has(id))
+    .filter(([id, r]) => r?.at && titleOf(id, r))
     .sort((a, b) => new Date(b[1].at) - new Date(a[1].at))
     .slice(0, 2)
-    .map(([id, r]) => ({ id, ...titles.get(id), note: r.note, at: new Date(r.at) }));
+    .map(([id, r]) => ({ id, ...titleOf(id, r), note: r.note, at: new Date(r.at) }));
   // 곧 마감: 스크랩 중 마감일이 남은 것 가까운 순 세 개
   const soon = open.filter((it) => (daysLeft(it, today) ?? -1) >= 0).slice(0, 3);
 
@@ -229,13 +231,13 @@ export default function Me({ profile, mood, progress, vital, items, all, saved, 
         </div>
         <div className="me-meter">
           <div className="me-meter-top">
-            <b>내 기록</b>
+            <b>끝낸 할 일</b>
             <span className="me-num">
               {progress.count}
               <small> / {progress.total}</small>
             </span>
           </div>
-          <span className="bar" role="progressbar" aria-label="내 기록" aria-valuenow={progress.count} aria-valuemin={0} aria-valuemax={progress.total}>
+          <span className="bar" role="progressbar" aria-label="끝낸 할 일" aria-valuenow={progress.count} aria-valuemin={0} aria-valuemax={progress.total}>
             <i style={{ width: `${pct}%` }} />
           </span>
           <small>{full ? '감자가 꽃까지 피웠어요. 이 기록으로 지원서를 써 보세요.' : `기록 ${toNext}개 더 남기면 감자가 한 단계 자라요.`}</small>

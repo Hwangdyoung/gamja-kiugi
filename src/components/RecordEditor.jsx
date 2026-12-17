@@ -97,7 +97,7 @@ export default function RecordEditor({ task, stage, entry, onSave, onCancel, onT
         <button type="button" className="icon-btn" aria-label="닫기" onClick={cancel}>
           <BackIcon />
         </button>
-        <span className="appbar-title">{entry ? '기록 고치기' : '기록 남기기'}</span>
+        <span className="appbar-title">{entry ? '기록 수정' : '기록 작성'}</span>
         <button type="submit" className="btn primary sm" disabled={!title.trim() || busy}>
           저장
         </button>
@@ -158,7 +158,7 @@ export default function RecordEditor({ task, stage, entry, onSave, onCancel, onT
             {photos.map((id) => (
               <li key={id}>
                 <img src={getPhoto(id) ?? ''} alt="" />
-                <button type="button" aria-label="사진 빼기" onClick={() => drop(id)}>
+                <button type="button" aria-label="사진 삭제" onClick={() => drop(id)}>
                   ×
                 </button>
               </li>
@@ -168,7 +168,7 @@ export default function RecordEditor({ task, stage, entry, onSave, onCancel, onT
                 <label className="re-add">
                   <input type="file" accept="image/*" multiple onChange={pick} disabled={busy} />
                   <span aria-hidden="true">+</span>
-                  <small>{busy ? '넣는 중' : '사진 넣기'}</small>
+                  <small>{busy ? '추가 중' : '사진 추가'}</small>
                 </label>
               </li>
             )}

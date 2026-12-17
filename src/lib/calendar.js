@@ -39,7 +39,9 @@ export function monthEvents({ year, month, all = [], saved = {}, log = {}, stage
 
   const tasks = new Map(stages.flatMap((s) => s.tasks.map((t) => [t.id, { ...t, grade: s.grade }])));
   Object.entries(log).forEach(([id, rec]) => {
-    const t = tasks.get(id);
+    // 'x.'로 시작하면 더 남긴 기록: 붙인 할 일(없으면 다른 활동)로 보여 준다
+    const extra = id.startsWith('x.');
+    const t = extra ? (rec?.task ? tasks.get(rec.task) : rec && { t: '다른 활동', grade: rec.grade }) : tasks.get(id);
     if (!t || !rec?.at) return;
     add(new Date(rec.at), { kind: 'rec', id, title: t.t, sub: rec.note ? `${t.grade}학년 · ${rec.note}` : `${t.grade}학년` });
   });

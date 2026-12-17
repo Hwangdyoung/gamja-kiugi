@@ -93,7 +93,7 @@ export default function Opportunities({ items, pastItems = [], hiddenCount, toda
           필터{tags.length > 0 && <small>{tags.length}</small>}
         </button>
         {tags.map((t) => (
-          <button key={t.k} type="button" className="f-tag" aria-label={`${t.label} 빼기`} onClick={t.off}>
+          <button key={t.k} type="button" className="f-tag" aria-label={`${t.label} 해제`} onClick={t.off}>
             {t.label}
             <XIcon size={13} />
           </button>

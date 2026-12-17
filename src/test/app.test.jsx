@@ -313,7 +313,7 @@ describe('화면 흐름', () => {
     // 처음 홈에 오면 감자 사용법 안내가 하나씩 나온다 (건너뛰면 다시 안 나옴)
     expect(screen.getByRole('dialog', { name: '감자 사용법' })).toBeTruthy();
     expect(screen.getByText('나를 눌러 봐!')).toBeTruthy();
-    fireEvent.click(screen.getByText('그냥 넘기기'));
+    fireEvent.click(screen.getByText('넘어가기'));
     expect(screen.getByText('물 · 햇빛 · 거름')).toBeTruthy();
     fireEvent.click(screen.getByText('건너뛰기'));
     expect(screen.queryByRole('dialog', { name: '감자 사용법' })).toBeNull();
@@ -365,7 +365,7 @@ describe('화면 흐름', () => {
     };
     filter([['checkbox', '인턴']]);
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
-    expect(screen.getByRole('button', { name: '인턴 빼기' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '인턴 해제' })).toBeTruthy();
     // 여러 개도 같이: 인턴 + 서포터즈
     filter([['checkbox', '서포터즈']]);
     const both = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
@@ -373,8 +373,8 @@ describe('화면 흐름', () => {
     expect(both).toContain('서포터즈');
     both.forEach((t) => expect(['인턴', '서포터즈']).toContain(t));
     // 태그의 ×로 하나씩 뺀다
-    fireEvent.click(screen.getByRole('button', { name: '인턴 빼기' }));
-    fireEvent.click(screen.getByRole('button', { name: '서포터즈 빼기' }));
+    fireEvent.click(screen.getByRole('button', { name: '인턴 해제' }));
+    fireEvent.click(screen.getByRole('button', { name: '서포터즈 해제' }));
     expect(document.querySelector('.f-tag')).toBeNull();
     fireEvent.change(screen.getByLabelText('기회 검색'), { target: { value: '재단' } });
     expect(document.querySelectorAll('.opp')).toHaveLength(2);
@@ -386,6 +386,48 @@ describe('화면 흐름', () => {
     fireEvent.click(screen.getByRole('button', { name: /건 보기$/ }));
     const types = [...document.querySelectorAll('.opp .tag:not(.online)')].map((e) => e.textContent);
     types.forEach((t) => expect(['서포터즈', '공모전', '프로젝트']).toContain(t));
+  });
+
+  it('기록 여러 개: 끝낸 할 일에 기록 추가, 학년 장에 다른 활동, 넘치면 외 N개 · 전체 보기, 삭제하면 다음 기록이 올라옴', () => {
+    start();
+    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('로드맵'));
+    const write = (title) => {
+      fireEvent.change(screen.getByLabelText(/^제목/), { target: { value: title } });
+      fireEvent.click(screen.getByText('저장'));
+    };
+    fireEvent.click(screen.getByText('완료 · 기록 작성'));
+    write('서포터즈 1기');
+    // 같은 할 일에 기록을 더 붙인다 (할 일 진행은 그대로 1개)
+    fireEvent.click(screen.getByText('+ 기록 추가'));
+    write('서포터즈 2기');
+    expect(screen.getByText('서포터즈 2기')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /로드맵/ }).textContent).toBe('로드맵1/12');
+    // 내 기록: 학년 장의 '+ 다른 활동'으로 로드맵 밖 활동도 적는다
+    fireEvent.click(screen.getByRole('tab', { name: /내 기록/ }));
+    expect(screen.getByRole('tab', { name: /내 기록/ }).textContent).toBe('내 기록2');
+    fireEvent.click(screen.getByText('+ 다른 활동'));
+    expect(screen.getByText('로드맵 밖에서 한 활동')).toBeTruthy();
+    write('교내 동아리 회장');
+    fireEvent.click(screen.getByText('+ 다른 활동'));
+    write('카페 아르바이트');
+    // 4개라 장에는 두 줄 + '외 2개 · 전체 보기'
+    expect(screen.getByText('외 2개 · 전체 보기')).toBeTruthy();
+    expect(document.querySelector('.phone .rec-head em').textContent).toBe('4개');
+    fireEvent.click(screen.getByText('외 2개 · 전체 보기'));
+    expect(document.querySelectorAll('.rec-all-list li')).toHaveLength(4);
+    // 감자는 기록 수로 큰다 (기록 4개 → 새싹)
+    fireEvent.click(screen.getByLabelText('목록 닫기'));
+    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByLabelText('홈'));
+    expect(document.querySelector('.phone .sprout').getAttribute('data-grow')).toBe('1');
+    // 할 일 기록을 지우면 그 할 일에 더 남긴 기록이 할 일 기록 자리로 올라온다
+    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('로드맵'));
+    fireEvent.click(screen.getByText('지역 기관 SNS 서포터즈'));
+    fireEvent.click(screen.getByText('기록 삭제'));
+    expect(screen.getByText('서포터즈 2기')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /로드맵/ }).textContent).toBe('로드맵1/12');
+    const log = JSON.parse(localStorage.getItem('oo-kiugi:v2')).log;
+    expect(Object.keys(log).filter((k) => k.startsWith('x.'))).toHaveLength(2);
+    expect(log['dmc.mkt.g1'].note).toBe('서포터즈 2기');
   });
 
   it('로드맵: 할 일에 기록(제목·본문) → 감자 성장, 계열을 바꿔도 공통 기록은 남는다, 기기 저장', () => {
@@ -400,7 +442,7 @@ describe('화면 흐름', () => {
     ['지역 기관 SNS 서포터즈', '진로·직무 상담 받기', '관심 직무 채용 공고 3개 읽기'].forEach((title, k) => {
       if (k > 0) fireEvent.click(screen.getByText(title));
       // 기록은 메모장처럼 따로 펼쳐서 제목 + 긴 본문을 쓴다
-      fireEvent.click(screen.getByText('했어요 · 기록 남기기'));
+      fireEvent.click(screen.getByText('완료 · 기록 작성'));
       fireEvent.change(screen.getByLabelText(/^제목/), { target: { value: `기록 ${k + 1}` } });
       if (k === 0) fireEvent.change(screen.getByLabelText(/맡은 일/), { target: { value: '카드뉴스 3편' } });
       fireEvent.click(screen.getByText('저장'));
@@ -423,7 +465,7 @@ describe('화면 흐름', () => {
     // 나 탭: 감자·이름 머리 · 성장 카드 · 스크랩/일정, 설정은 톱니
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('나'));
     expect(document.querySelector('.me-name h2').textContent).toBe('하늘');
-    expect(screen.getByRole('progressbar', { name: '내 기록' }).getAttribute('aria-valuenow')).toBe('3');
+    expect(screen.getByRole('progressbar', { name: '끝낸 할 일' }).getAttribute('aria-valuenow')).toBe('3');
     expect(screen.getByText('새싹 감자', { selector: '.me-stage' })).toBeTruthy();
     // 다음 할 일 카드와 최근 기록 두 줄
     expect(screen.getByRole('region', { name: '다음 할 일' })).toBeTruthy();
@@ -457,7 +499,7 @@ describe('화면 흐름', () => {
     fireEvent.click(screen.getByLabelText('연구형'));
     fireEvent.click(screen.getByText('저장'));
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByLabelText('홈'));
-    expect(screen.getByText('기록 2 / 12')).toBeTruthy();
+    expect(screen.getByText('할 일 2 / 12')).toBeTruthy();
 
     // 다시 열면 감자가 이름을 불러 반기고, '감자 보러 가기'를 누르면 저장된 프로필로 시작
     cleanup();

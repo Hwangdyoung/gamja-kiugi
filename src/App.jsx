@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTrack, messageFor, moodOf } from './lib/growth.js';
-import { migrateDone, progressOf } from './lib/roadmap.js';
+import { isExtra, migrateDone, newRecordKey, progressOf } from './lib/roadmap.js';
 import { buildItems, isOpen, isRecentPast, startOfToday } from './lib/opportunities.js';
 import { DEFAULT_PREFS, urgentSaved } from './lib/notify.js';
 import { nagLine, nagTarget, savedToApply } from './lib/apply.js';
@@ -329,21 +329,42 @@ export default function App() {
     setSaved((s) => ({ ...s, [id]: !s[id] }));
   };
   // 할 일을 끝내면 기록(제목 · 본문 · 사진)을 남긴다. 기록을 지우면 다시 안 한 일이 된다
-  const [writeId, setWriteId] = useState(null); // 기록을 펼쳐 쓰는 할 일
-  const recordTask = (id, data) => {
+  // write = { key, task, grade }: key가 할 일 id면 그 할 일 기록, 'x.'로 시작하면 더 남긴 기록(task가 없으면 다른 활동)
+  const [write, setWrite] = useState(null);
+  const openWrite = (key) => {
+    if (!isExtra(key)) return setWrite({ key, task: key });
+    const r = log[key];
+    if (r) setWrite({ key, task: r.task ?? null, grade: r.grade });
+  };
+  const addRecord = ({ task = null, grade }) => setWrite({ key: newRecordKey(), task, grade });
+  const recordTask = (id, data, meta) => {
     if (!log[id]) {
-      logEvent('step_done', { task: id });
+      logEvent(isExtra(id) ? 'record_added' : 'step_done', { task: meta?.task ?? id });
       reward('compost', `rec:${id}`);
       thunk('기록');
       // 마지막 할 일까지 마치면 감자가 학사모를 쓴다 (이력서 재료가 다 모인 때)
-      if (progress.count + 1 >= progress.total) setTimeout(() => setToast('할 일을 다 마쳤어요! 감자가 학사모를 받았어요. 내 기록에서 이력서 초안을 복사해 보세요.'), 900);
+      if (!isExtra(id) && progress.count + 1 >= progress.total) setTimeout(() => setToast('할 일을 다 마쳤어요! 감자가 학사모를 받았어요. 내 기록에서 이력서 초안을 복사해 보세요.'), 900);
     }
-    setLog((l) => ({ ...l, [id]: { ...data, at: l[id]?.at ?? new Date().toISOString() } }));
+    setLog((l) => ({
+      ...l,
+      [id]: { ...(isExtra(id) ? { task: meta.task ?? null, grade: meta.grade } : {}), ...data, at: l[id]?.at ?? new Date().toISOString() },
+    }));
   };
+  // 할 일 기록을 지우면 그 할 일에 더 남긴 기록 중 가장 먼저 쓴 게 할 일 기록 자리로 올라온다(없으면 다시 안 한 일)
   const clearTask = (id) =>
     setLog((l) => {
       delPhotos(l[id]?.photos);
       const { [id]: _gone, ...rest } = l;
+      if (!isExtra(id)) {
+        const up = Object.keys(rest)
+          .filter((k) => isExtra(k) && rest[k]?.task === id)
+          .sort((a, b) => String(rest[a].at).localeCompare(String(rest[b].at)))[0];
+        if (up) {
+          const { task: _t, grade: _g, ...r } = rest[up];
+          delete rest[up];
+          rest[id] = r;
+        }
+      }
       return rest;
     });
   const copyResume = () =>
@@ -381,7 +402,7 @@ export default function App() {
     setDemoNagId(null);
     storage.clear();
     clearPhotos();
-    setWriteId(null);
+    setWrite(null);
     setProfile(null);
     setLog({});
     setSaved({});
@@ -495,7 +516,7 @@ export default function App() {
   const needLogin = authEnabled() && authReady && !user && ((!profile && !guest) || showLogin);
   const showWelcome = authReady && !welcomed;
   // 처음 홈에 오면 감자 사용법 안내
-  const showTour = !!profile && !needLogin && !showWelcome && !detail && !writeId && tab === 'home' && !prefs.tourDone;
+  const showTour = !!profile && !needLogin && !showWelcome && !detail && !write && tab === 'home' && !prefs.tourDone;
   // 탭 안내: 홈 안내를 마친 뒤(또는 4번째 단계부터 다른 탭으로 넘어가면) 탭을 처음 열 때 한 번
   // 홈 안내 4번째에서 '하러 가기'로 넘어오면, 전에 본 탭 안내라도 처음부터 다시 보여 준다
   useEffect(() => {
@@ -504,7 +525,7 @@ export default function App() {
       setGuideStep((g) => ({ ...g, [tab]: 0 }));
     }
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
-  const guideTab = !!profile && !needLogin && !showWelcome && !detail && !writeId && GUIDES[tab] && !prefs.guided?.[tab] ? tab : null;
+  const guideTab = !!profile && !needLogin && !showWelcome && !detail && !write && GUIDES[tab] && !prefs.guided?.[tab] ? tab : null;
   const showGuide = !!guideTab && (prefs.tourDone || tourStep >= 3);
   if (!authReady) {
     screen = null;
@@ -584,7 +605,8 @@ export default function App() {
         log={log}
         items={items}
         today={today}
-        onWrite={setWriteId}
+        onWrite={openWrite}
+        onAddRecord={addRecord}
         onClear={clearTask}
         onOpen={setDetailId}
         onCopyResume={copyResume}
@@ -671,23 +693,23 @@ export default function App() {
 
         {profile && !needLogin && !showWelcome && <TabBar tab={detail ? null : tab} onTab={goTab} />}
 
-        {writeId &&
+        {write &&
           profile &&
           (() => {
-            const stage = progress.stages.find((s) => s.tasks.some((t) => t.id === writeId));
-            const task = stage?.tasks.find((t) => t.id === writeId);
-            if (!task) return null;
+            const stage = write.task ? progress.stages.find((s) => s.tasks.some((t) => t.id === write.task)) : progress.stages.find((s) => s.grade === write.grade);
+            const task = write.task ? stage?.tasks.find((t) => t.id === write.task) : { tag: '다른 활동', t: '로드맵 밖에서 한 활동' };
+            if (!stage || !task) return null;
             return (
               <RecordEditor
-                key={writeId}
+                key={write.key}
                 task={task}
                 stage={`${stage.grade}학년 ${stage.label}`}
-                entry={log[writeId] ?? null}
+                entry={log[write.key] ?? null}
                 onToast={setToast}
-                onCancel={() => setWriteId(null)}
+                onCancel={() => setWrite(null)}
                 onSave={(data) => {
-                  recordTask(writeId, data);
-                  setWriteId(null);
+                  recordTask(write.key, data, { task: write.task, grade: stage.grade });
+                  setWrite(null);
                 }}
               />
             );

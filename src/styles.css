@@ -2190,3 +2190,25 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .rd-label b { font-size: 14px; font-weight: 700; }
 .rec-detail .re-box p { margin: 0; font-size: 15px; line-height: 24px; white-space: pre-line; }
 .rd-note:empty { display: none; }
+
+/* 기록 여러 개: 할 일 카드의 추가 기록 · '+ 기록 추가', 기록장 학년 줄의 '+ 다른 활동', 전체 목록 */
+.record-more { display: grid; list-style: none; margin: 4px 0 0; padding: 4px 0 0; border-top: 1px dashed oklch(0.5 0.05 150 / 25%); }
+.record-more button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 600; text-align: left; cursor: pointer; }
+.record-more button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.record-more small { flex: none; font-variant-numeric: tabular-nums; }
+.record-more svg { flex: none; color: var(--ink-3); }
+.record-add { justify-self: start; margin-top: 4px; }
+.rec-grade-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: var(--line); }
+.rec-add { flex: none; height: 24px; padding: 0 8px; border: 1px dashed var(--nb-ink-2); border-radius: 999px; background: none; font-size: 12px; font-weight: 700; color: var(--nb-ink-2); cursor: pointer; }
+.rec-add:active { transform: scale(0.97); }
+.rec-item.rec-all .rec-title { font-family: inherit; font-size: 13px; font-weight: 700; color: var(--primary); }
+.rec-item.rec-all svg { color: var(--primary); }
+.rec-all-n { font-style: normal; font-size: 14px; color: var(--ink-3); font-family: var(--font-body, inherit); }
+.rec-all-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.rec-all-list li + li { border-top: 1px solid var(--pen-soft); }
+.rec-all-list button { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: 'tag time chev' 'note time chev'; align-items: center; column-gap: 8px; width: 100%; padding: 10px 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.rec-all-list small { grid-area: tag; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-all-list b { grid-area: note; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-all-list time { grid-area: time; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.rec-all-list svg { grid-area: chev; color: var(--ink-3); }
+.rd-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; font-size: 13px; color: var(--ink-2); }

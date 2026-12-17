@@ -132,7 +132,7 @@ export default function OpportunityDetail({ item, today, saved, onSave, applied,
         </div>
         {applied?.s === 'pass' && (
           <button type="button" className="btn primary block apply-next" onClick={() => onRoadmap(item.step)}>
-            로드맵에 기록 남기러 가기
+            로드맵에서 기록 작성
           </button>
         )}
       </section>

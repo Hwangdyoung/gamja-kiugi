@@ -116,7 +116,7 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
       <div className="card empty">
         <p>{err}</p>
         <button type="button" className="btn outline sm" onClick={load}>
-          다시 불러오기
+          새로고침
         </button>
       </div>
     ) : null;
@@ -358,7 +358,7 @@ function Write({ profile, board: start, onCancel, onDone }) {
         {photo && (
           <div className="cm-photo-preview">
             <img src={photo.url} alt="첨부한 사진 미리보기" />
-            <button type="button" className="cm-photo-x" aria-label="사진 빼기" onClick={() => setPhoto(null)}>
+            <button type="button" className="cm-photo-x" aria-label="사진 삭제" onClick={() => setPhoto(null)}>
               ×
             </button>
           </div>
@@ -407,7 +407,7 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
   const load = useCallback(
     () =>
       getPost(id)
-        .then((d) => (d ? setData(d) : setErr('지워졌거나 숨겨진 글이에요.')))
+        .then((d) => (d ? setData(d) : setErr('삭제됐거나 숨겨진 글이에요.')))
         .catch((e) => setErr(e.message)),
     [id]
   );
@@ -479,12 +479,12 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
                 <button type="button" className="btn danger sm" onClick={() =>
                     deletePost(p.id, p.image)
                       .then(() => {
-                        onToast('글을 지웠어요.');
+                        onToast('글을 삭제했어요.');
                         onBack();
                       })
                       .catch((e) => onToast(e.message))
                   }>
-                  지우기
+                  삭제
                 </button>
                 <button type="button" className="link" onClick={() => setConfirmDel(false)}>
                   취소
@@ -492,7 +492,7 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
               </span>
             ) : (
               <button type="button" className="link danger-link" onClick={() => setConfirmDel(true)}>
-                내 글 지우기
+                내 글 삭제
               </button>
             )
           ) : (
@@ -510,8 +510,8 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
             {comments.map((c) => (
               <Comment key={c.id} c={c}>
                 {c.mine ? (
-                  <button type="button" className="link danger-link" onClick={() => act(() => deleteComment(c.id), '댓글을 지웠어요.')}>
-                    지우기
+                  <button type="button" className="link danger-link" onClick={() => act(() => deleteComment(c.id), '댓글을 삭제했어요.')}>
+                    삭제
                   </button>
                 ) : (
                   <button type="button" className="link muted-link" onClick={() => act(() => report(p.id, c.id), '신고했어요.')}>
@@ -630,11 +630,11 @@ function ExampleView({ id, profile, onToast, onBack }) {
                     className="link danger-link"
                     onClick={() => {
                       deleteExampleComment(p.id, c.id);
-                      onToast('댓글을 지웠어요.');
+                      onToast('댓글을 삭제했어요.');
                       bump((n) => n + 1);
                     }}
                   >
-                    지우기
+                    삭제
                   </button>
                 )}
               </Comment>
