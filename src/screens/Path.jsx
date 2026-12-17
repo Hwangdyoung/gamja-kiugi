@@ -81,7 +81,7 @@ function Task({ task, entry, opps, today, open, onToggle, onWrite, onClear, onOp
               </button>
               <span className="record-actions">
                 <button type="button" className="link" onClick={() => onWrite(task.id)}>
-                  열어서 고치기
+                  수정하기
                 </button>
                 <button type="button" className="link" onClick={() => onClear(task.id)}>
                   기록 지우기
@@ -292,7 +292,7 @@ function Records({ progress, log, mood, outfit, onCopyResume, onGo, onWrite }) {
                     onWrite(viewing.id);
                   }}
                 >
-                  열어서 고치기
+                  수정하기
                 </button>
               )}
             </div>
