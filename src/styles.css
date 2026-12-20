@@ -2301,3 +2301,6 @@ select {
 .state-error { display: grid; gap: 8px; justify-items: center; text-align: center; }
 .state-error .state-title { margin: 0; font-size: var(--fs-body); font-weight: 800; color: var(--ink); }
 .state-error p { margin: 0; }
+
+/* 앱에서는 두 번 탭 확대를 막는다 */
+html.native { touch-action: manipulation; }

@@ -7,7 +7,12 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './styles.css';
 
 // iPhone 앱 안에서는 폰 화면만 꽉 채운다 (시연 도구는 설정 시트에 있음)
-if (isNativeApp()) document.documentElement.classList.add('native');
+// 앱에서는 두 손가락 확대·두 번 탭 확대·입력칸 자동 확대를 막는다 (웹은 접근성 때문에 확대를 그대로 둔다)
+if (isNativeApp()) {
+  document.documentElement.classList.add('native');
+  document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  document.addEventListener('gesturestart', (e) => e.preventDefault());
+}
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
