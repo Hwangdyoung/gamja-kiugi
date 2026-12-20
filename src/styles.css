@@ -2059,21 +2059,22 @@ button.cm-stamp-btn:active { scale: 0.9; }
 
 /* 온보딩 장면은 화면 폭을 다 쓰고, 글씨와 간격을 키운다 */
 .intro-visual { align-self: stretch; }
-.iv-phone { width: 100%; gap: 16px; padding: 24px 16px; }
+.iv-phone { width: 100%; gap: 16px; padding: 16px; }
+.iv-phone.iv-road { gap: 8px; padding-bottom: 8px; } /* 로드맵 예시는 줄이 많아 아이폰 한 화면에 들어가게 간격을 좁힌다 */
 .iv-noti { width: 100%; padding: 16px 16px; }
 .iv-road-head b, .iv-opps-head b { font-size: 25px; }
 .iv-road-head small, .iv-opps-head small { font-size: var(--fs-sub); }
-.iv-road-track { margin: 32px 0 4px; }
+.iv-road-track { margin: 24px 0 0; }
 .iv-road-track li span { width: 34px; height: 34px; font-size: var(--fs-body); }
 .iv-road-track::before, .iv-road-fill { top: 16px; height: 4px; }
 .iv-road-track li small { font-size: var(--fs-sub); }
 .iv-road-walker { top: -40px; }
 .iv-tasks { gap: 8px; }
-.iv-tasks li { padding: 16px 16px; gap: 8px; }
+.iv-tasks li { padding: 8px 16px; gap: 8px; min-height: 56px; }
 .iv-task-text { font-size: var(--fs-body); }
 .iv-task-text small { font-size: var(--fs-sub); }
 .iv-check { width: 26px; height: 26px; }
-.iv-record { font-size: var(--fs-title); padding: 16px 16px; }
+.iv-record { font-size: var(--fs-title); padding: 8px 16px; }
 .iv-chips li { font-size: var(--fs-sub); padding: 8px 16px; }
 .iv-cards { gap: 8px; }
 .iv-cards li { padding: 16px; }
