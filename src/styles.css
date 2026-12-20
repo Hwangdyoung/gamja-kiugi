@@ -13,7 +13,7 @@
   --fs-body: 16px;
   --fs-sub: 13px;
   --tap: 44px;
-  --safe-b: env(safe-area-inset-bottom, 0px); /* 아이폰 홈 바 높이 */
+  --safe-b: 0px; /* 아이폰 홈 바 높이: 사파리 탭에서는 페이지가 사파리 도구막대 위에서 끝나서 0, 앱·홈 화면 앱에서만 아래 규칙으로 채운다 */
   --page: #ffffff;
   --app: #ffffff;
   --surface: oklch(1 0 0);
@@ -2318,3 +2318,10 @@ html.native { touch-action: manipulation; }
 @media (max-height: 690px) { .intro-visual > * { zoom: 0.76; } }
 @media (max-height: 660px) { .intro-visual > * { zoom: 0.66; } }
 @media (max-height: 600px) { .intro-visual > * { zoom: 0.6; } }
+
+/* 아이폰 앱(native)과 홈 화면에 추가한 웹 앱에서만 홈 바 높이만큼 아래를 비운다 */
+html.native { --safe-b: env(safe-area-inset-bottom, 0px); }
+@media (display-mode: standalone) { :root { --safe-b: env(safe-area-inset-bottom, 0px); } }
+
+/* 홈 '다음 할 일' 카드: 제목이 길어도 한 줄로 (줄이 늘면 카드가 커져 위 감자 장면이 줄어들기 때문) */
+.float-title, .float-sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

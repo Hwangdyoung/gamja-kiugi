@@ -178,7 +178,7 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
       <div className="home-float" data-tour="next">
         <div className="float-card">
           <span className="eyebrow">{next ? `다음 할 일 · ${ni + 1}학년 ${stages[ni].label}` : '모든 할 일 기록'}</span>
-          <b className="float-title">{next ? next.task.t : '남긴 기록으로 지원서를 써 보세요'}</b>
+          <b className="float-title" title={next ? next.task.t : undefined}>{next ? next.task.t : '남긴 기록으로 지원서를 써 보세요'}</b>
           <span className="float-sub">
             {nag ? (
               <button type="button" className="link warn-link" onClick={() => onOpen?.(nag.id)}>
