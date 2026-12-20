@@ -72,6 +72,7 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
   };
   const [box, setBox] = useState(null); // 뚫을 곳 (폰 화면 기준 좌표)
   const [size, setSize] = useState({ w: 0, h: 0 });
+  const [safeTop, setSafeTop] = useState(8); // 설명 카드가 올라갈 수 있는 맨 위 (아이폰 상태 막대·앱 머리 아래)
   const ref = useRef(null);
   const cardRef = useRef(null);
   const [cardH, setCardH] = useState(190); // 설명 카드 높이 (글이 길면 커진다)
@@ -95,6 +96,7 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
       const limit = Math.min(c.bottom, bar && el.closest('.tabbar') == null ? bar.top : c.bottom);
       const bottom = Math.min(r.bottom, limit - PAD, top + p.height * 0.42);
       setSize({ w: p.width, h: p.height });
+      setSafeTop(Math.round(Math.max(8, c.top - p.top + PAD)));
       // 폰 가장자리에 붙은 곳은 테두리가 잘리지 않게 좌우를 화면 안으로 당긴다
       const x0 = Math.max(6, r.left - p.left - PAD);
       const x1 = Math.min(p.width - 6, r.right - p.left + PAD);
@@ -152,8 +154,9 @@ export default function Tour({ steps = TOUR_STEPS, step: stepAt, onStep, onDone,
   }, [i, size.w, step.sel]);
 
   // 설명 카드는 뚫린 곳 아래 공간이 넉넉하면 아래, 아니면 위에
+  // 위에 둘 때도 아이폰 상태 막대(시계·배터리)와 앱 머리에 가리지 않게 safeTop 아래로만 올린다
   const below = box && box.y + box.h + 12 + cardH + 12 < size.h;
-  const cardStyle = !box ? { top: '30%' } : below ? { top: box.y + box.h + 12 } : { bottom: size.h - box.y + 12 };
+  const cardStyle = !box ? { top: '30%' } : below ? { top: box.y + box.h + 12 } : { top: Math.max(safeTop, box.y - 12 - cardH) };
   const hole = box ?? { x: 0, y: 0, w: 0, h: 0 };
 
   return (
