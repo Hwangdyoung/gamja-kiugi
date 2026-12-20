@@ -2311,3 +2311,10 @@ html.native { touch-action: manipulation; }
 .tab-home { gap: 2px; }
 .tab-home > span:last-child { line-height: 1.2; }
 .tab-home[aria-current='page'] > span:last-child { color: var(--primary); }
+
+/* 모바일 사파리·인터넷: 주소창과 아래 도구막대 때문에 앱보다 화면이 100px쯤 짧다.
+   온보딩 예시 화면을 높이에 맞춰 조금 줄여서 '다음' 버튼까지 한 화면에 들어오게 한다 (앱 높이 763px 이상에서는 그대로) */
+@media (max-height: 740px) { .intro-visual > * { zoom: 0.86; } }
+@media (max-height: 690px) { .intro-visual > * { zoom: 0.76; } }
+@media (max-height: 660px) { .intro-visual > * { zoom: 0.66; } }
+@media (max-height: 600px) { .intro-visual > * { zoom: 0.6; } }
