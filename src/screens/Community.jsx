@@ -140,7 +140,7 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
     <div className="screen community">
       <header className="cm-top">
         <h1 className="cm-label">커뮤니티</h1>
-        <p>선배도 처음엔 다 물어봤어요. 이름 없이 편하게.</p>
+        <p>선배도 처음엔 다 물어봤어요. 익명으로 편하게.</p>
       </header>
       {!enabled && <p className="notice-soft">커뮤니티 글쓰기는 로그인 기능을 켠 앱에서 열려요. 지금은 예시 글만 보여요.</p>}
 
