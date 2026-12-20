@@ -1,3 +1,4 @@
+import { friendlyError } from '../lib/net.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PageHead from '../components/PageHead.jsx';
 import { BackIcon, PencilIcon } from '../components/Icons.jsx';
@@ -63,7 +64,7 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
       .then((list) => n === ask.current && setPosts(list))
       .catch((e) => {
         if (n !== ask.current) return;
-        setErr(e.message);
+        setErr(friendlyError(e, '글'));
         setPosts([]);
       });
   }, [enabled, board, sort, ours, profile.major]);
@@ -111,12 +112,20 @@ export default function Community({ profile, signedIn, onLogin, onToast, onTrack
   );
   const status =
     enabled && posts === null ? (
-      <p className="fine">글을 불러오는 중…</p>
+      <ul className="cm-list cm-skel" aria-label="글을 불러오는 중" aria-busy="true">
+        {[0, 1, 2].map((i) => (
+          <li key={i}>
+            <span />
+            <span />
+          </li>
+        ))}
+      </ul>
     ) : err ? (
-      <div className="card empty">
+      <div className="card empty state-error" role="alert">
+        <p className="state-title">글을 못 불러왔어요</p>
         <p>{err}</p>
         <button type="button" className="btn outline sm" onClick={load}>
-          새로고침
+          글 다시 불러오기
         </button>
       </div>
     ) : null;
@@ -329,7 +338,7 @@ function Write({ profile, board: start, onCancel, onDone }) {
       onDone(id, board);
     } catch (x) {
       removePostImage(image); // 사진만 올라가고 글이 실패하면 사진도 치운다
-      setErr(x.message);
+      setErr(navigator.onLine === false ? '인터넷 연결이 끊겨서 글을 못 올렸어요. 쓴 내용은 그대로 있으니 연결되면 다시 올려 주세요.' : x.message);
       setBusy(false);
     }
   };
@@ -408,7 +417,7 @@ function PostView({ id, profile, signedIn, onNeedLogin, onToast, onBack }) {
     () =>
       getPost(id)
         .then((d) => (d ? setData(d) : setErr('삭제됐거나 숨겨진 글이에요.')))
-        .catch((e) => setErr(e.message)),
+        .catch((e) => setErr(friendlyError(e, '글'))),
     [id]
   );
   useEffect(() => {

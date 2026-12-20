@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useOnline } from './lib/net.js';
 import { getTrack, messageFor, moodOf } from './lib/growth.js';
 import { isExtra, migrateDone, newRecordKey, progressOf } from './lib/roadmap.js';
 import { buildItems, isOpen, isRecentPast, startOfToday } from './lib/opportunities.js';
@@ -62,6 +63,7 @@ export default function App() {
   const [mode, setMode] = useState(null);
   const [nameDraft, setNameDraft] = useState(''); // 시작 화면에서 입력 중인 이름
   const [toast, setToast] = useState('');
+  const online = useOnline();
   // 시그니처 '도장 쾅': 기록·지원·스크랩처럼 뭔가 해낸 순간 공책에 잉크 도장이 찍힌다 { word, k }
   const [stamp, setStamp] = useState(null);
   const thunk = (word) => setStamp({ word, k: Date.now() });
@@ -689,6 +691,11 @@ export default function App() {
         )}
 
         <div className={`content${showWelcome ? ' is-welcome' : profile && !needLogin && !detail && tab === 'home' ? ' is-home' : ''}${profile && !needLogin && !showWelcome ? ' has-tabbar' : ''}`} ref={scrollRef}>
+          {!online && (
+            <p className="offline-bar" role="status">
+              인터넷 연결이 끊겼어요. 저장해 둔 기록과 기회는 그대로 볼 수 있고, 연결되면 자동으로 이어져요.
+            </p>
+          )}
           {screen}
         </div>
 
