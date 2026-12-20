@@ -13,6 +13,7 @@
   --fs-body: 16px;
   --fs-sub: 13px;
   --tap: 44px;
+  --safe-b: env(safe-area-inset-bottom, 0px); /* 아이폰 홈 바 높이 */
   --page: #ffffff;
   --app: #ffffff;
   --surface: oklch(1 0 0);
@@ -189,7 +190,7 @@ button { cursor: pointer; }
   z-index: 10;
   left: 12px;
   right: 12px;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(10px + var(--safe-b));
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   align-items: center;
@@ -825,7 +826,7 @@ h4 { margin: 0; }
 }
 
 /* ---------- 시작 화면 · 홈 (11/20 다듬기) ---------- */
-.content.has-tabbar .screen { padding-bottom: 104px; }
+.content.has-tabbar .screen { padding-bottom: calc(104px + var(--safe-b)); } /* 떠 있는 탭 바 + 아이폰 홈 바만큼 비워 맨 아래 내용이 가리지 않게 */
 .content.is-welcome { overflow: hidden; position: relative; }
 /* 첫 화면: 크라프트지 위에 오려 붙인 감자. 감자가 말풍선으로 먼저 말을 건다 */
 .welcome {
@@ -894,7 +895,7 @@ h4 { margin: 0; }
 
 /* 시작 버튼: 감자 위에 붙인 파란 스티커 */
 .btn.welcome-start {
-  position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  position: absolute; z-index: 3; left: 50%; translate: -50% 0; bottom: calc(26px + var(--safe-b));
   width: auto; min-width: 220px; height: 54px; padding: 0 32px; font-family: var(--font-voice); font-size: var(--fs-title); font-weight: 400;
   border-radius: 27px; box-shadow: 0 0 0 4px var(--w-cut), 0 12px 22px -10px oklch(0.25 0.06 50 / 55%);
 }
@@ -915,7 +916,7 @@ h4 { margin: 0; }
 .vital-line small { font-size: var(--fs-sub); font-weight: 700; color: var(--ink-2); }
 .vital-line .vital-bar { width: 90px; }
 
-.home-float { position: relative; z-index: 5; flex: none; margin: 0 8px calc(84px + env(safe-area-inset-bottom, 0px)); }
+.home-float { position: relative; z-index: 5; flex: none; margin: 0 8px calc(84px + var(--safe-b)); }
 .float-card {
   position: relative; display: grid; gap: 3px; padding: 16px 16px 16px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
@@ -1147,7 +1148,7 @@ h4 { margin: 0; }
 .sheet-demo-label { font-size: var(--fs-sub); font-weight: 700; color: var(--ink-2); margin-top: 4px; }
 
 /* ---------- 커뮤니티 ---------- */
-.community { padding-bottom: 150px !important; }
+.community { padding-bottom: calc(150px + var(--safe-b)) !important; }
 .cm-group { display: grid; gap: 8px; }
 .cm-group .section-head h2 .muted { font-size: var(--fs-sub); font-weight: 700; margin-left: 2px; }
 .more-link { justify-self: center; font-size: var(--fs-sub); }
@@ -1163,7 +1164,7 @@ h4 { margin: 0; }
 .tag.board-question { background: var(--caution-soft); color: var(--caution-ink); }
 .tag.board-review { background: var(--ok-soft); color: var(--ok-ink); }
 .fab {
-  position: absolute; z-index: 9; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  position: absolute; z-index: 9; right: 16px; bottom: calc(86px + var(--safe-b));
   display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border: 0; border-radius: 23px;
   background: var(--ink); color: var(--surface); font-size: var(--fs-body); font-weight: 800;
   box-shadow: 0 10px 24px -10px oklch(0.2 0.04 240 / 55%);
@@ -1191,7 +1192,7 @@ h4 { margin: 0; }
 .comment .link { font-size: var(--fs-sub); }
 .comment-form { display: flex; gap: 8px; align-items: center; }
 .comment-form .input { flex: 1; }
-.post-view { padding-bottom: 110px !important; }
+.post-view { padding-bottom: calc(110px + var(--safe-b)) !important; }
 
 /* ---------- 다듬기 (11/22): 감자 목소리 글꼴 · 인사 왼쪽 정렬 · 설정 묶음 · 스위치 ---------- */
 .home-hi, .home-bubble p, .hero-bubble, .tour-card b, .login-title, .write-title, .float-title, .post-full h1 {
@@ -1767,7 +1768,7 @@ label.set-row.is-off:active { background: transparent; }
 
 /* ---------- 커뮤니티 (12/2): 공책 쪽지 면 ----------
    게시판은 가로 탭, 글 목록·댓글은 상자 없이 줄로만 나눈다. 인기 글은 테이프 메모, 공감은 빨간 도장, 글쓴이는 학년 감자 */
-.community, .post-view.cm-feed { grid-template-columns: minmax(0, 1fr); padding-bottom: 160px !important; }
+.community, .post-view.cm-feed { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(160px + var(--safe-b)) !important; }
 .cm-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .cm-label { flex: none; padding: 3px 16px 2px; background: var(--tape); font-family: var(--font-voice); font-size: var(--fs-title); font-weight: 400; color: var(--ink); rotate: -1.5deg; clip-path: polygon(1% 4%, 99% 0, 100% 96%, 0 100%); }
 .cm-top p { min-width: 0; font-size: var(--fs-sub); line-height: 1.35; color: var(--ink-2); }
@@ -2119,7 +2120,7 @@ button.cm-stamp-btn:active { scale: 0.9; }
 .f-tag svg { color: var(--ink-3); }
 .f-sheet-wrap { position: absolute; inset: 0; z-index: 46; display: flex; flex-direction: column; justify-content: flex-end; border-radius: inherit; overflow: hidden; }
 .f-dim { position: absolute; inset: 0; border: 0; background: oklch(0.15 0.02 250 / 45%); animation: f-fade 0.2s ease-out; }
-.f-sheet { position: relative; display: grid; gap: 16px; max-height: 85%; overflow-y: auto; padding: 8px 24px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: var(--grain), var(--app); background-size: 300px 300px, auto; border-top: 1.5px solid var(--pen-soft); animation: f-up 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
+.f-sheet { position: relative; display: grid; gap: 16px; max-height: 85%; overflow-y: auto; padding: 8px 24px calc(16px + var(--safe-b)); border-radius: 20px 20px 0 0; background: var(--grain), var(--app); background-size: 300px 300px, auto; border-top: 1.5px solid var(--pen-soft); animation: f-up 0.32s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes f-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes f-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .f-sheet, .f-dim { animation: none; } }
