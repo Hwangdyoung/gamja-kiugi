@@ -427,7 +427,7 @@ describe('화면 흐름', () => {
     expect(document.querySelectorAll('.rec-all-list li')).toHaveLength(4);
     // 감자는 기록 수로 큰다 (기록 4개 → 새싹)
     fireEvent.click(screen.getByLabelText('목록 닫기'));
-    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByLabelText('홈'));
+    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByRole('button', { name: '홈' }));
     expect(document.querySelector('.phone .sprout').getAttribute('data-grow')).toBe('1');
     // 할 일 기록을 지우면 그 할 일에 더 남긴 기록이 할 일 기록 자리로 올라온다
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('로드맵'));
@@ -470,13 +470,13 @@ describe('화면 흐름', () => {
     expect(screen.getByText('이력서 초안으로 복사')).toBeTruthy();
     expect(Object.keys(JSON.parse(localStorage.getItem('oo-kiugi:v2')).log)).toEqual(['dmc.mkt.g1', 'g1-counsel', 'g1-posts']);
     // 기록 3개마다 감자 머리 위 싹이 한 칸 자란다
-    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByLabelText('홈'));
+    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByRole('button', { name: '홈' }));
     expect(document.querySelector('.phone .sprout').getAttribute('data-grow')).toBe('1');
     expect(screen.getByText('새싹 감자')).toBeTruthy();
 
     // 나 탭: 감자·이름 머리 · 성장 카드 · 스크랩/일정, 설정은 톱니
     fireEvent.click(within(screen.getByLabelText('하단 탭')).getByText('나'));
-    expect(document.querySelector('.me-name h2').textContent).toBe('하늘');
+    expect(document.querySelector('.me-name h1').textContent).toBe('하늘');
     expect(screen.getByRole('progressbar', { name: '끝낸 할 일' }).getAttribute('aria-valuenow')).toBe('3');
     expect(screen.getByText('새싹 감자', { selector: '.me-stage' })).toBeTruthy();
     // 다음 할 일 카드와 최근 기록 두 줄
@@ -510,7 +510,7 @@ describe('화면 흐름', () => {
     fireEvent.change(screen.getByLabelText('계열'), { target: { value: 'bio' } });
     fireEvent.click(screen.getByLabelText('연구형'));
     fireEvent.click(screen.getByText('저장'));
-    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByLabelText('홈'));
+    fireEvent.click(within(screen.getByLabelText('하단 탭')).getByRole('button', { name: '홈' }));
     expect(screen.getByText('할 일 2 / 12')).toBeTruthy();
 
     // 다시 열면 감자가 이름을 불러 반기고, '감자 보러 가기'를 누르면 저장된 프로필로 시작

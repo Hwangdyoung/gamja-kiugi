@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import { isNativeApp } from './lib/nativeWidget.js';
+import { installSheetA11y } from './lib/sheetA11y.js';
 // 이탈방지턱과 같은 Pretendard. 외부 CDN 없이 빌드에 함께 묶는다(글자 조각별로 나눠 필요한 조각만 받음).
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 import './styles.css';
@@ -13,6 +14,8 @@ if (isNativeApp()) {
   document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 }
+
+installSheetA11y();
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

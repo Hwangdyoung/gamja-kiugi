@@ -10,7 +10,7 @@
   --sp-3: 24px;
   --sp-4: 32px;
   --fs-title: 20px;
-  --fs-body: 15px;
+  --fs-body: 16px;
   --fs-sub: 13px;
   --tap: 44px;
   --page: #ffffff;
@@ -1057,7 +1057,7 @@ h4 { margin: 0; }
 /* ---------- 탭 바: 가운데 홈 ---------- */
 .tab-home { padding: 0 !important; background: none !important; }
 .tab-home-btn {
-  display: grid; place-items: center; width: 52px; height: 52px; margin-top: -18px; border-radius: 50%;
+  display: grid; place-items: center; width: 44px; height: 44px; margin-top: -20px; border-radius: 50%;
   background: var(--surface); color: var(--ink-2); border: 1px solid var(--line);
   box-shadow: 0 8px 18px -8px oklch(0.2 0.04 240 / 45%);
   transition: background 0.2s, color 0.2s;
@@ -1078,7 +1078,7 @@ h4 { margin: 0; }
 .me-subhead h1 small { font-family: var(--font); font-size: var(--fs-title); font-weight: 800; color: var(--primary); }
 .me-potato { display: grid; place-items: center; width: 112px; height: 112px; }
 .me-name { display: flex; align-items: center; gap: 2px; margin-left: 32px; }
-.me-name h2 { margin: 0; font-family: var(--font-voice); font-size: 28px; font-weight: 400; line-height: 1.2; color: var(--ink); }
+.me-name h1 { margin: 0; font-family: var(--font-voice); font-size: 28px; font-weight: 400; line-height: 1.2; color: var(--ink); }
 .me-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .me-chips span { padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: var(--fs-sub); font-weight: 600; color: var(--ink-2); }
 .me-edit { width: 100%; text-align: left; }
@@ -1099,7 +1099,7 @@ h4 { margin: 0; }
 .me-meter .bar.vital i { background: var(--ok); }
 .me-meter > small { font-size: var(--fs-sub); color: var(--ink-3); line-height: 1.45; }
 .me-resume { justify-self: start; padding-top: 8px; border-top: 1px solid var(--line); width: 100%; text-align: left; }
-.me-first { padding-top: 8px; border-top: 1px solid var(--line); font-size: var(--fs-sub); line-height: 1.5; color: var(--ink-2); }
+.me-first { padding-top: 8px; border-top: 1px solid var(--line); font-size: var(--fs-body); line-height: 1.5; color: var(--ink-2); }
 
 .me-saved { display: grid; gap: 8px; }
 .me-row { position: relative; display: flex; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
@@ -1752,7 +1752,7 @@ label.set-row.is-off:active { background: transparent; }
   content: ''; position: absolute; z-index: -1; left: calc(50% - 56px); bottom: 22px; width: 10px; height: 13px;
   border-radius: 0 100% 0 100%; background: var(--m-leaf); border: 1.2px solid var(--m-line); rotate: -14deg;
 }
-.me-name h2 { padding: 0 8px; background: linear-gradient(transparent 58%, color-mix(in oklch, var(--tape) 85%, transparent) 58%, color-mix(in oklch, var(--tape) 85%, transparent) 92%, transparent 92%); }
+.me-name h1 { padding: 0 8px; background: linear-gradient(transparent 58%, color-mix(in oklch, var(--tape) 85%, transparent) 58%, color-mix(in oklch, var(--tape) 85%, transparent) 92%, transparent 92%); }
 
 /* 지난 공고 (마감 후 한 달): 빨간 잉크 '지난 공고' 도장, 표지는 바랜 종이처럼 */
 .status.past { background: color-mix(in oklch, var(--surface) 80%, transparent); color: var(--stamp-red); border: 1.5px solid var(--stamp-red); rotate: -4deg; font-weight: 800; }
@@ -2305,3 +2305,8 @@ select {
 
 /* 앱에서는 두 번 탭 확대를 막는다 */
 html.native { touch-action: manipulation; }
+
+/* 홈 탭: 동그라미 아래에 '홈' 이름 (하단 탭은 아이콘+이름) */
+.tab-home { gap: 2px; }
+.tab-home > span:last-child { line-height: 1.2; }
+.tab-home[aria-current='page'] > span:last-child { color: var(--primary); }

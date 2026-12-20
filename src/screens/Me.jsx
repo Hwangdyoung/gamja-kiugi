@@ -171,7 +171,7 @@ export default function Me({ profile, mood, progress, vital, items, all, saved, 
               <Mascot mood={mood} size={92} grow={grow} outfit={potatoType} grad={progress.count >= progress.total} />
             </span>
             <div className="me-name">
-              <h2>{profile.name}</h2>
+              <h1>{profile.name}</h1>
               <button type="button" className="icon-btn sm" aria-label="내 정보 수정" onClick={() => setEditing(true)}>
                 <PencilIcon size={16} />
               </button>

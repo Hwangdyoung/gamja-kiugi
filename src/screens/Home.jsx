@@ -92,7 +92,7 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
           춘천 {WEATHER_LABEL[weather]}
           {temp != null && ` ${temp}°`}
         </span>
-        <p className="home-hi">
+        <h1 className="home-hi">
           {next ? (
             ni === current ? (
               <>
@@ -106,7 +106,7 @@ export default function Home({ name, progress, mood: baseMood, message, items, u
           ) : (
             <>{name}, 이제 지원서 쓸 차례.</>
           )}
-        </p>
+        </h1>
         {/* 몽실몽실 구름 말풍선: 감자 쪽으로 작은 구름 두 개가 이어진다. 말이 바뀌면 통 튀어나온다.
             말풍선 자리는 두 줄 높이로 고정하고 아래(감자 쪽)에 붙인다: 말이 한 줄이든 두 줄이든 감자·숫자 칸이 밀리지 않는다 */}
         <div className="bubble-slot">
