@@ -7,7 +7,7 @@ import { DEFAULT_PREFS, urgentSaved } from './lib/notify.js';
 import { nagLine, nagTarget, savedToApply } from './lib/apply.js';
 import { resumeText } from './lib/resume.js';
 import { CARE, dailyWater, earn, emptyCare, give, isSleepTime, vitalOf } from './lib/care.js';
-import { BUNDLED, cachedData, fetchLatest } from './lib/opportunityData.js';
+import { BUNDLED, cachedData, fetchLatest, lastUpdated } from './lib/opportunityData.js';
 import { fetchWeather, timeOfDay } from './lib/weather.js';
 import { exportText, setEventSink, summary as metricsSummary, track as logEvent, trackOpen } from './lib/metrics.js';
 import { authEnabled, currentUser, onAuthChange, pullProgress, pushEvent, pushProgress, signOut } from './lib/auth.js';
@@ -474,7 +474,7 @@ export default function App() {
     onNotify: setNotifyOn,
     prefs,
     onPrefs: setPrefs,
-    researchedAt: oppData.researchedAt,
+    updatedAt: lastUpdated(oppData),
     oppCount: all.length,
     oppTotal: oppData.opportunities?.length ?? all.length,
     name: profile?.name ?? null,

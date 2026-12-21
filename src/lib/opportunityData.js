@@ -8,7 +8,8 @@
    파일 모양:
    { researchedAt: "2026.11.18",
      opportunities: [{ id, title, type, org, due: "YYYY-MM-DD"|null, target, src, when|null,
-                       where?: "온라인", school?: "강원대학교"(재학생 전용), months?: [모집이 열리는 달] }, …],
+                       where?: "온라인", school?: "강원대학교"(재학생 전용), months?: [모집이 열리는 달],
+                      checkedAt?: "2026.12.21"(전체 조사일 뒤에 따로 넣은 기회의 확인일) }, …],
      paths: { "dmc.mkt": [[1학년 할 일의 기회 id…], [2학년…], [3학년…], [4학년…]], … } } */
 import bundled from '../data/opportunities.json';
 import { MAJORS, TYPES } from './data.js';
@@ -36,6 +37,10 @@ export function isValidData(d) {
   }
   return true;
 }
+
+/* 가장 최근에 기회를 조사하거나 더한 날. 날짜 모양이 YYYY.MM.DD라 글자 순서가 곧 날짜 순서 */
+export const lastUpdated = (d) =>
+  d.opportunities.reduce((a, o) => (o.checkedAt > a ? o.checkedAt : a), d.researchedAt ?? '');
 
 export function cachedData() {
   try {

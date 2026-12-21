@@ -44,6 +44,7 @@ export function buildItems(profile, today = startOfToday(), data = BUNDLED) {
         deadline: parseDate(x.due),
         src: x.src,
         when: x.when ?? null,
+        checkedAt: x.checkedAt ?? null,
         months: x.months ?? [],
         online: x.where === '온라인',
         ours: !!x.school && x.school === profile.school,

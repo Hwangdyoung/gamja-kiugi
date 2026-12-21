@@ -55,6 +55,17 @@
       ]
     },
     {
+      "id": "gidcc-sdgs-photo",
+      "title": "SDGs 사진 공모전 '물의 증언'",
+      "type": "공모전",
+      "org": "강원국제개발협력센터",
+      "due": "2027-01-17",
+      "target": "강원특별자치도민 · 도내 대학 재학생(휴학생 포함)",
+      "src": "https://bio-health.kangwon.ac.kr/bio-health/community/notice-department.do?mode=view&articleNo=582005",
+      "when": "2026.12.28~2027.1.17 접수",
+      "checkedAt": "2026.12.21"
+    },
+    {
       "id": "future-work-experience",
       "title": "미래내일 일경험 사업 (프로젝트형)",
       "type": "인턴",
@@ -660,7 +671,8 @@
     "dmc.design": [
       [
         "cc-travel-sns-contest",
-        "cc-dica-poem-contest"
+        "cc-dica-poem-contest",
+        "gidcc-sdgs-photo"
       ],
       [
         "sangsang-supporters",
@@ -677,7 +689,8 @@
     ],
     "dmc.video": [
       [
-        "cc-travel-sns-contest"
+        "cc-travel-sns-contest",
+        "gidcc-sdgs-photo"
       ],
       [
         "kpf-academy",
@@ -1282,7 +1295,8 @@
     ],
     "agri.env": [
       [
-        "gw-joblink"
+        "gw-joblink",
+        "gidcc-sdgs-photo"
       ],
       [
         "knu-winter-field"

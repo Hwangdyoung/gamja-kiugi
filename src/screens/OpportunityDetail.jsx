@@ -84,7 +84,7 @@ export default function OpportunityDetail({ item, today, saved, onSave, applied,
       </dl>
 
       <p className="disclaimer">
-        {researchedAt}에 조사한 내용이에요. 일정과 조건은 바뀔 수 있으니 지원 전에 원문에서 꼭 확인해 주세요.
+        {item.checkedAt ?? researchedAt}에 조사한 내용이에요. 일정과 조건은 바뀔 수 있으니 지원 전에 원문에서 꼭 확인해 주세요.
       </p>
 
       <div className="detail-actions">

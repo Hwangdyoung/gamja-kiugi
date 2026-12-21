@@ -70,7 +70,7 @@ export default function SettingsPanel({
   onClock,
   sky,
   onSky,
-  researchedAt,
+  updatedAt,
   oppCount,
   oppTotal,
   onReset,
@@ -147,7 +147,7 @@ export default function SettingsPanel({
             <span className="set-text">
               <b>기회 데이터</b>
               <small>
-                내 직무 {oppCount}건 · 전체 {oppTotal}건 · {researchedAt} 조사
+                내 직무 {oppCount}건 · 전체 {oppTotal}건 · {updatedAt} 업데이트
               </small>
             </span>
           </div>
